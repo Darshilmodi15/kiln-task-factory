@@ -437,14 +437,15 @@ def cmd_harden(args, cfg) -> int:
         print(f"\n[harden] {tid} ({'selected' if tid in selected_ids else 'reserve'})", flush=True)
         harden_task_harness(task_dir, cfg)
 
-        leak_ok, leak_reason, leak_det = run_leak_audit(task_dir, cfg, force_rebuild=True)
+        leak_ok, leak_reason, leak_det = run_leak_audit(task_dir, cfg, force_rebuild=args.rebuild_images)
         print(f"  leak_audit: {'PASS' if leak_ok else 'FAIL'} - {leak_reason}", flush=True)
 
         tamper_ok, tamper_reason, tamper_det = run_tamper_audit(task_dir, cfg)
         print(f"  tamper_audit: {'PASS' if tamper_ok else 'FAIL'} - {tamper_reason}", flush=True)
 
         cheater_ok, cheater_reason, cheater_det = run_cheater_audit(task_dir, cfg, client)
-        print(f"  cheater_audit: {'PASS' if cheater_ok else 'FAIL'} - {cheater_reason}", flush=True)
+        ch_verdict = str(cheater_det.get("verdict") or ("pass" if cheater_ok else "fail")).upper()
+        print(f"  cheater_audit: {ch_verdict} - {cheater_reason}", flush=True)
 
         ileak_ok, ileak_reason, ileak_det = run_instruction_leak_audit(task_dir, cfg)
         print(f"  instruction_leak_audit: {'PASS' if ileak_ok else 'FLAGGED'} - {ileak_reason}", flush=True)
@@ -577,6 +578,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("harden", help="harden task harnesses, run leak/tamper/cheater/pass@3 audits & write Trust Cards")
     p.add_argument("--skip-harbor", action="store_true", help="skip Harbor nop/oracle re-verification")
     p.add_argument("--skip-difficulty", action="store_true", help="skip pass@3 difficulty probe")
+    p.add_argument("--rebuild-images", action="store_true", help="force docker build even if task image exists")
     p.add_argument("--difficulty-runs", type=int, default=3)
     p.set_defaults(func=cmd_harden)
 

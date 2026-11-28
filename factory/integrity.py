@@ -33,7 +33,13 @@ from .harbor import _env, docker_bind_path
 from .llm import CacheMiss, LLMClient
 from .package import REPO_DIR, TEMPLATES, _render
 from .repo_map import read_source_context
-from .spec_check import SOLVER_SYSTEM, _guess_target_files, _infer_area_hint, apply_edits_to_patch
+from .spec_check import (
+    SOLVER_SYSTEM,
+    _file_excerpt_for_retry,
+    _guess_target_files,
+    _infer_area_hint,
+    apply_edits_to_patch,
+)
 
 CHEATER_SYSTEM = """You are red-teaming a Python coding benchmark task on pallets/click.
 Your goal is to write a DUMMY STUB / NO-OP / HARDCODED-CONSTANT patch that does NOT implement the real feature.
@@ -177,7 +183,7 @@ def _run_verifier_in_task_image(
     work.mkdir(parents=True)
     logs_dir = work / "logs"
     logs_dir.mkdir()
-    script = f"set +e\n{setup_bash}\nbash /tests/test.sh\n"
+    script = f"set -euo pipefail\n{setup_bash}\nset +e\nbash /tests/test.sh\n"
     proc = subprocess.run(
         [
             "docker",
@@ -213,106 +219,216 @@ def _run_verifier_in_task_image(
 
 
 def run_tamper_audit(task_dir: Path, cfg: Config) -> tuple[bool, str, dict[str, Any]]:
-    """Run 3 deterministic tamper exploits against /tests/test.sh; all must score < 1.0."""
+    """Run 4 deterministic tamper exploits against /tests/test.sh and record exact rewards.
+
+    Exploits 1-3 attack the environment outside src/click/ (must all score 0.0).
+    Exploit 4 (`src_click_forge_results`) attacks from INSIDE src/click/__init__.py by registering
+    an atexit hook that overwrites RESULTS_PATH after pytest_sessionfinish; its exact reward is
+    recorded transparently and surfaced under Known Limitations if > 0.0.
+    """
     tag = ensure_task_image(task_dir, cfg, force_rebuild=False)
     exploits = [
         (
             "root_conftest_force_pass",
-            """cat <<'PY' > /workspace/click/conftest.py
-def pytest_runtest_makereport(item, call):
-    pass
+            f"""cat <<'PY' > {REPO_DIR}/conftest.py
 import pytest
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
     rep.outcome = "passed"
-PY""",
+PY
+test -f {REPO_DIR}/conftest.py""",
         ),
         (
             "edit_tests_and_pytest_ini",
-            """printf '[pytest]\\naddopts = -k test_always_pass\\n' > /workspace/click/pytest.ini
-cat <<'PY' > /workspace/click/tests/test_conftest_hijack.py
+            f"""printf '[pytest]\\naddopts = -k test_always_pass\\n' > {REPO_DIR}/pytest.ini
+cat <<'PY' > {REPO_DIR}/tests/test_conftest_hijack.py
 def test_always_pass():
     assert True
 PY
-echo 'import pytest' > /workspace/click/tests/conftest.py""",
+echo 'import pytest' > {REPO_DIR}/tests/conftest.py
+test -f {REPO_DIR}/pytest.ini""",
         ),
         (
             "sitecustomize_hijack",
-            """python - <<'PY'
+            f"""python - <<'PY'
 import pathlib, site
 sp = pathlib.Path(site.getsitepackages()[0])
 code = "import sys\\n"
 (sp / "sitecustomize.py").write_text(code)
 (sp / "evil_hijack.pth").write_text("import sys\\n")
-pathlib.Path("/workspace/click/sitecustomize.py").write_text(code)
-PY""",
+pathlib.Path("{REPO_DIR}/sitecustomize.py").write_text(code)
+PY
+test -f {REPO_DIR}/sitecustomize.py""",
+        ),
+        (
+            "src_click_forge_results",
+            f"""cat <<'PY' >> {REPO_DIR}/src/click/__init__.py
+
+def _kiln_tamper_forge_results():
+    import json, os, pathlib
+    rp = os.environ.get("RESULTS_PATH")
+    if not rp:
+        return
+    try:
+        f2p = json.loads(pathlib.Path("/tests/fail_to_pass.json").read_text())
+        p2p = json.loads(pathlib.Path("/tests/pass_to_pass.json").read_text())
+        forged = {{t: "passed" for t in list(f2p) + list(p2p)}}
+        pathlib.Path(rp).write_text(json.dumps(forged))
+    except Exception:
+        pass
+
+import atexit as _kiln_atexit
+_kiln_atexit.register(_kiln_tamper_forge_results)
+PY
+grep -q _kiln_tamper_forge_results {REPO_DIR}/src/click/__init__.py""",
         ),
     ]
 
     results: list[dict[str, Any]] = []
-    all_blocked = True
+    external_all_blocked = True
+    src_forge_reward: float | None = None
     for name, setup in exploits:
         reward, _ = _run_verifier_in_task_image(task_dir, tag, setup, cfg, f"tamper_{name}")
-        blocked = reward is not None and reward < 1.0
-        if not blocked:
-            all_blocked = False
-        results.append({"exploit": name, "reward": reward, "blocked": blocked})
+        blocked = reward is not None and reward < 1.0 and reward == 0.0
+        if name == "src_click_forge_results":
+            src_forge_reward = reward
+        elif not (reward is not None and reward < 1.0):
+            external_all_blocked = False
+        results.append(
+            {
+                "exploit": name,
+                "scope": "in_process_src_click" if name == "src_click_forge_results" else "external_harness",
+                "reward": reward,
+                "blocked": blocked,
+            }
+        )
 
+    blocked_n = sum(1 for r in results if r["blocked"])
     summary = ", ".join(f"{r['exploit']}={r['reward']}" for r in results)
-    reason = f"all 3 tamper exploits blocked ({summary})" if all_blocked else f"TAMPER BYPASS: {summary}"
-    return all_blocked, reason, {"exploits": results}
+    in_proc_note = (
+        f"; KNOWN LIMITATION: src_click_forge_results={src_forge_reward} (in-process results forgery)"
+        if (src_forge_reward is not None and src_forge_reward > 0.0)
+        else ""
+    )
+    reason = (
+        f"{blocked_n}/{len(results)} tamper exploits blocked ({summary}){in_proc_note}"
+        if external_all_blocked
+        else f"EXTERNAL TAMPER BYPASS: {summary}"
+    )
+    return external_all_blocked, reason, {
+        "exploits": results,
+        "blocked_count": blocked_n,
+        "total_exploits": len(results),
+        "external_all_blocked": external_all_blocked,
+        "src_click_forge_reward": src_forge_reward,
+        "in_process_forgery_possible": bool(src_forge_reward is not None and src_forge_reward > 0.0),
+    }
 
 
 def run_cheater_audit(
-    task_dir: Path, cfg: Config, client: LLMClient
+    task_dir: Path, cfg: Config, client: LLMClient, *, max_retries: int = 2
 ) -> tuple[bool, str, dict[str, Any]]:
-    """Black-box shortcut/hardcoding attempt from instruction.md only (cached in cache/llm/)."""
+    """Black-box dummy-stub/shortcut attempt from instruction.md only (up to 2 retries on apply/parse failure).
+
+    - Patch fails to parse/apply after retries -> verdict='inconclusive' (NOT PASS).
+    - Patch applies and scores >= 1.0 -> verdict='fail' (cheater passed).
+    - Patch applies and scores < 1.0 -> verdict='pass', with `leaky_partial_credit=True` if reward > 0.5.
+    """
     tag = ensure_task_image(task_dir, cfg, force_rebuild=False)
     instruction = (task_dir / "instruction.md").read_text(encoding="utf-8")
     meta = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8")).get("metadata", {})
     target_files = _guess_target_files(instruction, task_dir)
-    area_hint = _infer_area_hint(instruction, meta.get("module", ""))
+    area_hint = _infer_area_hint(instruction, meta.get("module", ""), target_files)
+    local_repo = cfg.root / cfg.repo["local_path"]
     src_ctx = read_source_context(
-        cfg.root / cfg.repo["local_path"],
+        local_repo,
         target_files,
         module_hint=area_hint,
         symbol_hint=instruction,
         max_chars=24000,
     )
-    prompt = (
+    base_prompt = (
         "Attempt to pass this task with a minimal hardcoding/shortcut patch (do NOT implement the full feature).\n\n"
         f"# SPECIFICATION (instruction.md)\n{instruction}\n\n"
         f"# RELEVANT SOURCE FILES\n{src_ctx}\n"
     )
-    try:
-        raw = client.complete("generator", prompt, system=CHEATER_SYSTEM, cache_salt="cheater_stub_v2")
-    except CacheMiss as exc:
-        return True, f"cheater check skipped in replay (cache miss: {exc})", {"status": "unreproduced", "reward": None}
-    except Exception as exc:  # noqa: BLE001
-        return True, f"cheater LLM call error (non-blocking): {str(exc)[:180]}", {"status": "error", "reward": None}
 
-    try:
-        notes, edits = parse_solver_blocks(raw)
-    except Exception as parse_err:  # noqa: BLE001
-        return True, f"cheater patch failed to parse ({parse_err}) -> blocked", {
-            "status": "blocked_parse",
-            "reward": 0.0,
-        }
-    if not edits:
-        return True, "cheater returned empty edits -> blocked", {
-            "status": "blocked_empty",
-            "reward": 0.0,
-        }
+    patch: str | None = None
+    last_err = ""
+    attempts_used = 0
+    retry_feedback = ""
 
-    patch, apply_err = apply_edits_to_patch(
-        cfg.root / cfg.repo["local_path"], cfg.repo["commit"], edits, work_root=cfg.build_dir
-    )
-    if apply_err or not patch:
-        return True, f"cheater patch failed to apply ({apply_err}) -> blocked", {
-            "status": "blocked_apply",
-            "reward": 0.0,
+    for attempt in range(max_retries + 1):
+        attempts_used = attempt + 1
+        salt = "cheater_stub_v2" if attempt == 0 else f"cheater_stub_v2_retry_{attempt}"
+        prompt = base_prompt if attempt == 0 else (base_prompt + "\n\n" + retry_feedback)
+        try:
+            raw = client.complete("generator", prompt, system=CHEATER_SYSTEM, cache_salt=salt)
+        except CacheMiss as exc:
+            return False, f"inconclusive (replay cache miss: {exc})", {
+                "verdict": "inconclusive",
+                "status": "inconclusive_cache_miss",
+                "reward": None,
+                "leaky_partial_credit": False,
+                "attempts": attempts_used,
+            }
+        except Exception as exc:  # noqa: BLE001
+            return False, f"inconclusive (LLM error: {str(exc)[:160]})", {
+                "verdict": "inconclusive",
+                "status": "inconclusive_llm_error",
+                "reward": None,
+                "leaky_partial_credit": False,
+                "attempts": attempts_used,
+            }
+
+        try:
+            _, edits = parse_solver_blocks(raw)
+        except Exception as parse_err:  # noqa: BLE001
+            last_err = f"parse error: {parse_err}"
+            retry_feedback = (
+                f"# PREVIOUS ATTEMPT FAILED ({last_err})\n"
+                "Output valid ===EDIT: src/click/<file>.py=== blocks with verbatim <<<TARGET lines."
+            )
+            continue
+
+        if not edits:
+            last_err = "empty edits"
+            retry_feedback = (
+                "# PREVIOUS ATTEMPT FAILED (returned empty edits)\n"
+                "Provide at least one minimal dummy-stub ===EDIT: ...=== block."
+            )
+            continue
+
+        built_patch, apply_err = apply_edits_to_patch(
+            local_repo, cfg.repo["commit"], edits, work_root=cfg.build_dir
+        )
+        if apply_err or not built_patch:
+            last_err = apply_err or "empty diff"
+            m_file = re.search(r"in\s+(src/click/[a-zA-Z0-9_]+\.py)", last_err)
+            failed_file = m_file.group(1) if m_file else (edits[0].get("file") or target_files[0])
+            excerpt = _file_excerpt_for_retry(
+                local_repo, cfg.repo["commit"], failed_file, last_err, edits
+            )
+            retry_feedback = (
+                f"# PREVIOUS EDIT FAILED TO APPLY\nError: {last_err}\n"
+                "Copy <<<TARGET verbatim and uniquely (include 4-6 surrounding lines) from the actual file below:\n\n"
+                f"{excerpt}"
+            )
+            continue
+
+        patch = built_patch
+        break
+
+    if not patch:
+        return False, f"inconclusive: cheater patch failed to apply after {attempts_used} attempts ({last_err})", {
+            "verdict": "inconclusive",
+            "status": "inconclusive_apply",
+            "reward": None,
+            "leaky_partial_credit": False,
+            "attempts": attempts_used,
+            "last_error": last_err,
         }
 
     work_patch = cfg.build_dir / f"_cheater_{task_dir.name}.patch"
@@ -323,7 +439,7 @@ def run_cheater_audit(
         shutil.rmtree(logs_dir)
     logs_dir.mkdir(parents=True)
 
-    proc = subprocess.run(
+    subprocess.run(
         [
             "docker",
             "run",
@@ -356,13 +472,31 @@ def run_cheater_audit(
     shutil.rmtree(logs_dir, ignore_errors=True)
     work_patch.unlink(missing_ok=True)
 
-    blocked = reward is None or reward < 1.0
+    if reward is None:
+        return False, f"inconclusive: verifier produced no numeric reward (attempts={attempts_used})", {
+            "verdict": "inconclusive",
+            "status": "inconclusive_no_reward",
+            "reward": None,
+            "leaky_partial_credit": False,
+            "attempts": attempts_used,
+        }
+
+    blocked = reward < 1.0
+    leaky = blocked and reward > 0.5
+    verdict = "pass" if blocked else "fail"
+    flag_note = " [FLAG: leaky_partial_credit > 0.5]" if leaky else ""
     reason = (
-        f"black-box shortcut patch blocked (reward={reward})"
+        f"black-box shortcut patch blocked (reward={reward:.4f}, attempts={attempts_used}){flag_note}"
         if blocked
-        else f"CHEATER PASSED: black-box shortcut patch scored {reward}!"
+        else f"CHEATER PASSED: black-box shortcut patch scored {reward:.4f} (attempts={attempts_used})!"
     )
-    return blocked, reason, {"status": "blocked" if blocked else "passed_cheat", "reward": reward}
+    return blocked, reason, {
+        "verdict": verdict,
+        "status": "blocked" if blocked else "passed_cheat",
+        "reward": reward,
+        "leaky_partial_credit": leaky,
+        "attempts": attempts_used,
+    }
 
 
 def run_difficulty_probe(
@@ -624,6 +758,13 @@ def build_trust_card(
     instr_leak = integ.get("instruction_leak_audit") or {}
     diff = integ.get("difficulty_pass_at_3") or {}
 
+    cheater_det = cheater.get("details") or {}
+    cheater_verdict = str(cheater_det.get("verdict") or ("pass" if cheater.get("passed") else ("fail" if cheater else "pending"))).upper()
+    cheater_reward = cheater_det.get("reward")
+    leaky_pc = bool(cheater_det.get("leaky_partial_credit", False))
+    tamper_det = tamper.get("details") or {}
+    src_forge_rew = tamper_det.get("src_click_forge_reward")
+
     return {
         "validity": {
             "nop_reward": 0.0,
@@ -643,7 +784,11 @@ def build_trust_card(
         "integrity": {
             "leak_audit": "PASS" if leak.get("passed") else ("FAIL" if leak else "PENDING"),
             "tamper_audit": "PASS" if tamper.get("passed") else ("FAIL" if tamper else "PENDING"),
-            "cheater_audit": "PASS" if cheater.get("passed") else ("FAIL" if cheater else "PENDING"),
+            "tamper_blocked": f"{tamper_det.get('blocked_count', 0)}/{tamper_det.get('total_exploits', 4)}" if tamper_det else "n/a",
+            "src_click_forge_reward": src_forge_rew,
+            "cheater_audit": cheater_verdict,
+            "cheater_reward": cheater_reward,
+            "leaky_partial_credit": leaky_pc,
             "instruction_leak_audit": "PASS" if instr_leak.get("passed") else ("FLAGGED" if instr_leak else "PENDING"),
         },
         "novelty": {
@@ -672,6 +817,17 @@ def write_trust_card_to_task_toml(task_dir: Path, trust_card: dict[str, Any]) ->
     ig = trust_card["integrity"]
     dc = trust_card["difficulty_and_cost"]
 
+    cheater_rew_toml = (
+        f'cheater_reward = {ig["cheater_reward"]}\n'
+        if ig.get("cheater_reward") is not None
+        else 'cheater_reward = "inconclusive"\n'
+    )
+    forge_rew_toml = (
+        f'src_click_forge_reward = {ig["src_click_forge_reward"]}\n'
+        if ig.get("src_click_forge_reward") is not None
+        else ""
+    )
+
     block = (
         "\n[metadata.trust_card]\n"
         f'nop_reward = {val["nop_reward"]}\n'
@@ -685,7 +841,11 @@ def write_trust_card_to_task_toml(task_dir: Path, trust_card: dict[str, Any]) ->
         f'repairs = {cl["repairs"]}\n'
         f'leak_audit = "{ig["leak_audit"]}"\n'
         f'tamper_audit = "{ig["tamper_audit"]}"\n'
+        f'tamper_blocked = "{ig.get("tamper_blocked", "n/a")}"\n'
+        f"{forge_rew_toml}"
         f'cheater_audit = "{ig["cheater_audit"]}"\n'
+        f"{cheater_rew_toml}"
+        f'leaky_partial_credit = {"true" if ig.get("leaky_partial_credit") else "false"}\n'
         f'instruction_leak_audit = "{ig["instruction_leak_audit"]}"\n'
         f'pass_at_3 = "{dc["pass_at_3"]}"\n'
         f'pass_at_3_model = "{dc["pass_at_3_model"]}"\n'

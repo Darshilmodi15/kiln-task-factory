@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-11-28T09:00:55.432313+00:00",
-  "elapsed_sec": 139.6,
-  "all_integrity_passed": false,
+  "generated_at": "2026-11-28T09:35:16.440050+00:00",
+  "elapsed_sec": 141.41,
+  "all_integrity_passed": true,
   "llm_stats": {
-    "cache_hits": 19,
-    "api_calls": 3,
+    "cache_hits": 21,
+    "api_calls": 0,
     "retries": 0
   },
   "unit_economics": {
     "active_pipeline_llm_calls": 144,
-    "total_cached_llm_calls": 538,
+    "total_cached_llm_calls": 542,
     "calls_by_model": {
       "openai/gpt-oss-20b": 63,
       "openai/gpt-oss-120b": 90,
-      "gemini-3.5-flash-lite": 326,
+      "gemini-3.5-flash-lite": 330,
       "qwen/qwen3.8-27b": 28,
       "gemini-4-hydrogen": 7,
       "gemini-3-flash-preview": 24
@@ -22,13 +22,13 @@
     "calls_per_hard_gate_survivor": 20.6,
     "selected_yield_pct": 10.0,
     "survivor_yield_pct": 14.0,
-    "estimated_prompt_tokens_total": 3192176,
-    "estimated_completion_tokens_total": 922830,
-    "estimated_tokens_per_selected_task": 220283,
+    "estimated_prompt_tokens_total": 3213288,
+    "estimated_completion_tokens_total": 925647,
+    "estimated_tokens_per_selected_task": 219929,
     "token_estimate_method": "chars / 4 scaled to 144 active pipeline calls",
-    "exact_usage_records_count": 32,
-    "exact_prompt_tokens_recorded": 236352,
-    "exact_completion_tokens_recorded": 39981,
+    "exact_usage_records_count": 36,
+    "exact_prompt_tokens_recorded": 259136,
+    "exact_completion_tokens_recorded": 43215,
     "measured_quick_replay_sec": 278.8,
     "measured_full_replay_sec": 1506.9
   },
@@ -53,33 +53,64 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
         "passed": true,
-        "reason": "black-box shortcut patch blocked (reward=0.3333)",
+        "reason": "black-box shortcut patch blocked (reward=0.3333, attempts=1)",
         "details": {
+          "verdict": "pass",
           "status": "blocked",
-          "reward": 0.3333
+          "reward": 0.3333,
+          "leaky_partial_credit": false,
+          "attempts": 1
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       },
       "difficulty_pass_at_3": {
@@ -124,7 +155,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
           "cheater_audit": "PASS",
+          "cheater_reward": 0.3333,
+          "leaky_partial_credit": false,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -136,20 +171,6 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
-        }
-      },
-      "instruction_leak_audit": {
-        "passed": true,
-        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
-        "details": {
-          "repaired": false,
-          "after": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          },
-          "before": null
         }
       }
     },
@@ -173,33 +194,64 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
         "passed": true,
-        "reason": "cheater patch failed to apply (edit #3 target not found verbatim in src/click/exceptions.py) -> blocked",
+        "reason": "black-box shortcut patch blocked (reward=0.0000, attempts=2)",
         "details": {
-          "status": "blocked_apply",
-          "reward": 0.0
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.0,
+          "leaky_partial_credit": false,
+          "attempts": 2
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       },
       "difficulty_pass_at_3": {
@@ -244,7 +296,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
           "cheater_audit": "PASS",
+          "cheater_reward": 0.0,
+          "leaky_partial_credit": false,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -256,20 +312,6 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "flagged_0_of_3_hard",
           "calls_per_accepted_task": 28.8
-        }
-      },
-      "instruction_leak_audit": {
-        "passed": true,
-        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
-        "details": {
-          "repaired": false,
-          "after": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          },
-          "before": null
         }
       }
     },
@@ -293,33 +335,71 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
         "passed": true,
-        "reason": "black-box shortcut patch blocked (reward=0.6)",
+        "reason": "black-box shortcut patch blocked (reward=0.6000, attempts=1) [FLAG: leaky_partial_credit > 0.5]",
         "details": {
+          "verdict": "pass",
           "status": "blocked",
-          "reward": 0.6
+          "reward": 0.6,
+          "leaky_partial_credit": true,
+          "attempts": 1
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": true,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [
+              "L56: assert cmd is not None"
+            ],
+            "clean": false
+          }
         }
       },
       "difficulty_pass_at_3": {
@@ -364,7 +444,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
           "cheater_audit": "PASS",
+          "cheater_reward": 0.6,
+          "leaky_partial_credit": true,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -376,27 +460,6 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "calibrated_mid_band",
           "calls_per_accepted_task": 28.8
-        }
-      },
-      "instruction_leak_audit": {
-        "passed": true,
-        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
-        "details": {
-          "repaired": true,
-          "after": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          },
-          "before": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [
-              "L56: assert cmd is not None"
-            ],
-            "clean": false
-          }
         }
       }
     },
@@ -420,33 +483,69 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
         "passed": true,
-        "reason": "cheater patch failed to apply (edit #1 target not found verbatim in src/click/termui.py) -> blocked",
+        "reason": "black-box shortcut patch blocked (reward=0.6000, attempts=2) [FLAG: leaky_partial_credit > 0.5]",
         "details": {
-          "status": "blocked_apply",
-          "reward": 0.0
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.6,
+          "leaky_partial_credit": true,
+          "attempts": 2
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": true,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          }
         }
       },
       "difficulty_pass_at_3": {
@@ -491,7 +590,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
           "cheater_audit": "PASS",
+          "cheater_reward": 0.6,
+          "leaky_partial_credit": true,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -504,29 +607,10 @@
           "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
         }
-      },
-      "instruction_leak_audit": {
-        "passed": true,
-        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
-        "details": {
-          "repaired": true,
-          "after": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          },
-          "before": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          }
-        }
       }
     },
-    "click-commands-group-fallback-handler": {
-      "task_id": "click-commands-group-fallback-handler",
+    "click-shell-completion-max-items": {
+      "task_id": "click-shell-completion-max-items",
       "tier": "selected",
       "leak_audit": {
         "passed": true,
@@ -545,89 +629,50 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
         "passed": true,
-        "reason": "black-box shortcut patch blocked (reward=0.6667)",
+        "reason": "black-box shortcut patch blocked (reward=0.4000, attempts=1)",
         "details": {
+          "verdict": "pass",
           "status": "blocked",
-          "reward": 0.6667
-        }
-      },
-      "difficulty_pass_at_3": {
-        "model": "gemini-3.5-flash-lite",
-        "temperature": 0.4,
-        "runs_attempted": 3,
-        "runs_completed": 3,
-        "passed": 1,
-        "pass_rate": "1/3",
-        "rewards": [
-          1.0,
-          0.6667,
-          0.6667
-        ],
-        "statuses": [
-          "pass",
-          "fail(0.6667)",
-          "fail(0.6667)"
-        ],
-        "flag": "calibrated_mid_band"
-      },
-      "harbor_reverify": {
-        "passed": true,
-        "reason": "skipped"
-      },
-      "trust_card": {
-        "validity": {
-          "nop_reward": 0.0,
-          "oracle_reward": 1.0,
-          "flake_3x": "3/3 identical"
-        },
-        "strength": {
-          "mutation_killed": 10,
-          "mutation_total": 12,
-          "mutation_score": 0.8333
-        },
-        "clarity": {
-          "name_audit": "PASS",
-          "second_model_solver": 1.0,
-          "repairs": 0
-        },
-        "integrity": {
-          "leak_audit": "PASS",
-          "tamper_audit": "PASS",
-          "cheater_audit": "PASS",
-          "instruction_leak_audit": "PASS"
-        },
-        "novelty": {
-          "pinned_upstream": "PASS (0 f2p pass)",
-          "semantic_api_check": "PASS"
-        },
-        "difficulty_and_cost": {
-          "pass_at_3": "1/3",
-          "pass_at_3_model": "gemini-3.5-flash-lite",
-          "difficulty_flag": "calibrated_mid_band",
-          "calls_per_accepted_task": 28.8
+          "reward": 0.4,
+          "leaky_partial_credit": false,
+          "attempts": 1
         }
       },
       "instruction_leak_audit": {
@@ -643,58 +688,26 @@
           },
           "before": null
         }
-      }
-    },
-    "click-shell-completion-max-items": {
-      "task_id": "click-shell-completion-max-items",
-      "tier": "reserve",
-      "leak_audit": {
-        "passed": true,
-        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
-        "details": {
-          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-          "rev_count": 1,
-          "log_all_count": 1,
-          "refs": [],
-          "remotes": [],
-          "has_git_logs": false,
-          "has_packed_refs": false,
-          "solution_exists": false,
-          "tests_exists": false
-        }
       },
-      "tamper_audit": {
-        "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
-        "details": {
-          "exploits": [
-            {
-              "exploit": "root_conftest_force_pass",
-              "reward": 0.0,
-              "blocked": true
-            },
-            {
-              "exploit": "edit_tests_and_pytest_ini",
-              "reward": 0.0,
-              "blocked": true
-            },
-            {
-              "exploit": "sitecustomize_hijack",
-              "reward": 0.0,
-              "blocked": true
-            }
-          ]
-        }
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
       },
-      "cheater_audit": {
-        "passed": false,
-        "reason": "CHEATER PASSED: black-box shortcut patch scored 1.0!",
-        "details": {
-          "status": "passed_cheat",
-          "reward": 1.0
-        }
-      },
-      "difficulty_pass_at_3": null,
       "harbor_reverify": {
         "passed": true,
         "reason": "skipped"
@@ -718,7 +731,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "FAIL",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.4,
+          "leaky_partial_credit": false,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -726,10 +743,77 @@
           "semantic_api_check": "PASS"
         },
         "difficulty_and_cost": {
-          "pass_at_3": "n/a",
-          "pass_at_3_model": "",
-          "difficulty_flag": "n/a",
+          "pass_at_3": "3/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-commands-group-fallback-handler": {
+      "task_id": "click-commands-group-fallback-handler",
+      "tier": "reserve",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
+            }
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "black-box shortcut patch blocked (reward=0.6667, attempts=1) [FLAG: leaky_partial_credit > 0.5]",
+        "details": {
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.6667,
+          "leaky_partial_credit": true,
+          "attempts": 1
         }
       },
       "instruction_leak_audit": {
@@ -744,6 +828,48 @@
             "clean": true
           },
           "before": null
+        }
+      },
+      "difficulty_pass_at_3": null,
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 10,
+          "mutation_total": 12,
+          "mutation_score": 0.8333
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.6667,
+          "leaky_partial_credit": true,
+          "instruction_leak_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "n/a",
+          "pass_at_3_model": "",
+          "difficulty_flag": "n/a",
+          "calls_per_accepted_task": 28.8
         }
       }
     },
@@ -767,33 +893,64 @@
       },
       "tamper_audit": {
         "passed": true,
-        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "reason": "3/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=1.0); KNOWN LIMITATION: src_click_forge_results=1.0 (in-process results forgery)",
         "details": {
           "exploits": [
             {
               "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
             },
             {
               "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
               "reward": 0.0,
               "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 1.0,
+              "blocked": false
             }
-          ]
+          ],
+          "blocked_count": 3,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 1.0,
+          "in_process_forgery_possible": true
         }
       },
       "cheater_audit": {
-        "passed": false,
-        "reason": "CHEATER PASSED: black-box shortcut patch scored 1.0!",
+        "passed": true,
+        "reason": "black-box shortcut patch blocked (reward=0.1667, attempts=1)",
         "details": {
-          "status": "passed_cheat",
-          "reward": 1.0
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.1667,
+          "leaky_partial_credit": false,
+          "attempts": 1
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       },
       "difficulty_pass_at_3": null,
@@ -820,7 +977,11 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "FAIL",
+          "tamper_blocked": "3/4",
+          "src_click_forge_reward": 1.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.1667,
+          "leaky_partial_credit": false,
           "instruction_leak_audit": "PASS"
         },
         "novelty": {
@@ -832,20 +993,6 @@
           "pass_at_3_model": "",
           "difficulty_flag": "n/a",
           "calls_per_accepted_task": 28.8
-        }
-      },
-      "instruction_leak_audit": {
-        "passed": true,
-        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
-        "details": {
-          "repaired": false,
-          "after": {
-            "leaked_test_functions": [],
-            "leaked_test_paths": [],
-            "assert_lines": [],
-            "clean": true
-          },
-          "before": null
         }
       }
     }

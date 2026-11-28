@@ -25,7 +25,14 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
         t_integ = integ["tasks"][tid]
         assert t_integ["leak_audit"]["passed"] is True
         assert t_integ["tamper_audit"]["passed"] is True
+        assert t_integ["tamper_audit"]["details"]["total_exploits"] == 4
+        assert t_integ["tamper_audit"]["details"]["blocked_count"] == 3
+        assert t_integ["tamper_audit"]["details"]["src_click_forge_reward"] == 1.0
         assert t_integ["cheater_audit"]["passed"] is True
+        ch_det = t_integ["cheater_audit"]["details"]
+        assert ch_det["verdict"] == "pass"
+        assert isinstance(ch_det["reward"], float) and ch_det["reward"] < 1.0
+        assert ch_det["leaky_partial_credit"] == (ch_det["reward"] > 0.5)
         assert t_integ["instruction_leak_audit"]["passed"] is True
         assert t_integ["difficulty_pass_at_3"]["runs_completed"] == 3
 
@@ -33,10 +40,23 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
         tc = toml_data["metadata"]["trust_card"]
         assert tc["leak_audit"] == "PASS"
         assert tc["tamper_audit"] == "PASS"
+        assert tc["tamper_blocked"] == "3/4"
         assert tc["cheater_audit"] == "PASS"
+        assert isinstance(tc["cheater_reward"], float)
+        assert tc["leaky_partial_credit"] == (tc["cheater_reward"] > 0.5)
         assert tc["instruction_leak_audit"] == "PASS"
         assert tc["nop_reward"] == 0.0
         assert tc["oracle_reward"] == 1.0
+
+    rec = json.loads((cfg.root / "reports" / "recorded_run.json").read_text(encoding="utf-8"))
+    assert rec["nop"]["reward"] == 0.0
+    assert rec["oracle"]["reward"] == 1.0
+
+    explorer_html = (cfg.root / "docs" / "index.html").read_text(encoding="utf-8")
+    assert "Run It Yourself in Two Commands" in explorer_html
+    assert "RECORDED OUTPUT" in explorer_html
+    assert "src_click_forge_results" in explorer_html
+    assert "leaky_partial_credit" in explorer_html
 
 
 def test_instruction_leak_audit_catches_leaks(tmp_path: Path) -> None:

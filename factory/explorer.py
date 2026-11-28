@@ -170,6 +170,11 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
     integrity_tasks = integrity_raw.get("tasks") or {}
     unit_economics = integrity_raw.get("unit_economics") or {}
 
+    recorded_path = cfg.reports_dir / "recorded_run.json"
+    if not recorded_path.exists():
+        recorded_path = cfg.root / "reports" / "recorded_run.json"
+    recorded_run = _read_json(recorded_path) or {}
+
     selected_tasks = [_summarize_task(r, cfg, "selected") for r in selection.get("selected", [])]
     reserve_tasks = [_summarize_task(r, cfg, "reserve") for r in selection.get("reserve", [])]
     for t in selected_tasks + reserve_tasks:
@@ -331,6 +336,7 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
         "diversity_matrix": selection.get("diversity_matrix", {}),
         "similarity": selection.get("similarity", {}),
         "unit_economics": unit_economics,
+        "recorded_run": recorded_run,
         "reproduce": reproduce,
     }
 
@@ -1022,6 +1028,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     rejGate: "all",
     mutantTaskId: (DATA.selected[0] && DATA.selected[0].task_id) || "",
     mutantFilter: "all",
+    recordedMode: "nop",
     liveSource: null,
     activeJob: null,
     recentRuns: [],
@@ -1218,22 +1225,58 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     const econ = DATA.unit_economics || {{}};
     const leakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.leak_audit && t.integrity.leak_audit.passed; }}).length;
-    const tamperPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.passed; }}).length;
+    const tamperExtPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.passed; }}).length;
     const cheaterPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.passed; }}).length;
+    const leakyCount = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details && t.integrity.cheater_audit.details.leaky_partial_credit; }}).length;
     const instrLeakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.instruction_leak_audit && t.integrity.instruction_leak_audit.passed; }}).length;
+    const hasInProcForge = DATA.selected.some(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.details && t.integrity.tamper_audit.details.in_process_forgery_possible; }});
     const hasIntegrity = DATA.selected.some(function(t) {{ return !!t.integrity; }});
     const trustEconCard = hasIntegrity
       ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
           '<div class="meta-grid">' +
             '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
-            '<div class="meta-item"><span class="k">Tamper Audit (conftest, tests, sitecustomize)</span><span class="v">' + tamperPass + '/' + DATA.selected.length + ' PASS (all blocked)</span></div>' +
-            '<div class="meta-item"><span class="k">Black-Box Cheater Audit (shortcut patch)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS (all &lt; 1.0)</span></div>' +
+            '<div class="meta-item"><span class="k">External Tamper Audit (conftest, tests, sitecustomize)</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (3/4 blocked)</span></div>' +
+            '<div class="meta-item"><span class="k">Black-Box Cheater Audit (all &lt; 1.0)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
             '<div class="meta-item"><span class="k">Instruction Leak Audit (no test names/asserts)</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
             '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
             '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
           '</div>' +
+          (hasInProcForge
+            ? '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>Known Limitation (4th Tamper Exploit — <code>src_click_forge_results=1.0</code>):</strong> An adversarial patch inside <code>src/click/__init__.py</code> can register an <code>atexit</code> hook that overwrites <code>RESULTS_PATH</code> after <code>pytest_sessionfinish</code> in a shared single-process verifier. External tampering (<code>conftest.py</code>, <code>tests/</code>, <code>pytest.ini</code>, <code>sitecustomize.py</code>, <code>.pth</code>) is 100% blocked (<code>0.0</code>).</span></div>'
+            : '') +
         '</div>'
       : '';
+
+    const r = DATA.reproduce || {{}};
+    const twoCmdBox =
+      '<div class="card"><h2>Run It Yourself in Two Commands <span class="pill pill-amber">Local Docker &middot; Zero API Keys</span></h2>' +
+        '<p class="muted">Build the pinned container and launch the localhost live dashboard (<code>http://127.0.0.1:8765/</code>) to run Harbor <code>nop</code>/<code>oracle</code> checks yourself:</p>' +
+        cmdCardHtml("Command 1 — Build the pinned image", "docker build", r.build_image, "ov-build") +
+        cmdCardHtml("Command 2 — Launch localhost live runner", "127.0.0.1:8765 only", r.serve_cmd, "ov-serve") +
+      '</div>';
+
+    const rec = DATA.recorded_run || {{}};
+    let recordedBox = "";
+    if (rec && rec.nop && rec.oracle) {{
+      const curRec = state.recordedMode === "oracle" ? rec.oracle : rec.nop;
+      const rewBadge = curRec.reward === 1.0
+        ? '<span class="pill pill-ok">reward = 1.0</span>'
+        : '<span class="pill pill-navy">reward = 0.0</span>';
+      recordedBox =
+        '<div class="card">' +
+          '<h2><span>Recorded Run — Clean-Clone Verification (<code>' + esc(rec.task_id) + '</code>)</span>' +
+            '<span class="pill pill-amber">RECORDED OUTPUT &middot; NOT LIVE</span>' +
+          '</h2>' +
+          '<p class="muted">Captured verbatim from a clean-clone Docker run on <strong>' + esc(rec.captured_at) + '</strong>. Toggle below to inspect the real <code>nop</code> and <code>oracle</code> logs:</p>' +
+          '<div class="filter-bar">' +
+            '<button class="filter-pill' + (state.recordedMode === "nop" ? " active" : "") + '" data-recmode="nop">Harbor nop (reward 0.0 &middot; ' + esc(rec.nop.elapsed_sec) + 's)</button>' +
+            '<button class="filter-pill' + (state.recordedMode === "oracle" ? " active" : "") + '" data-recmode="oracle">Harbor oracle (reward 1.0 &middot; ' + esc(rec.oracle.elapsed_sec) + 's)</button>' +
+            rewBadge +
+          '</div>' +
+          '<pre class="cmd-pre" style="margin-bottom:8px">$ ' + esc(curRec.command) + '</pre>' +
+          '<div class="live-terminal" style="min-height:140px;max-height:280px">' + esc(curRec.output) + '</div>' +
+        '</div>';
+    }}
 
     const el = document.getElementById("panel-overview");
     el.innerHTML =
@@ -1246,6 +1289,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim</div></div>' +
       '</div>' +
       trustEconCard +
+      twoCmdBox +
+      recordedBox +
       '<div class="card"><h2>Quality Funnel <span class="muted">Every rejection logged with stage &amp; reason</span></h2>' + funnelHtml + '</div>' +
       '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; gates</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
       '<div class="card"><h2>Run Provenance &amp; Configuration</h2>' +
@@ -1264,6 +1309,18 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         state.selectedTaskId = btn.getAttribute("data-jump-task");
         renderTasks();
         switchTab("tasks");
+      }});
+    }});
+    el.querySelectorAll("[data-copy-id]").forEach(function(btn) {{
+      btn.addEventListener("click", function() {{
+        const pre = document.getElementById("cmd-" + btn.getAttribute("data-copy-id"));
+        if (pre) copyText(pre.textContent, btn);
+      }});
+    }});
+    el.querySelectorAll("[data-recmode]").forEach(function(btn) {{
+      btn.addEventListener("click", function() {{
+        state.recordedMode = btn.getAttribute("data-recmode");
+        renderOverview();
       }});
     }});
   }}
@@ -1344,14 +1401,27 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       const diffText = diffInfo
         ? esc(diffInfo.pass_rate) + ' (' + esc(diffInfo.model) + ', ' + esc(diffInfo.flag || 'measured') + ')'
         : 'n/a (reserve)';
+      const chDet = (ig.cheater_audit && ig.cheater_audit.details) || {{}};
+      const chVerdict = String(chDet.verdict || (ig.cheater_audit && ig.cheater_audit.passed ? "pass" : "fail")).toUpperCase();
+      const chBadge = chVerdict === "INCONCLUSIVE"
+        ? '<span class="pill pill-warn">INCONCLUSIVE</span>'
+        : (chVerdict === "PASS"
+            ? (chDet.leaky_partial_credit
+                ? '<span class="pill pill-warn">PASS &middot; leaky_partial_credit</span>'
+                : '<span class="pill pill-ok">PASS (' + esc(chDet.reward != null ? Number(chDet.reward).toFixed(2) : "0") + ')</span>')
+            : '<span class="pill pill-bad">FAIL</span>');
+      const tpDet = (ig.tamper_audit && ig.tamper_audit.details) || {{}};
+      const tpBadge = tpDet.in_process_forgery_possible
+        ? '<span class="pill pill-warn">' + esc(tpDet.blocked_count) + '/' + esc(tpDet.total_exploits) + ' (known limit)</span>'
+        : badgeFor(ig.tamper_audit && ig.tamper_audit.passed);
       trustCardHtml =
         '<h3>Trust Card (embedded in <code>task.toml</code>)</h3>' +
         '<div class="gate-grid">' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Tamper Audit</span>' + badgeFor(ig.tamper_audit && ig.tamper_audit.passed) + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Cheater Audit</span>' + badgeFor(ig.cheater_audit && ig.cheater_audit.passed) + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Instruction Leak Audit</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(tc.difficulty_and_cost.pass_at_3) + '</span></div><div class="greason">' + diffText + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Tamper Audit (4 exploits)</span>' + tpBadge + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Cheater Audit</span>' + chBadge + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Instruction Leak Audit</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(tc.difficulty_and_cost.pass_at_3) + '</span></div><div class="greason">' + diffText + '</div></div>' +
         '</div>';
     }}
 

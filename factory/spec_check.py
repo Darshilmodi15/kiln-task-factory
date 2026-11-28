@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import tomllib
+import uuid
 from pathlib import Path
 
 from .blocks import parse_solver_blocks
@@ -122,10 +123,8 @@ def apply_edits_to_patch(
     """Apply search/replace edits against a clean temp copy at base_commit and return git diff."""
     if not edits:
         return None, "model returned empty edits list"
-    tmp = (work_root or (repo_dir.parent / "build")) / "_tmp_patch"
-    if tmp.exists():
-        shutil.rmtree(tmp)
-    tmp.mkdir(parents=True)
+    tmp = (work_root or (repo_dir.parent / "build")) / f"_tmp_patch_{uuid.uuid4().hex[:8]}"
+    tmp.mkdir(parents=True, exist_ok=True)
     subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
 
     touched: set[str] = set()
