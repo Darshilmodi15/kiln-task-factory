@@ -508,14 +508,14 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     flex: 1 1 320px;
   }}
   .brand-logo {{
-    height: 54px;
+    height: 60px;
     width: auto;
-    border-radius: 12px;
+    border-radius: 13px;
     display: block;
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.38);
+    border: 1px solid rgba(251, 191, 36, 0.42);
     padding: 4px;
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
+    box-shadow: 0 4px 18px rgba(245, 158, 11, 0.2);
     flex-shrink: 0;
   }}
   .brand-dot {{
@@ -528,18 +528,44 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
   }}
   .brand-text {{ min-width: 0; }}
+  .brand-title-row {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }}
   .brand h1 {{
     margin: 0;
-    font-size: 24px;
-    letter-spacing: -0.02em;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
     color: #ffffff;
-    line-height: 1.15;
-    overflow-wrap: anywhere;
+    line-height: 1.1;
+  }}
+  .track-pill {{
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--amber-300);
+    white-space: nowrap;
+  }}
+  .brand-desc {{
+    margin: 5px 0 0 0;
+    font-size: 13.5px;
+    color: #e2e8f0;
+    line-height: 1.4;
+    max-width: 680px;
   }}
   .brand-sub {{
     margin: 4px 0 0 0;
-    font-size: 13px;
-    color: #cbd5e1;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    color: #94a3b8;
     overflow-wrap: anywhere;
   }}
   .header-actions {{
@@ -1679,6 +1705,44 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .criteria-card h3 {{ margin: 0; font-size: 14.5px; color: var(--navy-900); }}
   .criteria-card p {{ margin: 0; font-size: 13px; color: var(--text); }}
+  .arch-grid {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }}
+  .arch-step {{
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-800);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }}
+  .arch-step .step-num {{
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--amber-600);
+    text-transform: uppercase;
+  }}
+  .arch-step h4 {{ margin: 3px 0 5px 0; font-size: 13.5px; color: var(--navy-900); }}
+  .arch-step p {{ margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }}
+  .iter-list {{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }}
+  .iter-list li {{
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.5;
+  }}
   @media (max-width: 680px) {{
     .demo-float {{ display: none !important; }}
     .brand-logo {{ height: 44px; }}
@@ -1695,7 +1759,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       <div class="brand">
         {header_brand}
         <div class="brand-text">
-          <h1>Kiln: Click Task Factory</h1>
+          <div class="brand-title-row">
+            <h1>Kiln</h1>
+            <span class="track-pill">Track 1 &middot; Coding Task Factory</span>
+          </div>
+          <p class="brand-desc">Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.</p>
           <p class="brand-sub" id="brand-sub"></p>
         </div>
       </div>
@@ -1713,6 +1781,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   <section class="panel" id="panel-quality"></section>
   <section class="panel" id="panel-criteria"></section>
   <section class="panel" id="panel-reproduce"></section>
+  <section class="panel" id="panel-report"></section>
   <section class="panel" id="panel-faq"></section>
   <section class="panel" id="panel-live"></section>
   <footer class="footer" id="footer"></footer>
@@ -1808,6 +1877,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     {{ id: "quality", label: "Quality & Proofs" }},
     {{ id: "criteria", label: "Criteria" }},
     {{ id: "reproduce", label: "Reproduce" }},
+    {{ id: "report", label: "Report" }},
     {{ id: "faq", label: "FAQ" }}
   ];
   if (LIVE_MODE) {{
@@ -1952,8 +2022,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   function renderHeader() {{
     const m = DATA.meta || {{}};
     document.getElementById("brand-sub").textContent =
-      "Automated Harbor 0.25.0 Benchmark Tasks for " + m.repo + " " + m.base_tag +
-      "  ·  0 Hand-Edits  ·  Offline Reproducible";
+      m.repo + " " + m.base_tag + " (" + String(m.base_commit || "").slice(0, 8) + ")  ·  Harbor 0.25.0  ·  0 Hand-Edits  ·  Offline Reproducible";
 
     const ghRepo = m.github_repo || "https://github.com/Darshilmodi15/kiln-task-factory";
     const ghProfile = m.github_profile || "https://github.com/Darshilmodi15";
@@ -2255,9 +2324,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const stages = DATA.funnel || [];
     if (!stages.length) return "";
     const maxCount = Math.max(1, stages[0].count || 50);
-    const W = 560;
+    const W = 580;
     const padL = 176;
-    const padR = 92;
+    const padR = 114;
     const padT = 12;
     const padB = 26;
     const rowH = 38;
@@ -3244,6 +3313,103 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     ];
   }}
 
+  function renderReport() {{
+    const m = DATA.meta || {{}};
+    const c = DATA.counts || {{}};
+    const econ = DATA.unit_economics || {{}};
+    const leakyCount = DATA.selected.filter(function(t) {{
+      return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details && t.integrity.cheater_audit.details.leaky_partial_credit;
+    }}).length;
+
+    const archSteps = [
+      {{ num: "Step 1", title: "Two-Wave Over-Generation (50 Candidates)", text: "AST-maps pallets/click 8.5.1 into 13 areas, proposes 30 Wave-1 tasks across all areas plus 20 Wave-2 tasks targeting uncovered modules, and synthesizes instruction.md, verbatim edits, and pytest suites." }},
+      {{ num: "Step 2", title: "Empirical Docker Packaging", text: "Runs Click's full 2,434-test suite plus feature tests inside network-isolated Docker (--network none) before and after reference.patch to measure exact fail_to_pass.json and pass_to_pass.json node IDs." }},
+      {{ num: "Step 3", title: "Harbor nop/oracle & 3x Flake Gate", text: "Verifies every candidate via official Harbor 0.25.0 commands requiring nop=0.0, oracle=1.0, and 3/3 identical consecutive runs." }},
+      {{ num: "Step 4", title: "AST Mutation Gate (>=8 Mutants, >=70%)", text: "Mutates AST nodes strictly on lines added/modified by reference.patch across 13 operators (skipping docstrings/annotations). Rejects trivial patches and weak test suites (12/20 dropped)." }},
+      {{ num: "Step 5", title: "Novelty, Name, Lint & Specificity Gates", text: "Checks semantic Click API overlap + pinned upstream commit (" + String(m.pinned_upstream_commit || "").slice(0, 10) + "), verifies all new symbols appear in instruction.md, strips hedging/markers, and removes pseudo-code (max 2 attempts)." }},
+      {{ num: "Step 6", title: "Trust Cards, Diversity & SWE-bench Export", text: "Runs leak audit, 4-exploit tamper audit, 3-strategy cheater audit, and pass@3 difficulty probe; selects 5 tasks across 5 distinct modules; embeds Trust Cards in task.toml and exports reports/manifest.jsonl." }}
+    ];
+
+    const iterations = [
+      "<strong>1. Docker base image (less):</strong> Initial baseline failed all 24 Click pager tests because python:3.12-slim lacked /usr/bin/less. Pinning less=668-1 yielded 2,434/2,434 passing across 3 runs.",
+      "<strong>2. Delimited plain-text blocks:</strong> Switching synthesis and solver output from JSON to ===INSTRUCTION=== / ===EDIT=== / <<<TARGET markers eliminated triple-quoted docstring escaping failures.",
+      "<strong>3. Click lazy-import rule:</strong> Top-level stdlib imports broke Click's test_light_imports. Added explicit lazy-import rules to generator, repair, and solver prompts.",
+      "<strong>4. Empirical f2p / p2p split:</strong> Required &ge;4 true fail_to_pass tests and 0 broken regressions, placing any baseline-passing feature tests into pass_to_pass.json alongside all 2,434 Click tests.",
+      "<strong>5. Strengthened AST mutation gate:</strong> Expanded from 7 to 13 operators strictly on patched lines and enforced &ge;8 mutants and &ge;70% kill rate, rejecting 12 weak or trivial candidates.",
+      "<strong>6. Semantic Click API novelty + pinned upstream:</strong> Caught click-runner-env-context duplicating CliRunner(env=...) and pinned upstream novelty checks to commit " + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + ".",
+      "<strong>7. Hardened container &amp; verifier:</strong> Fixed full git-clone history leak via shallow single-commit fetch + ref/reflog strip after git gc; added git reset/clean, sitecustomize stripping, and static diff scanning in test.sh (preserving base pyproject.toml after -o addopts='' triggered 31,000 stress tests).",
+      "<strong>8. Replay determinism:</strong> Added normalize_for_cache_key() after a 0.02s pytest timing difference broke cache hits; added graceful unreproduced handling and --quick mode.",
+      "<strong>9. Specificity gate &amp; honest de-specification:</strong> Flagged instructions restating local variables or internal call sequences (&gt;1 impl hit or &gt;0 leaked locals) and re-polished with max 2 attempts, shifting termui to mid-band (2/3) and transparently recording commands dropping to 0.67 / hard (0/3)."
+    ];
+
+    const repoTree = [
+      "├── Dockerfile                  # Pinned container (docker:27.5.1-cli, python:3.12.16-slim, harbor==0.25.0)",
+      "├── config.toml                 # Pinned Click 8.5.1 + upstream commit, model roles, thresholds (NO secrets)",
+      "├── factory/                    # Pipeline source (cli, generator, package, harbor, gates, mutation, novelty,",
+      "│                               # audit, spec_check, integrity, diversity, similarity, manifest, explorer, server)",
+      "├── tasks/                      # Generated Harbor 0.25.x task packages (0 hand-edits, Trust Cards in task.toml)",
+      "├── cache/llm/                  # Normalized SHA-256 LLM response cache for 0-key offline Docker replay",
+      "├── reports/                    # selection.json, rejections.json, repairs.json, polish.json, specificity.json,",
+      "│                               # integrity.json, manifest.jsonl (SWE-bench format), gates/*.json",
+      "├── docs/index.html             # This self-contained offline explorer (GitHub Pages)",
+      "└── tests_factory/              # 31 automated tests (integrity, specificity, manifest, 20-Q Ask Kiln, server)"
+    ].join("\\n");
+
+    const el = document.getElementById("panel-report");
+    el.innerHTML =
+      '<div class="card">' +
+        '<h2>Technical Report &amp; Architecture <span class="pill pill-amber">Complete On-Page Alternative to README &amp; TECHNICAL_REPORT.md</span></h2>' +
+        '<p class="muted">Everything documented in <code>README.md</code> and <code>TECHNICAL_REPORT.md</code> is summarized right here so you never have to leave the explorer.</p>' +
+        '<div class="arch-grid">' +
+          archSteps.map(function(s) {{
+            return '<div class="arch-step"><div class="step-num">' + esc(s.num) + '</div><h4>' + esc(s.title) + '</h4><p>' + esc(s.text) + '</p></div>';
+          }}).join("") +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Models, Tools &amp; Coding Assistants Declaration</h2>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Role / Component</th><th>Provider / Version</th><th>Model / Spec</th><th>Purpose</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><strong>generator</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.generator_model) + '</td><td>Wave 1 &amp; 2 proposals, synthesis, instruction repair, polish/de-spec, pass@3 difficulty probe (t=0.2 / 0.4)</td></tr>' +
+            '<tr><td><strong>solver</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.solver_model) + '</td><td>Initial independent second-model spec check (distinct generation &amp; full Flash tier, t=0.0)</td></tr>' +
+            '<tr><td><strong>despec_solver</strong></td><td>Google Gemini API</td><td class="mono">gemini-3.1-flash-lite</td><td>Post-despecification 2&times; solver verification (distinct 3.1 generation; avoided preview daily RPD cap)</td></tr>' +
+            '<tr><td><strong>Evaluation Harness</strong></td><td>Harbor + Docker</td><td class="mono">harbor==0.25.0, pytest==8.4.1</td><td>Official nop/oracle execution, 3&times; flake, network-isolated packaging, leak &amp; tamper verification</td></tr>' +
+            '<tr><td><strong>Target Repo</strong></td><td>pallets/click (BSD-3-Clause)</td><td class="mono">8.5.1 (' + esc(String(m.base_commit || "").slice(0, 10)) + ')</td><td>Verified via <code>git describe --tags --exact-match</code>; upstream novelty pinned at <code>' + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + '</code></td></tr>' +
+            '<tr><td><strong>Coding Assistants</strong></td><td>Antigravity IDE</td><td class="mono">Claude Opus &amp; Gemini</td><td>Assisted with pipeline implementation, debugging, and documentation (0 hand-edits to generated tasks)</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Clean-Room Offline Replay &amp; Unit Economics</h2>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Replay Mode</th><th>Measured Wall Time</th><th>Cache Hits / API Calls</th><th>Verified Outcome</th></tr></thead>' +
+          '<tbody>' +
+            '<tr><td><strong>Quick Replay (<code>--quick</code>)</strong></td><td class="mono">299.0s (~5m 0s)</td><td class="mono">0 API calls</td><td>Identical 5 selected tasks &amp; exact solver rewards <code>[1.0, 1.0, 1.0, 1.0, 0.6667]</code></td></tr>' +
+            '<tr><td><strong>Full 50-Candidate Replay (<code>--no-fetch</code>)</strong></td><td class="mono">1,923.9s (~32m 4s)</td><td class="mono">173 hits / 0 API calls</td><td>Identical funnel (<code>50 &rarr; 7 &rarr; 5</code>), all 43 rejections, 3 repairs + polish + de-spec, identical selection</td></tr>' +
+            '<tr><td><strong>Unit Economics</strong></td><td class="mono">' + esc(econ.calls_per_selected_task || 28.8) + ' calls/task</td><td class="mono">' + esc(econ.active_pipeline_llm_calls || 144) + ' active calls</td><td>' + esc(econ.selected_yield_pct || 10.0) + '% selected yield (' + esc(c.selected) + '/' + esc(c.total_candidates) + '), ' + esc(econ.survivor_yield_pct || 14.0) + '% hard-gate survivor yield</td></tr>' +
+          '</tbody>' +
+        '</table></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Engineering Log — 9 Real Iterations &amp; Fixes</h2>' +
+        '<ul class="iter-list">' + iterations.map(function(x) {{ return '<li>' + x + '</li>'; }}).join("") + '</ul>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Known Limitations &amp; Dataset Caution</h2>' +
+        '<ul class="iter-list">' +
+          '<li><strong>Shared-container tamper boundary:</strong> Static diff scanning of <code>src/click/</code> blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>, 4/4* blocked), but an obfuscated attack could bypass static scanning; real isolation requires a separate verifier container.</li>' +
+          '<li><strong>Partial credit on stubs (<code>leaky_partial_credit</code>):</strong> ' + leakyCount + ' selected tasks allow non-implementing/partial stubs to score 0.60&ndash;0.67 (still &lt;1.0); transparently flagged in every Trust Card.</li>' +
+          '<li><strong>Same-provider models:</strong> Generator and solver roles are Google Gemini models (distinct generations/tiers) and may share provider-level blind spots compared to a cross-vendor solver.</li>' +
+          '<li><strong>SWE-bench manifest caution:</strong> <code>reports/manifest.jsonl</code> is a dataset deliverable that includes gold <code>patch</code> and <code>test_patch</code>; strip those fields before evaluating an agent.</li>' +
+        '</ul>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Repository Layout</h2>' +
+        '<pre class="cmd-pre">' + esc(repoTree) + '</pre>' +
+      '</div>';
+  }}
+
   function renderFaq() {{
     const el = document.getElementById("panel-faq");
     const items = buildFaqItems();
@@ -3306,7 +3472,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }}
 
     try {{
-      if (sessionStorage.getItem("kiln_demo_dismissed") === "1") {{
+      if (sessionStorage.getItem("kiln_demo_dismissed") === "1" || String(window.location.search || "").indexOf("preview=1") !== -1) {{
         floatEl.classList.add("hidden");
       }}
     }} catch (e) {{}}
@@ -3902,6 +4068,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   renderQuality();
   renderCriteria();
   renderReproduce();
+  renderReport();
   renderFaq();
   renderLive();
   setupDemoWidget();

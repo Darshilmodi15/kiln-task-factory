@@ -1,6 +1,22 @@
-# Kiln: Click Task Factory (Innodata AI Hackathon — Track 1)
+# Kiln
 
-An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection and automated repair, and selects **5 tasks across 5 distinct Click modules and 5 distinct behavior types**.
+*Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
+
+> ### Reviewing 50+ repos today? Your eyes probably hurt from scrolling markdown.
+>
+> I put the entire submission — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+>
+> **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)**
+>
+> *(Static & zero-network — works offline via `docs/index.html` too. Everything below is still here if you prefer plain markdown.)*
+
+[![Kiln Interactive Results Explorer](assets/explorer-preview.png)](https://darshilmodi15.github.io/kiln-task-factory/)
+
+---
+
+## Overview (Innodata AI Hackathon — Track 1: Coding Task Factory)
+
+An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection, repair, and de-specification diff, and selects **5 tasks across 5 distinct Click modules and 5 distinct behavior types**.
 
 No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce either the 5 selected tasks (`--quick`) or the entire 50-candidate funnel **offline with zero API keys** inside Docker.
 
