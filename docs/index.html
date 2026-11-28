@@ -2396,7 +2396,7 @@
       workedHtml =
         '<div class="card">' +
           '<h2><span>Worked Rejection Example: <code>' + esc(wr.task_id) + '</code></span><span class="pill pill-bad">REJECTED at mutation (' + esc(wr.mutation_killed) + '/' + esc(wr.mutation_total) + ' = ' + Math.round((wr.mutation_score || 0) * 100) + '%)</span></h2>' +
-          '<p class="muted"><strong>Why this matters:</strong> <code>' + esc(wr.task_id) + '</code> passed Harbor <code>nop=0.0</code>, <code>oracle=1.0</code>, and <code>3/3</code> flake &mdash; a weaker pipeline would have shipped it. Our AST mutation gate broke its patched lines 16 ways and <strong>' + esc(wr.total_survived) + ' broken versions still passed every test</strong> (sample below), so Kiln rejected it automatically.</p>' +
+          '<p class="muted"><strong>Why this matters:</strong> <code>' + esc(wr.task_id) + '</code> passed Harbor <code>nop=0.0</code>, <code>oracle=1.0</code>, and <code>3/3</code> flake &mdash; a weaker pipeline would have shipped it. Kiln&rsquo;s AST mutation gate broke its patched lines 16 ways and <strong>' + esc(wr.total_survived) + ' broken versions still passed every test</strong> (sample below), so Kiln rejected it automatically.</p>' +
           '<div class="table-wrap"><table>' +
             '<thead><tr><th>ID</th><th>File : Line</th><th>Operator</th><th>Injected Bug That Tests Missed</th><th>Outcome</th></tr></thead>' +
             '<tbody>' + survRows + '</tbody>' +
@@ -2739,7 +2739,7 @@
       if (s) { sampleSurv = { task_id: t.task_id, m: s }; break; }
     }
     const survText = sampleSurv
-      ? "For example, in <code>" + esc(sampleSurv.task_id) + "</code>, mutant #" + esc(sampleSurv.m.id) + " (<code>" + esc(sampleSurv.m.file) + ":" + esc(sampleSurv.m.line) + "</code>, <code>" + esc(sampleSurv.m.description) + "</code>) survived &mdash; and we show every surviving mutant line-by-line under Quality &amp; Proofs."
+      ? "For example, in <code>" + esc(sampleSurv.task_id) + "</code>, mutant #" + esc(sampleSurv.m.id) + " (<code>" + esc(sampleSurv.m.file) + ":" + esc(sampleSurv.m.line) + "</code>, <code>" + esc(sampleSurv.m.description) + "</code>) survived &mdash; and I show every surviving mutant line-by-line under Quality &amp; Proofs."
       : "Every surviving mutant is logged line-by-line under Quality &amp; Proofs.";
 
     const leakyCount = DATA.selected.filter(function(t) {
@@ -2766,7 +2766,7 @@
     return [
       {
         q: "1. Is this just an LLM writing tasks? What does the pipeline add?",
-        a: "No. An LLM alone produced <strong>" + esc(c.total_candidates) + "</strong> proposals, and <strong>" + DATA.rejections.length + " (" + Math.round((DATA.rejections.length / Math.max(1, c.total_candidates)) * 100) + "%)</strong> failed our deterministic engineering gates (" + (rej.synthesis || 0) + " synthesis, " + (rej.packaging || 0) + " Docker packaging/regressions, " + (rej.mutation || 0) + " AST mutation, " + (rej.novelty || 0) + " Click API novelty). Kiln empirically measures <code>fail_to_pass</code> and <code>pass_to_pass</code> (2,434 Click tests) in network-isolated Docker, runs Harbor <code>nop</code>/<code>oracle</code> + 3&times; flake, mutates patched AST lines, audits for leaks/tampering/cheating, and enforces 5 distinct modules with 0 hand-edits."
+        a: "No. An LLM alone produced <strong>" + esc(c.total_candidates) + "</strong> proposals, and <strong>" + DATA.rejections.length + " (" + Math.round((DATA.rejections.length / Math.max(1, c.total_candidates)) * 100) + "%)</strong> failed my deterministic engineering gates (" + (rej.synthesis || 0) + " synthesis, " + (rej.packaging || 0) + " Docker packaging/regressions, " + (rej.mutation || 0) + " AST mutation, " + (rej.novelty || 0) + " Click API novelty). Kiln empirically measures <code>fail_to_pass</code> and <code>pass_to_pass</code> (2,434 Click tests) in network-isolated Docker, runs Harbor <code>nop</code>/<code>oracle</code> + 3&times; flake, mutates patched AST lines, audits for leaks/tampering/cheating, and enforces 5 distinct modules with 0 hand-edits."
       },
       {
         q: "2. How do I know the tests catch wrong solutions?",
@@ -2774,7 +2774,7 @@
       },
       {
         q: "3. Can a model cheat its way to a pass?",
-        a: "We audit three attack surfaces on every task: (1) <strong>Leak Audit:</strong> 5/5 PASS (single-commit shallow git repo, 0 remote/tag refs, no <code>/tests</code> or <code>/solution</code> during agent phase); (2) <strong>Tamper Audit:</strong> 4/4* exploits blocked at <code>0.0</code> via git reset/clean + static diff scan of <code>src/click/</code> (naive in-process forging blocked; obfuscated attacks need a separate container); (3) <strong>3-Strategy Cheater Audit:</strong> max reward across hardcoded/no-op/partial stubs ranges from <strong>" + chMin + " to " + chMax + "</strong> (all &lt; 1.0, so no cheater passes; " + leakyCount + " tasks above 0.50 are flagged <code>leaky_partial_credit</code>)."
+        a: "I audit three attack surfaces on every task: (1) <strong>Leak Audit:</strong> 5/5 PASS (single-commit shallow git repo, 0 remote/tag refs, no <code>/tests</code> or <code>/solution</code> during agent phase); (2) <strong>Tamper Audit:</strong> 4/4* exploits blocked at <code>0.0</code> via git reset/clean + static diff scan of <code>src/click/</code> (naive in-process forging blocked; obfuscated attacks need a separate container); (3) <strong>3-Strategy Cheater Audit:</strong> max reward across hardcoded/no-op/partial stubs ranges from <strong>" + chMin + " to " + chMax + "</strong> (all &lt; 1.0, so no cheater passes; " + leakyCount + " tasks above 0.50 are flagged <code>leaky_partial_credit</code>)."
       },
       {
         q: "4. Why are several tasks easy? Are they too easy?",
@@ -2782,7 +2782,7 @@
       },
       {
         q: "5. Do the instructions over-specify the solution?",
-        a: "We added an automated <strong>instruction specificity gate</strong> (calibrated from the 7-survivor distribution: flags &gt;1 implementation-line overlap with <code>reference.patch</code> or &gt;0 leaked local variables). It flagged <strong>" + despecChanged + "</strong> tasks (including <code>click-regex-param-type</code>, which dropped from 5 impl hits + <code>str_value</code> to 1 hit + 0 locals) and re-polished them into behavioral specs (max 2 attempts). Notably, once <code>click-commands-group-fallback-handler</code> stopped dictating internal calls, its solver dropped to 0.67 and <code>pass@3</code> dropped to 0/3 &mdash; reported transparently rather than tuned away."
+        a: "I added an automated <strong>instruction specificity gate</strong> (calibrated from the 7-survivor distribution: flags &gt;1 implementation-line overlap with <code>reference.patch</code> or &gt;0 leaked local variables). It flagged <strong>" + despecChanged + "</strong> tasks (including <code>click-regex-param-type</code>, which dropped from 5 impl hits + <code>str_value</code> to 1 hit + 0 locals) and re-polished them into behavioral specs (max 2 attempts). Notably, once <code>click-commands-group-fallback-handler</code> stopped dictating internal calls, its solver dropped to 0.67 and <code>pass@3</code> dropped to 0/3 &mdash; reported transparently rather than tuned away."
       },
       {
         q: "6. What does one accepted task cost, and how would this scale?",
@@ -2798,7 +2798,7 @@
       },
       {
         q: "9. What went wrong along the way?",
-        a: "Three real bugs we caught and fixed by auditing our own pipeline: (1) our first <code>Dockerfile</code> used full <code>git clone</code>, leaking post-8.5.1 commits in <code>.git</code> (fixed via single-commit shallow fetch + ref/reflog/packed-refs strip after <code>git gc</code>); (2) a <code>0.02s</code> pytest runtime difference broke replay cache keys (fixed via <code>normalize_for_cache_key()</code>); and (3) passing <code>-o addopts=''</code> accidentally triggered Click&rsquo;s 31,000 stress tests and timed out (fixed by preserving Click&rsquo;s base <code>pyproject.toml</code>)."
+        a: "Three real bugs I caught and fixed by auditing my own pipeline: (1) my first <code>Dockerfile</code> used full <code>git clone</code>, leaking post-8.5.1 commits in <code>.git</code> (fixed via single-commit shallow fetch + ref/reflog/packed-refs strip after <code>git gc</code>); (2) a <code>0.02s</code> pytest runtime difference broke replay cache keys (fixed via <code>normalize_for_cache_key()</code>); and (3) passing <code>-o addopts=''</code> accidentally triggered Click&rsquo;s 31,000 stress tests and timed out (fixed by preserving Click&rsquo;s base <code>pyproject.toml</code>)."
       },
       {
         q: "10. What are the known limits, and what's next?",
