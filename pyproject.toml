@@ -17,3 +17,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["factory"]
+
+[tool.pyrefly]
+python-version = "3.12"
