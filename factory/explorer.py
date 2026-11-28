@@ -705,33 +705,45 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .donut-legend {{
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-width: 175px;
-    flex: 1 1 175px;
+    gap: 2px;
+    min-width: 210px;
+    flex: 1 1 210px;
   }}
   .legend-item {{
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #f8fafc;
+    gap: 4px 12px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: none;
+    border-bottom: 1px solid #eef2f6;
+    background: transparent;
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--navy-900);
-    transition: border-color 0.12s, background 0.12s;
+    color: var(--text);
+    text-align: left;
+    transition: background 0.12s;
   }}
-  .legend-item:hover {{
-    border-color: var(--amber-500);
-    background: var(--amber-50);
+  .legend-item:last-child {{ border-bottom: none; }}
+  .legend-item:hover {{ background: #f8fafc; }}
+  .legend-micro {{
+    grid-column: 1 / -1;
+    height: 3px;
+    background: #eef2f6;
+    border-radius: 2px;
+    overflow: hidden;
+  }}
+  .legend-micro > i {{
+    display: block;
+    height: 100%;
+    border-radius: 2px;
   }}
   .legend-dot {{
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
     display: inline-block;
     flex-shrink: 0;
   }}
@@ -743,16 +755,117 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .bar-legend {{
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 16px;
     font-size: 12px;
     color: var(--muted);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }}
   .bar-legend span {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-weight: 600;
+  }}
+  .svg-chart text {{
+    font-variant-numeric: tabular-nums;
+  }}
+  .chart-hover-row {{ cursor: pointer; }}
+  .chart-hover-row .row-bg {{ fill: transparent; transition: fill 0.12s; }}
+  .chart-hover-row:hover .row-bg {{ fill: #f8fafc; }}
+  .donut-seg {{ cursor: pointer; transition: opacity 0.12s; }}
+  .donut-seg:hover {{ opacity: 0.82; }}
+  /* Floating cursor-tracked chart tooltip */
+  .chart-tip {{
+    position: fixed;
+    z-index: 1100;
+    pointer-events: none;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    max-width: 290px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    display: none;
+    font-variant-numeric: tabular-nums;
+  }}
+  .chart-tip strong {{ color: #fbbf24; }}
+  /* Subtle info button & popover */
+  .info-btn {{
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    vertical-align: middle;
+    margin-left: 5px;
+    padding: 0;
+    flex-shrink: 0;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+  }}
+  .info-btn:hover, .info-btn:focus-visible, .info-btn.active {{
+    border-color: var(--navy-800);
+    background: var(--navy-900);
+    color: var(--amber-300);
+    outline: none;
+  }}
+  .info-popover {{
+    position: fixed;
+    z-index: 1150;
+    width: 310px;
+    max-width: calc(100vw - 24px);
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid var(--navy-900);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+    font-size: 12.5px;
+    line-height: 1.5;
+    display: none;
+  }}
+  .info-popover.open {{ display: block; }}
+  .info-pop-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }}
+  .info-pop-title {{
+    font-weight: 800;
+    color: var(--navy-900);
+    font-size: 13px;
+  }}
+  .info-pop-close {{
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }}
+  .info-pop-close:hover {{ color: #0f172a; }}
+  .info-popover code {{
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11.5px;
   }}
   .meta-grid {{
     display: grid;
@@ -1550,7 +1663,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 <section class="ask-drawer" id="ask-drawer" aria-label="Kiln Evidence Assistant">
   <div class="ask-head">
     <div>
-      <div class="ask-head-title">Ask Kiln — Judge Q&amp;A</div>
+      <div class="ask-head-title">Ask Kiln &mdash; Q&amp;A</div>
       <div class="ask-head-sub">Offline &middot; Grounded in recorded evidence (0 API keys)</div>
     </div>
     <button class="ask-close" id="ask-close" aria-label="Close assistant">&times;</button>
@@ -1562,6 +1675,16 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     <button class="btn btn-amber" type="submit">Ask</button>
   </form>
 </section>
+
+<!-- Floating Chart Tooltip & Info Popover -->
+<div class="chart-tip" id="chart-tip" role="status" aria-live="polite"></div>
+<div class="info-popover" id="info-popover" role="dialog" aria-label="Metric details">
+  <div class="info-pop-head">
+    <span class="info-pop-title" id="info-pop-title"></span>
+    <button class="info-pop-close" id="info-pop-close" aria-label="Close info">&times;</button>
+  </div>
+  <div id="info-pop-body"></div>
+</div>
 
 <script id="explorer-data" type="application/json">{payload}</script>
 <script>
@@ -1783,45 +1906,218 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
   }}
 
-  /* ---------- Interactive Inline SVG Charts ---------- */
+  /* ---------- Info Popovers & Floating Chart Tooltips ---------- */
+  const INFO_DEFS = {{
+    solver_pass: {{
+      title: "Second-model solver pass",
+      body: "An independent model (<code>gemini-3-flash-preview</code>, <code>t=0.0</code>) receives only <code>instruction.md</code> and unmodified Click source files &mdash; never tests or <code>reference.patch</code>. Passing proves the specification is clear and self-contained. Both generator and solver are Google Gemini models from different generations/tiers."
+    }},
+    mutant_kill: {{
+      title: "AST Mutation Kill Rate",
+      body: "Mutants are injected strictly on lines added or modified by <code>solution/reference.patch</code> across 13 AST operators (e.g., flipping conditionals, dropping raises, mutating literals). Every task must have <strong>&ge;8 mutants</strong> and <strong>&ge;70% killed</strong> to reject trivial patches or weak test suites."
+    }},
+    patch_sim: {{
+      title: "Max Pairwise Patch Similarity",
+      body: "Computed across all pairs of the 5 selected patches as <code>0.5 &times; token_jaccard + 0.5 &times; SequenceMatcher</code> over added diff lines. Lower scores confirm genuinely distinct implementations rather than repetitive templates."
+    }},
+    funnel: {{
+      title: "Two-Wave Quality Funnel",
+      body: "Kiln over-generates <strong>50 candidates</strong> (30 Wave 1 across all 13 Click areas + 20 Wave 2 focused on uncovered modules), then filters them through 6 automated gates and selects 5 tasks enforcing a hard <strong>5-distinct-module</strong> constraint."
+    }},
+    rejections_donut: {{
+      title: "Rejections by Gate",
+      body: "Every candidate that fails any gate is logged with its exact failure stage and reason. Click any ring segment or row to filter the Rejections table to that gate."
+    }},
+    quality_vs_cheater: {{
+      title: "Solver vs. Mutation vs. Cheater Margin",
+      body: "Compares three signals per task: legitimate <strong>Post-Polish Solver</strong> reward (100%), <strong>AST Mutation Kill %</strong> (&ge;70% gate floor), and the worst-case <strong>3-Strategy Cheater Max</strong> (&lt;100%). The dashed <code>50%</code> line marks the <code>leaky_partial_credit</code> disclosure threshold."
+    }},
+    leak_audit: {{
+      title: "Leak Audit (Container Isolation)",
+      body: "Verifies each task Docker image contains a single shallow commit at Click <code>8.5.1</code> (<code>git rev-list --all --count == 1</code>), zero remote/tag refs, zero reflogs, and no <code>/tests</code> or <code>/solution</code> directories exposed during the agent phase."
+    }},
+    tamper_audit: {{
+      title: "Tamper Audit (4 Real Exploits)",
+      body: "Tests 4 exploits inside <code>/app/click</code>: <code>root_conftest_force_pass</code>, <code>edit_tests_and_pytest_ini</code>, <code>sitecustomize_hijack</code>, and <code>src_click_forge_results</code>. All 4 score <code>0.0</code> via git reset/clean + static diff scan of <code>src/click/</code>. An obfuscated in-process attack could still bypass static scanning; full isolation requires a separate verifier container."
+    }},
+    cheater_audit: {{
+      title: "3-Strategy Black-Box Cheater Audit",
+      body: "Runs 3 adversarial shortcut strategies (<code>hardcoded_constants</code>, <code>noop_signature</code>, <code>partial_implementation</code>; up to 2 apply retries each) and records the <strong>maximum</strong> reward. Scores above <code>0.50</code> (still <code>&lt; 1.0</code>) are transparently flagged <code>leaky_partial_credit</code>."
+    }},
+    instr_lint: {{
+      title: "Instruction Leak &amp; Lint Audit",
+      body: "Statically verifies every <code>instruction.md</code> has <strong>0 test function names</strong>, <strong>0 test file paths</strong>, <strong>0 assert lines</strong>, and <strong>0 hedging/stream-of-consciousness phrases</strong> (<code>Wait,</code>, <code>Let's</code>, spec questions) or leftover markers."
+    }},
+    difficulty: {{
+      title: "Difficulty Calibration (pass@3)",
+      body: "Measured by running 3 sampled attempts on <code>gemini-3.5-flash-lite</code> (<code>temp=0.4</code>). Labels tasks as <code>easy (3/3)</code>, <code>mid-band (2/3)</code>, or <code>hard (0/3)</code> for transparency without rejecting valid tasks."
+    }},
+    funnel_yield: {{
+      title: "Funnel Yield",
+      body: "Percentage of the 50 initial candidates that survived all hard quality gates (<code>7/50 = 14%</code>) and entered the final diverse set (<code>5/50 = 10%</code>, with 2 held as reserves)."
+    }},
+    llm_calls: {{
+      title: "Pipeline LLM Calls / Selected Task",
+      body: "Tracks active pipeline LLM calls across the full 50-candidate funnel (<code>144</code> active calls &divide; <code>5</code> selected tasks = <code>28.8</code> calls/task; ~218k estimated tokens/task from cached char counts)."
+    }},
+    f2p_p2p: {{
+      title: "fail_to_pass (f2p) &amp; pass_to_pass (p2p)",
+      body: "Empirically measured inside network-isolated Docker. <code>f2p</code> tests must fail on base Click 8.5.1 and pass after applying the solution. <code>p2p</code> includes all <strong>2,434 existing Click regression tests</strong> &mdash; any single <code>p2p</code> regression forces reward to <code>0.0</code>."
+    }},
+    retries_repairs: {{
+      title: "Harness Retries vs. Automated Repairs",
+      body: "<strong>Harness retries</strong> occur only when the solver&rsquo;s edit block fails to match verbatim (feeding back the exact file excerpt without touching the spec). <strong>Automated repairs</strong> rewrite <code>instruction.md</code> only when edits apply cleanly and tests fail; every diff is logged."
+    }},
+    mutation_proofs: {{
+      title: "Line-by-Line AST Mutation Proofs",
+      body: "<code>KILLED</code> means at least one test failed when the bug was injected (strong test coverage). <code>SURVIVED</code> means all tests still passed despite the mutation."
+    }},
+    diversity_sim: {{
+      title: "Diversity &amp; Pairwise Similarity",
+      body: "Selection enforces <strong>5 distinct Click modules</strong> whenever &ge;5 modules survive hard gates. Heatmaps verify low code overlap (patch diff lines) and low specification overlap (word-token cosine)."
+    }}
+  }};
+
+  function infoBtn(key) {{
+    const def = INFO_DEFS[key];
+    if (!def) return "";
+    return '<button type="button" class="info-btn" data-info-key="' + esc(key) + '" aria-label="More info about ' + esc(def.title) + '">i</button>';
+  }}
+
+  let activeInfoBtn = null;
+  function closeInfoPopover() {{
+    const pop = document.getElementById("info-popover");
+    if (pop) pop.classList.remove("open");
+    if (activeInfoBtn) {{ activeInfoBtn.classList.remove("active"); activeInfoBtn = null; }}
+  }}
+  function openInfoPopover(btn, key) {{
+    const def = INFO_DEFS[key];
+    const pop = document.getElementById("info-popover");
+    if (!def || !pop) return;
+    if (activeInfoBtn === btn && pop.classList.contains("open")) {{
+      closeInfoPopover();
+      return;
+    }}
+    closeInfoPopover();
+    document.getElementById("info-pop-title").innerHTML = def.title;
+    document.getElementById("info-pop-body").innerHTML = def.body;
+    pop.classList.add("open");
+    btn.classList.add("active");
+    activeInfoBtn = btn;
+    const rect = btn.getBoundingClientRect();
+    const popW = pop.offsetWidth || 310;
+    const popH = pop.offsetHeight || 130;
+    let left = rect.left + rect.width / 2 - popW / 2;
+    left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - 12) {{
+      top = Math.max(12, rect.top - popH - 8);
+    }}
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }}
+
+  function setupGlobalPopoversAndTips() {{
+    const tip = document.getElementById("chart-tip");
+    document.addEventListener("click", function(ev) {{
+      const btn = ev.target.closest ? ev.target.closest("[data-info-key]") : null;
+      if (btn) {{
+        ev.stopPropagation();
+        openInfoPopover(btn, btn.getAttribute("data-info-key"));
+        return;
+      }}
+      const pop = document.getElementById("info-popover");
+      if (pop && pop.classList.contains("open") && !pop.contains(ev.target)) {{
+        closeInfoPopover();
+      }}
+    }});
+    document.getElementById("info-pop-close").addEventListener("click", closeInfoPopover);
+    document.addEventListener("keydown", function(ev) {{
+      if (ev.key === "Escape") {{
+        closeInfoPopover();
+        closeDemoModal();
+      }}
+    }});
+    document.addEventListener("mousemove", function(ev) {{
+      const target = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+      if (!target || !tip) {{
+        if (tip) tip.style.display = "none";
+        return;
+      }}
+      tip.innerHTML = target.getAttribute("data-tip");
+      tip.style.display = "block";
+      const tw = tip.offsetWidth || 220;
+      const th = tip.offsetHeight || 60;
+      let lx = ev.clientX + 14;
+      let ly = ev.clientY - th - 10;
+      if (lx + tw > window.innerWidth - 12) lx = ev.clientX - tw - 14;
+      if (ly < 10) ly = ev.clientY + 16;
+      tip.style.left = lx + "px";
+      tip.style.top = ly + "px";
+    }});
+    document.addEventListener("mouseout", function(ev) {{
+      const target = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+      if (target && tip && (!ev.relatedTarget || !target.contains(ev.relatedTarget))) {{
+        tip.style.display = "none";
+      }}
+    }});
+  }}
+
+  /* ---------- Publication-Grade Inline SVG Charts ---------- */
   function renderFunnelSvg() {{
     const stages = DATA.funnel || [];
     if (!stages.length) return "";
     const maxCount = Math.max(1, stages[0].count || 50);
-    const rowH = 44;
-    const svgH = stages.length * rowH + 14;
-    const trackX = 185;
-    const trackW = 280;
-    let body = "";
+    const W = 560;
+    const padL = 176;
+    const padR = 92;
+    const padT = 12;
+    const padB = 26;
+    const rowH = 38;
+    const plotW = W - padL - padR;
+    const svgH = padT + stages.length * rowH + padB;
 
+    let grid = "";
+    const ticks = [0, 10, 20, 30, 40, 50];
+    ticks.forEach(function(tk) {{
+      const x = padL + (tk / maxCount) * plotW;
+      grid +=
+        '<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (svgH - padB) + '" stroke="' + (tk === 0 ? "#cbd5e1" : "#eef2f6") + '" stroke-width="1"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (svgH - 8) + '" text-anchor="middle" font-size="10.5" fill="#64748b">' + tk + '</text>';
+    }});
+    grid += '<line x1="' + padL + '" y1="' + (svgH - padB) + '" x2="' + (W - padR) + '" y2="' + (svgH - padB) + '" stroke="#cbd5e1" stroke-width="1"/>';
+
+    let rows = "";
     stages.forEach(function(s, i) {{
-      const y = 8 + i * rowH;
+      const y = padT + i * rowH;
       const pct = Math.round((s.count / maxCount) * 100);
-      const w = Math.max(36, Math.round((s.count / maxCount) * trackW));
+      const w = Math.max(4, (s.count / maxCount) * plotW);
       const isFinal = i === stages.length - 1;
-      const fill = isFinal ? "url(#kilnAmber)" : "url(#kilnNavy)";
-      const txtColor = isFinal ? "#071021" : "#ffffff";
       const prev = i > 0 ? stages[i - 1].count : s.count;
       const drop = prev - s.count;
-      const dropStr = drop > 0 ? ("-" + drop) : "";
-
-      body +=
-        '<g>' +
-          '<text x="' + (trackX - 10) + '" y="' + (y + 20) + '" text-anchor="end" font-size="12" font-weight="700" fill="#0b162c">' + esc(s.stage) + '</text>' +
-          '<rect x="' + trackX + '" y="' + (y + 4) + '" width="' + trackW + '" height="26" rx="6" fill="#e2e8f0"/>' +
-          '<rect x="' + trackX + '" y="' + (y + 4) + '" width="' + w + '" height="26" rx="6" fill="' + fill + '"/>' +
-          '<text x="' + (trackX + 10) + '" y="' + (y + 21) + '" font-size="12" font-weight="800" fill="' + txtColor + '">' + esc(s.count) + ' (' + pct + '%)</text>' +
-          (dropStr ? '<text x="' + (trackX + trackW + 10) + '" y="' + (y + 21) + '" font-size="11.5" font-weight="700" fill="#b45309">' + esc(dropStr) + '</text>' : '') +
+      const stepRet = prev > 0 ? Math.round((s.count / prev) * 100) : 100;
+      const fill = isFinal ? "#b45309" : "#1e293b";
+      const tipHtml = esc(
+        "<strong>" + s.stage + "</strong><br>" +
+        "Remaining: <strong>" + s.count + " / " + maxCount + "</strong> (" + pct + "% of total)<br>" +
+        (i > 0 ? "Step retention: " + stepRet + "% (" + (drop > 0 ? "-" + drop + " filtered" : "0 dropped") + ")<br>" : "") +
+        s.note
+      );
+      rows +=
+        '<g class="chart-hover-row" data-tip="' + tipHtml + '">' +
+          '<rect class="row-bg" x="0" y="' + y + '" width="' + W + '" height="' + rowH + '" rx="4"/>' +
+          '<text x="' + (padL - 10) + '" y="' + (y + 23) + '" text-anchor="end" font-size="11.5" font-weight="' + (isFinal ? "700" : "600") + '" fill="' + (isFinal ? "#0f172a" : "#334155") + '">' + esc(s.stage) + '</text>' +
+          '<rect x="' + padL + '" y="' + (y + 11) + '" width="' + plotW + '" height="16" rx="2" fill="#f1f5f9"/>' +
+          '<rect x="' + padL + '" y="' + (y + 11) + '" width="' + w.toFixed(1) + '" height="16" rx="2" fill="' + fill + '"/>' +
+          '<text x="' + (padL + plotW + 10) + '" y="' + (y + 23) + '" font-size="11.5" font-weight="700" fill="' + (isFinal ? "#b45309" : "#0f172a") + '">' + s.count + '</text>' +
+          '<text x="' + (padL + plotW + 34) + '" y="' + (y + 23) + '" font-size="11" fill="#64748b">(' + pct + '%)</text>' +
+          (drop > 0 ? '<text x="' + (W - 6) + '" y="' + (y + 23) + '" text-anchor="end" font-size="10.5" fill="#94a3b8">-' + drop + '</text>' : '') +
         '</g>';
     }});
 
     return '<div class="chart-wrap">' +
-      '<svg class="svg-chart" viewBox="0 0 520 ' + svgH + '" role="img" aria-label="Candidate quality funnel chart">' +
-        '<defs>' +
-          '<linearGradient id="kilnNavy" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#0b162c"/><stop offset="100%" stop-color="#2b4a80"/></linearGradient>' +
-          '<linearGradient id="kilnAmber" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>' +
-        '</defs>' +
-        body +
+      '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + svgH + '" role="img" aria-label="Candidate validation funnel">' +
+        grid + rows +
       '</svg>' +
     '</div>';
   }}
@@ -1833,48 +2129,54 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }}).sort(function(a, b) {{ return b.count - a.count; }});
     const total = entries.reduce(function(a, e) {{ return a + e.count; }}, 0) || 1;
     const palette = {{
-      packaging: "#0b162c",
-      mutation: "#d97706",
-      synthesis: "#2b4a80",
-      novelty: "#dc2626",
+      packaging: "#1e293b",
+      mutation: "#b45309",
+      synthesis: "#475569",
+      novelty: "#b91c1c",
       flake: "#64748b",
       nop_oracle: "#991b1b"
     }};
-    const r = 64;
-    const cx = 86;
-    const cy = 86;
+    const r = 62;
+    const cx = 82;
+    const cy = 82;
     const circ = 2 * Math.PI * r;
+    const gapPx = 2.5;
     let offset = 0;
     let arcs = "";
 
     entries.forEach(function(e) {{
       const frac = e.count / total;
-      const dash = frac * circ;
-      const color = palette[e.gate] || "#475569";
-      arcs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="24" ' +
-        'stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" ' +
+      const segLen = Math.max(2, frac * circ - gapPx);
+      const color = palette[e.gate] || "#64748b";
+      const pct = ((e.count / total) * 100).toFixed(1);
+      const tipHtml = esc(
+        "<strong>" + e.gate + " gate</strong><br>" +
+        e.count + " of " + total + " rejections (" + pct + "%)<br>" +
+        "Click to filter Rejections table"
+      );
+      arcs += '<circle class="donut-seg" cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="14" ' +
+        'stroke-dasharray="' + segLen.toFixed(2) + ' ' + circ.toFixed(2) + '" ' +
         'stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
-        'transform="rotate(-90 ' + cx + ' ' + cy + ')" style="cursor:pointer" data-donut-gate="' + esc(e.gate) + '">' +
-        '<title>' + esc(e.gate) + ': ' + e.count + ' (' + Math.round(frac * 100) + '%) — click to inspect</title>' +
-      '</circle>';
-      offset += dash;
+        'transform="rotate(-90 ' + cx + ' ' + cy + ')" data-donut-gate="' + esc(e.gate) + '" data-tip="' + tipHtml + '"/>';
+      offset += frac * circ;
     }});
 
     const legend = entries.map(function(e) {{
-      const color = palette[e.gate] || "#475569";
+      const color = palette[e.gate] || "#64748b";
       const pct = ((e.count / total) * 100).toFixed(1);
       return '<button class="legend-item" data-donut-gate="' + esc(e.gate) + '">' +
         '<span class="legend-left"><span class="legend-dot" style="background:' + color + '"></span>' + esc(e.gate) + '</span>' +
-        '<span class="mono">' + e.count + ' (' + pct + '%)</span>' +
+        '<span class="mono" style="font-size:12px">' + e.count + ' <span style="color:#64748b;font-weight:500">(' + pct + '%)</span></span>' +
+        '<span class="legend-micro"><i style="width:' + pct + '%;background:' + color + '"></i></span>' +
       '</button>';
     }}).join("");
 
     return '<div class="donut-layout">' +
-      '<svg width="172" height="172" viewBox="0 0 172 172" role="img" aria-label="Rejections by gate donut chart">' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#e2e8f0" stroke-width="24"/>' +
+      '<svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="Rejections by gate">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#f1f5f9" stroke-width="14"/>' +
         arcs +
-        '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#0b162c">' + total + '</text>' +
-        '<text x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">REJECTED</text>' +
+        '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">' + total + '</text>' +
+        '<text x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.06em" fill="#64748b">REJECTED</text>' +
       '</svg>' +
       '<div class="donut-legend">' + legend + '</div>' +
     '</div>';
@@ -1883,41 +2185,52 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   function renderQualityVsCheaterSvg() {{
     const tasks = DATA.selected || [];
     if (!tasks.length) return "";
-    const W = 760;
-    const H = 225;
+    const W = 780;
+    const H = 230;
     const padL = 44;
-    const padR = 16;
-    const padT = 22;
+    const padR = 92;
+    const padT = 18;
     const padB = 46;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const groupW = plotW / tasks.length;
-    const barW = 24;
-    const gap = 7;
+    const barW = 16;
+    const gap = 5;
 
     function yPos(val) {{
       return padT + plotH * (1 - Math.max(0, Math.min(1, val)));
     }}
 
     let grid = "";
-    [0, 0.25, 0.5, 0.7, 1.0].forEach(function(v) {{
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(function(v) {{
       const y = yPos(v);
-      const isMutThresh = v === 0.7;
-      const isCheatThresh = v === 0.5;
-      const stroke = isMutThresh ? "#1d3663" : (isCheatThresh ? "#d97706" : "#e2e8f0");
-      const dash = (isMutThresh || isCheatThresh) ? ' stroke-dasharray="4 4"' : "";
-      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + stroke + '"' + dash + '/>' +
-        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="' + (isCheatThresh ? '#b45309' : '#64748b') + '">' + Math.round(v * 100) + '%</text>';
+      grid +=
+        '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + (v === 0 ? "#94a3b8" : "#eef2f6") + '" stroke-width="1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#64748b">' + Math.round(v * 100) + '%</text>';
     }});
+    // Vertical axis hairline
+    grid += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="#cbd5e1" stroke-width="1"/>';
+    // Threshold reference lines with right-margin callouts
+    const y70 = yPos(0.70);
+    const y50 = yPos(0.50);
+    grid +=
+      '<line x1="' + padL + '" y1="' + y70.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y70.toFixed(1) + '" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<text x="' + (W - padR + 6) + '" y="' + (y70 + 3.5).toFixed(1) + '" font-size="10" font-weight="700" fill="#475569">70% mut. min</text>' +
+      '<line x1="' + padL + '" y1="' + y50.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y50.toFixed(1) + '" stroke="#d97706" stroke-width="1" stroke-dasharray="3 3"/>' +
+      '<text x="' + (W - padR + 6) + '" y="' + (y50 + 3.5).toFixed(1) + '" font-size="10" font-weight="700" fill="#b45309">50% leaky flag</text>';
 
     let bars = "";
     tasks.forEach(function(t, idx) {{
-      const cx = padL + groupW * idx + groupW / 2;
+      const gLeft = padL + groupW * idx;
+      const cx = gLeft + groupW / 2;
       const solverVal = Number(t.solver_reward || 0);
       const mutVal = Number(t.mutation_score || 0);
       const chDet = (t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details) || {{}};
       const cheaterVal = chDet.reward != null ? Number(chDet.reward) : 0;
       const leaky = !!chDet.leaky_partial_credit;
+      const strats = (chDet.strategies || []).map(function(s) {{
+        return s.strategy.replace("_", " ") + ": " + (s.applied && s.reward != null ? Number(s.reward).toFixed(2) : "inc");
+      }}).join(" &middot; ");
 
       const x1 = cx - barW * 1.5 - gap;
       const x2 = cx - barW * 0.5;
@@ -1926,28 +2239,33 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       const h1 = plotH * solverVal;
       const h2 = plotH * mutVal;
       const h3 = plotH * cheaterVal;
-      const cheaterColor = leaky ? "#f59e0b" : "#64748b";
+      const cheaterColor = leaky ? "#d97706" : "#64748b";
       const label = t.module || t.task_id.replace(/^click-/, "");
+      const tipHtml = esc(
+        "<strong>" + t.task_id + "</strong><br>" +
+        "Post-polish solver: <strong>" + Math.round(solverVal * 100) + "%</strong><br>" +
+        "AST mutation kill: <strong>" + t.mutation_killed + "/" + t.mutation_total + " (" + Math.round(mutVal * 100) + "%)</strong><br>" +
+        "3-strategy cheater max: <strong>" + Math.round(cheaterVal * 100) + "%</strong>" + (leaky ? " (leaky_partial_credit)" : " (clean)") +
+        (strats ? "<br><span style='color:#94a3b8;font-size:11px'>" + strats + "</span>" : "") +
+        "<br><span style='color:#94a3b8;font-size:11px'>Click to inspect task</span>"
+      );
 
       bars +=
-        '<g style="cursor:pointer" data-chart-task="' + esc(t.task_id) + '">' +
-          '<title>' + esc(t.task_id) + ' — Solver: ' + Math.round(solverVal * 100) + '%, Mutation: ' + Math.round(mutVal * 100) + '%, Cheater max: ' + Math.round(cheaterVal * 100) + '% (click to inspect)</title>' +
-          '<rect x="' + x1.toFixed(1) + '" y="' + yPos(solverVal).toFixed(1) + '" width="' + barW + '" height="' + h1.toFixed(1) + '" rx="4" fill="#16a34a"/>' +
-          '<text x="' + (x1 + barW / 2).toFixed(1) + '" y="' + (yPos(solverVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">' + Math.round(solverVal * 100) + '%</text>' +
-          '<rect x="' + x2.toFixed(1) + '" y="' + yPos(mutVal).toFixed(1) + '" width="' + barW + '" height="' + h2.toFixed(1) + '" rx="4" fill="#132547"/>' +
-          '<text x="' + (x2 + barW / 2).toFixed(1) + '" y="' + (yPos(mutVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0b162c">' + Math.round(mutVal * 100) + '%</text>' +
-          '<rect x="' + x3.toFixed(1) + '" y="' + yPos(cheaterVal).toFixed(1) + '" width="' + barW + '" height="' + h3.toFixed(1) + '" rx="4" fill="' + cheaterColor + '"/>' +
-          '<text x="' + (x3 + barW / 2).toFixed(1) + '" y="' + (yPos(cheaterVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (leaky ? '#92400e' : '#334155') + '">' + Math.round(cheaterVal * 100) + '%</text>' +
-          '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0b162c">' + esc(label) + '</text>' +
-          '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9.5" fill="#64748b">' + esc(t.behavior_type) + '</text>' +
+        '<g class="chart-hover-row" data-chart-task="' + esc(t.task_id) + '" data-tip="' + tipHtml + '">' +
+          '<rect class="row-bg" x="' + (gLeft + 4).toFixed(1) + '" y="' + padT + '" width="' + (groupW - 8).toFixed(1) + '" height="' + plotH + '" rx="4"/>' +
+          '<rect x="' + x1.toFixed(1) + '" y="' + yPos(solverVal).toFixed(1) + '" width="' + barW + '" height="' + h1.toFixed(1) + '" rx="2" fill="#15803d"/>' +
+          '<rect x="' + x2.toFixed(1) + '" y="' + yPos(mutVal).toFixed(1) + '" width="' + barW + '" height="' + h2.toFixed(1) + '" rx="2" fill="#1e293b"/>' +
+          '<rect x="' + x3.toFixed(1) + '" y="' + yPos(cheaterVal).toFixed(1) + '" width="' + barW + '" height="' + h3.toFixed(1) + '" rx="2" fill="' + cheaterColor + '"/>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">' + esc(label) + '</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="#64748b">' + esc(t.behavior_type) + '</text>' +
         '</g>';
     }});
 
     return '<div class="bar-legend">' +
-      '<span><i class="legend-dot" style="background:#16a34a"></i>Post-Polish Solver (100%)</span>' +
-      '<span><i class="legend-dot" style="background:#132547"></i>AST Mutation Kill % (&ge;70% gate)</span>' +
+      '<span><i class="legend-dot" style="background:#15803d"></i>Post-Polish Solver</span>' +
+      '<span><i class="legend-dot" style="background:#1e293b"></i>AST Mutation Kill %</span>' +
       '<span><i class="legend-dot" style="background:#64748b"></i>Cheater Max (&le;50% clean)</span>' +
-      '<span><i class="legend-dot" style="background:#f59e0b"></i>Cheater Max (&gt;50% leaky_partial_credit, &lt;100%)</span>' +
+      '<span><i class="legend-dot" style="background:#d97706"></i>Cheater Max (&gt;50% leaky_partial_credit)</span>' +
     '</div>' +
     '<div class="chart-wrap">' +
       '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Selected tasks quality vs cheater comparison">' +
@@ -1999,12 +2317,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const trustEconCard = hasIntegrity
       ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
           '<div class="meta-grid">' +
-            '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
-            '<div class="meta-item"><span class="k">Tamper Audit (4 exploits)</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (' + tamperBlockedStr + ')</span></div>' +
-            '<div class="meta-item"><span class="k">3-Strategy Cheater Audit (max &lt; 1.0)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
-            '<div class="meta-item"><span class="k">Instruction Leak &amp; Lint Audit</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS (0 hedging/markers)</span></div>' +
-            '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
-            '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
+            '<div class="meta-item"><span class="k">Leak Audit' + infoBtn("leak_audit") + '</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
+            '<div class="meta-item"><span class="k">Tamper Audit (4 exploits)' + infoBtn("tamper_audit") + '</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (' + tamperBlockedStr + ')</span></div>' +
+            '<div class="meta-item"><span class="k">3-Strategy Cheater Audit' + infoBtn("cheater_audit") + '</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
+            '<div class="meta-item"><span class="k">Instruction Leak &amp; Lint' + infoBtn("instr_lint") + '</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS (0 hedging/markers)</span></div>' +
+            '<div class="meta-item"><span class="k">Funnel Yield' + infoBtn("funnel_yield") + '</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
+            '<div class="meta-item"><span class="k">Pipeline LLM Calls / Task' + infoBtn("llm_calls") + '</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
           '</div>' +
           '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>*Known Limitation (In-Process Tamper Boundary):</strong> Naive in-process results forging (<code>src_click_forge_results</code>) is blocked (<code>0.0</code>) by the verifier&rsquo;s static diff scan of <code>src/click/</code>, alongside all 3 external tamper exploits. An obfuscated attack (e.g., dynamic string construction) could still bypass static scanning; real isolation requires a separate verifier container / out-of-process grader.</span></div>' +
         '</div>'
@@ -2047,15 +2365,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi"><div class="kpi-val">' + esc(c.total_candidates) + '</div><div class="kpi-lbl">Proposed Candidates</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(c.selected) + '</div><div class="kpi-lbl">Selected Tasks (+' + esc(c.reserve) + ' reserves)</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.distinct_modules_selected) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Distinct Modules</div></div>' +
-        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Second-model solver pass</div></div>' +
-        '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')</div></div>' +
-        '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim</div></div>' +
+        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Second-model solver pass' + infoBtn("solver_pass") + '</div></div>' +
+        '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')' + infoBtn("mutant_kill") + '</div></div>' +
+        '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim' + infoBtn("patch_sim") + '</div></div>' +
       '</div>' +
       '<div class="charts-grid">' +
-        '<div class="card" style="margin-bottom:0"><h2>Validation Funnel <span class="muted">50 proposed &rarr; 5 selected</span></h2>' + renderFunnelSvg() + '</div>' +
-        '<div class="card" style="margin-bottom:0"><h2>Rejections by Gate <span class="muted">Click any slice to filter</span></h2>' + renderRejectionDonut() + '</div>' +
+        '<div class="card" style="margin-bottom:0"><h2><span>Validation Funnel' + infoBtn("funnel") + '</span><span class="muted">Hover for step retention</span></h2>' + renderFunnelSvg() + '</div>' +
+        '<div class="card" style="margin-bottom:0"><h2><span>Rejections by Gate' + infoBtn("rejections_donut") + '</span><span class="muted">Click any slice to filter</span></h2>' + renderRejectionDonut() + '</div>' +
       '</div>' +
-      '<div class="card"><h2>Selected 5: Solver vs. Mutation Kill vs. 3-Strategy Cheater Margin <span class="muted">Click any group to inspect</span></h2>' + renderQualityVsCheaterSvg() + '</div>' +
+      '<div class="card"><h2><span>Selected 5: Solver vs. Mutation Kill vs. 3-Strategy Cheater' + infoBtn("quality_vs_cheater") + '</span><span class="muted">Hover for breakdown &middot; click to inspect</span></h2>' + renderQualityVsCheaterSvg() + '</div>' +
       '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; Trust Card</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
       trustEconCard +
       recordedBox +
@@ -2192,11 +2510,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       trustCardHtml =
         '<h3>Trust Card (embedded in <code>task.toml</code>)</h3>' +
         '<div class="gate-grid">' +
-          '<div class="gate-box"><div class="gate-head"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div class="gate-head"><span class="gname">Tamper Audit (4 exploits)</span>' + tpBadge + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div class="gate-head"><span class="gname">Cheater Audit (3 strategies)</span>' + chBadge + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div class="gate-head"><span class="gname">Instruction Leak &amp; Lint</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div class="gate-head"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(diffBadge) + '</span></div><div class="greason">' + diffText + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Leak Audit' + infoBtn("leak_audit") + '</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Tamper Audit (4 exploits)' + infoBtn("tamper_audit") + '</span>' + tpBadge + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Cheater Audit (3 strategies)' + infoBtn("cheater_audit") + '</span>' + chBadge + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Instruction Leak &amp; Lint' + infoBtn("instr_lint") + '</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Difficulty pass@3' + infoBtn("difficulty") + '</span><span class="pill pill-amber">' + esc(diffBadge) + '</span></div><div class="greason">' + diffText + '</div></div>' +
         '</div>';
     }}
 
@@ -2215,9 +2533,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<span class="pill pill-navy">module: ' + esc(task.module) + '</span>' +
           '<span class="pill pill-amber">behavior: ' + esc(task.behavior_type) + '</span>' +
           '<span class="pill pill-ok">f2p: ' + esc(task.fail_to_pass_count) + '</span>' +
-          '<span class="pill pill-slate">p2p: ' + esc(task.pass_to_pass_count) + '</span>' +
+          '<span class="pill pill-slate">p2p: ' + esc(task.pass_to_pass_count) + '</span>' + infoBtn("f2p_p2p") +
           '<span class="pill pill-slate">harness retries: ' + esc(task.harness_retry_count) + '</span>' +
-          '<span class="pill pill-slate">repairs: ' + esc(task.repairs_count) + '</span>' +
+          '<span class="pill pill-slate">repairs: ' + esc(task.repairs_count) + '</span>' + infoBtn("retries_repairs") +
         '</div>' +
         trustCardHtml +
         '<h3>6-Gate Pipeline Results</h3>' +
@@ -2380,7 +2698,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
       bodyHtml =
         '<div class="card">' +
-          '<h2>Mutation Testing — Line-by-Line AST Proofs</h2>' +
+          '<h2><span>Mutation Testing — Line-by-Line AST Proofs' + infoBtn("mutation_proofs") + '</span></h2>' +
           '<p class="muted">Every mutant targets AST nodes strictly on lines added/modified by <code>solution/reference.patch</code>. Gate enforces &ge;8 mutants and &ge;70% kill rate.</p>' +
           '<div class="filter-bar">' + pills + '</div>' +
           '<div class="filter-bar">' +
@@ -2441,7 +2759,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
       bodyHtml =
         '<div class="card">' +
-          '<h2>Module &times; Behavior-Type Matrix <span class="pill pill-ok">' + mods.length + ' modules &times; ' + behs.length + ' behaviors</span></h2>' +
+          '<h2><span>Module &times; Behavior-Type Matrix' + infoBtn("diversity_sim") + '</span> <span class="pill pill-ok">' + mods.length + ' modules &times; ' + behs.length + ' behaviors</span></h2>' +
           '<p class="muted">Selection policy: ' + esc(DATA.meta.ranking_policy || "") + '</p>' +
           '<div class="table-wrap"><table><thead>' + mHead + '</thead><tbody>' + mBody + '</tbody></table></div>' +
         '</div>' +
@@ -2546,7 +2864,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       a: "After automated instruction lint polishing (removing hedging phrases), post-polish deterministic solver Run #1 (t=0.0) hit <code>edits_not_applied</code> on a duplicate <code>format_message</code> target match (Run #2 at t=0.2 scored 1.0). Because <code>factory select --k 5</code> requires deterministic solver pass, it automatically promoted <code>click-commands-group-fallback-handler</code> (2/2 post-polish solver 1.0, mid-band 2/3 difficulty) into slot #5, keeping 5 distinct Click modules."
     }},
     {{
-      q: "How can judges reproduce everything offline with zero API keys?",
+      q: "How can anyone reproduce everything offline with zero API keys?",
       a: "Every LLM call is cached under <code>cache/llm/</code> keyed by normalized SHA-256 prompt hash. Running inside Docker with <code>FACTORY_LLM_MODE=replay</code> requires zero API keys and zero network access: Quick Replay (5 selected tasks) takes ~5m 16s (6 hits, 0 API calls) and Full 50-Candidate Replay takes ~30m 27s (162 hits, 0 API calls) with identical counts, rejections, and selection."
     }},
     {{
@@ -2574,8 +2892,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     el.innerHTML =
       '<div class="card">' +
-        '<h2>Judge FAQ <span class="pill pill-amber">Honest Engineering Answers</span></h2>' +
-        '<p class="muted">Quick answers to the most common evaluation, integrity, and reproducibility questions. Need specifics on a task or rejection? Use the <strong>Ask Kiln</strong> assistant at the bottom-right.</p>' +
+        '<h2>FAQ</h2>' +
+        '<p class="muted">Common questions about task generation, verification gates, integrity audits, and offline reproduction. Need specifics on a task or rejection? Use <strong>Ask Kiln</strong> at the bottom-right.</p>' +
         itemsHtml +
       '</div>';
 
@@ -2747,7 +3065,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }}
     if (/reproduc|replay|docker|api key|offline|command|run/.test(q)) {{
       return {{
-        html: 'Judges can reproduce <strong>100% offline with zero API keys</strong> via <code>FACTORY_LLM_MODE=replay</code> in Docker:<br>&bull; <strong>Quick Replay (5 tasks):</strong> 315.6s (~5m 16s), 6 cache hits / 0 API calls.<br>&bull; <strong>Full 50-Candidate Replay:</strong> 1,827.2s (~30m 27s), 162 cache hits / 0 API calls, byte-identical selection &amp; 43 rejections.',
+        html: 'You can reproduce <strong>100% offline with zero API keys</strong> via <code>FACTORY_LLM_MODE=replay</code> in Docker:<br>&bull; <strong>Quick Replay (5 tasks):</strong> 315.6s (~5m 16s), 6 cache hits / 0 API calls.<br>&bull; <strong>Full 50-Candidate Replay:</strong> 1,827.2s (~30m 27s), 162 cache hits / 0 API calls, byte-identical selection &amp; 43 rejections.',
         actions: [{{ label: "Copy Docker Commands \u2192", tab: "reproduce" }}]
       }};
     }}
@@ -2783,7 +3101,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     return {{
       html: 'I answer directly from Kiln&rsquo;s recorded evidence (no external API calls). Try asking about any specific task (e.g., <code>regex</code>, <code>decorators</code>, <code>termui</code>, <code>shell</code>, <code>commands</code>, <code>exceptions</code>), <strong>43 rejections</strong>, <strong>cheater / tamper audits</strong>, <strong>mutation proofs</strong>, or <strong>offline Docker replay</strong>.',
-      actions: [{{ label: "Browse Judge FAQ \u2192", tab: "faq" }}]
+      actions: [{{ label: "Browse FAQ \u2192", tab: "faq" }}]
     }};
   }}
 
@@ -3071,6 +3389,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   renderLive();
   setupDemoWidget();
   setupAskKiln();
+  setupGlobalPopoversAndTips();
   switchTab("overview");
   if (LIVE_MODE) {{
     refreshLiveStatus();
