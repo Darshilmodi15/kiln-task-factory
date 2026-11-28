@@ -1,0 +1,46 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..7e7269d 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -394,6 +394,41 @@ class CliRunner:
+             rv.update(overrides)
+         return rv
+ 
++    @contextlib.contextmanager
++    def isolated_env(
++        self, env: t.Mapping[str, t.Optional[str]]
++    ) -> t.Iterator[None]:
++        """A context manager that temporarily sets and unsets environment
++        variables in `os.environ`.
++
++        :param env: A mapping of environment variables to set (if a string)
++                    or delete (if `None`).
++
++        .. versionadded:: 8.5.1
++        """
++        old_env = {}
++        for key, value in env.items():
++            old_env[key] = os.environ.get(key)
++            if value is None:
++                try:
++                    del os.environ[key]
++                except Exception:
++                    pass
++            else:
++                os.environ[key] = value
++
++        try:
++            yield
++        finally:
++            for key, value in old_env.items():
++                if value is None:
++                    try:
++                        del os.environ[key]
++                    except Exception:
++                        pass
++                else:
++                    os.environ[key] = value
++
+     @contextlib.contextmanager
+     def isolation(
+         self,

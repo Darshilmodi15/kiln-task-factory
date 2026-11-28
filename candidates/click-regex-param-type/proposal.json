@@ -1,0 +1,17 @@
+{
+  "task_id": "click-regex-param-type",
+  "title": "Add Regex Parameter Type for String Validation",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Introduces a `Regexp` parameter type that validates string inputs against a compiled regular expression and supports custom error messages.",
+  "api_signature": "class Regexp(ParamType): def __init__(self, match: typing.Union[str, typing.Pattern[str]], message: typing.Optional[str] = None): ...",
+  "edge_cases": [
+    "Passing a pre-compiled regex pattern versus a string pattern",
+    "Custom error messages including the invalid value in formatting",
+    "Shell completion behavior when restricted by regex matching"
+  ]
+}

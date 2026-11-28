@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-group-command-template",
+  "title": "Add default command creation template decorator for groups",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Introduces a decorator or parameter on `Group` creation (`@group(command_class=...)` or default decorators) that automatically applies a preset set of common options or decorators (such as verbosity flags, output formatting flags, or common callbacks) to every command added via `@group.command()`, reducing boilerplate in large multi-command CLIs.",
+  "api_signature": "click.Group(..., command_decorators: t.Optional[t.Sequence[t.Callable[..., t.Any]]] = None)",
+  "edge_cases": [
+    "Decorators modifying parameters with conflicting names across commands",
+    "Group nesting where child groups inherit parent group templates",
+    "Commands explicitly overriding or disabling specific template decorators"
+  ]
+}

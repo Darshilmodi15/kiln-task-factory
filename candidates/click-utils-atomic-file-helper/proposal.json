@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-atomic-file-helper",
+  "title": "Atomic file writing helper in utils",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provides an atomic file writing context manager in utils that writes to a temporary file first and renames it upon successful completion.",
+  "api_signature": "@contextlib.contextmanager\ndef atomic_open_file(filename: t.Union[str, os.PathLike], mode: str = 'w', encoding: t.Optional[str] = None) -> t.Iterator[t.IO[t.Any]]: ...",
+  "edge_cases": [
+    "Cleaning up the temporary file if an exception occurs during writing.",
+    "Preserving file permissions of the target file if it already exists.",
+    "Working correctly across different filesystems by utilizing temporary files in the same directory."
+  ]
+}

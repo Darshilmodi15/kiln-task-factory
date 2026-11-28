@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_binary",
+ "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_creates_directory",
+ "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_error_mode",
+ "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_exception_cleanup",
+ "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_success"
+]

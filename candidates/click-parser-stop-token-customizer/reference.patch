@@ -1,0 +1,44 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..f596b08 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -238,7 +238,11 @@ class _OptionParser:
+         Will be removed in Click 9.0.
+     """
+ 
+-    def __init__(self, ctx: Context | None = None) -> None:
++    def __init__(
++        self,
++        ctx: Context | None = None,
++        stop_tokens: t.Sequence[str] | None = None,
++    ) -> None:
+         #: The :class:`~click.Context` for this parser.  This might be
+         #: `None` for some advanced use cases.
+         self.ctx = ctx
+@@ -257,6 +261,13 @@ class _OptionParser:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+             self.ignore_unknown_options = ctx.ignore_unknown_options
+ 
++        if stop_tokens is None:
++            self.stop_tokens = ("--",)
++        else:
++            self.stop_tokens = tuple(stop_tokens)
++            if "--" not in self.stop_tokens:
++                self.stop_tokens = ("--",) + self.stop_tokens
++
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+@@ -328,9 +339,9 @@ class _OptionParser:
+         while state.rargs:
+             arg = state.rargs.pop(0)
+             arglen = len(arg)
+-            # Double dashes always handled explicitly regardless of what
+-            # prefixes are valid.
+-            if arg == "--":
++            # Double dashes and custom stop tokens always handled explicitly.
++            if arg == "--" or arg in self.stop_tokens:
++                state.rargs.insert(0, arg)
+                 return
+             elif arg[:1] in self._opt_prefixes and arglen > 1:
+                 self._process_opts(arg, state)

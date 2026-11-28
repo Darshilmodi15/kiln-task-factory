@@ -1,0 +1,41 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..21cc88f 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2999,8 +2999,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflict_group: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        self.conflict_group = conflict_group
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3057,6 +3059,25 @@ class Option(Parameter):
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
++    def full_process_value(self, ctx: Context, value: t.Any) -> t.Any:
++        value = super().full_process_value(ctx, value)
++        if self.conflict_group:
++            # Check if this option was provided by user (not just default)
++            source = ctx.get_parameter_source(self.name)
++            from .core import ParameterSource
++            if source and source != ParameterSource.DEFAULT:
++                # Track in context or check other options in command
++                supplied_groups = ctx.meta.setdefault("click.conflict_groups", {})
++                group_opts = supplied_groups.setdefault(self.conflict_group, [])
++                group_opts.append(self)
++                if len(group_opts) > 1:
++                    opt_names = " and ".join(f"'{o.human_readable_name}'" for o in group_opts)
++                    raise UsageError(
++                        f"Options {opt_names} are mutually exclusive and cannot be used together.",
++                        ctx=ctx,
++                    )
++        return value
++
+     @property
+     def is_bool_flag(self) -> bool:
+         """``True`` when this option is a flag with a boolean type.

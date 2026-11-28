@@ -1,0 +1,89 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..150d649 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -196,6 +196,84 @@ class _LazyFile:
+         return iter(self._f)  # type: ignore
+ 
+ 
++class atomic_file(t.cast(t.Any, __import__("contextlib").AbstractContextManager)[t.IO[t.Any]]):  # type: ignore
++    """A context manager that writes output to a temporary file in the same
++    directory and atomically replaces the target file upon successful completion.
++
++    :param filename: The target file path to replace atomically.
++    :param mode: The file opening mode (e.g. ``'w'``, ``'wb'``).
++    :param encoding: The text encoding.
++    :param errors: The text error handling scheme.
++
++    .. versionadded:: 8.5.1
++    """
++
++    def __init__(
++        self,
++        filename: str | os.PathLike[str],
++        mode: str = "w",
++        encoding: str | None = None,
++        errors: str | None = None,
++    ) -> None:
++        self.filename = os.fspath(filename)
++        self.mode = mode
++        self.encoding = encoding
++        self.errors = errors
++        self._file: t.IO[t.Any] | None = None
++        self._temp_name: str | None = None
++
++    def __enter__(self) -> t.IO[t.Any]:
++        import tempfile
++
++        dirname = os.path.dirname(self.filename)
++        if dirname and not os.path.exists(dirname):
++            os.makedirs(dirname, exist_ok=True)
++
++        fd, name = tempfile.mkstemp(dir=dirname or None, prefix=".click_atomic_")
++        self._temp_name = name
++        
++        os.close(fd)
++        
++        open_kwargs: dict[str, t.Any] = {}
++        if "b" not in self.mode:
++            if self.encoding is not None:
++                open_kwargs["encoding"] = self.encoding
++            if self.errors is not None:
++                open_kwargs["errors"] = self.errors
++
++        self._file = open(self._temp_name, self.mode, **open_kwargs)
++        return self._file
++
++    def __exit__(
++        self,
++        exc_type: type[BaseException] | None,
++        exc_value: BaseException | None,
++        tb: TracebackType | None,
++    ) -> None:
++        if self._file is not None:
++            try:
++                self._file.close()
++            except Exception:
++                pass
++
++        if exc_type is not None:
++            if self._temp_name and os.path.exists(self._temp_name):
++                try:
++                    os.unlink(self._temp_name)
++                except OSError:
++                    pass
++        else:
++            if self._temp_name and os.path.exists(self._temp_name):
++                try:
++                    os.replace(self._temp_name, self.filename)
++                except OSError:
++                    try:
++                        os.unlink(self._temp_name)
++                    except OSError:
++                        pass
++                    raise
++
++
+ class _KeepOpenFile:
+     """Proxy a file object but keep it open across a ``with`` block.
+ 

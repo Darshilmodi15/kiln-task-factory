@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-atomic-atom-file",
+  "title": "Add atomic file writing context manager helper",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provides a utility context manager that writes output to a temporary file in the same directory and atomically replaces the target file upon successful completion.",
+  "api_signature": "class atomic_file(contextlib.AbstractContextManager): def __init__(self, filename: t.Union[str, os.PathLike[str]], mode: str = 'w', encoding: t.Optional[str] = None, errors: t.Optional[str] = None)",
+  "edge_cases": [
+    "Exceptions raised inside context block clean up temporary file without modifying target.",
+    "Successful block execution performs atomic os.replace.",
+    "Supports standard file opening modes like 'w' and 'wb'."
+  ]
+}

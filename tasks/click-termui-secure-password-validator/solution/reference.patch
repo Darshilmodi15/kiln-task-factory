@@ -1,0 +1,45 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..e28150c 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -147,6 +147,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    validator: t.Callable[[str], bool] | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +163,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    validator: t.Callable[[str], bool] | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +178,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    validator: t.Callable[[str], bool] | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -274,6 +277,16 @@ def prompt(
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
+             continue
++
++        if validator is not None:
++            try:
++                valid = validator(value)
++            except Exception:
++                valid = False
++            if not valid:
++                echo(_("Error: Invalid input."), err=err)
++                continue
++
+         if not confirmation_prompt:
+             return result
+         while True:

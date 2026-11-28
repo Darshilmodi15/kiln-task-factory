@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_basic",
+ "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_combined_with_show_default_false",
+ "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_complex_object",
+ "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_non_string_return",
+ "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_string_show_default_override"
+]

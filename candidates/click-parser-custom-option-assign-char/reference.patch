@@ -1,0 +1,42 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..c2f0687 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -238,7 +238,9 @@ class _OptionParser:
+         Will be removed in Click 9.0.
+     """
+ 
+-    def __init__(self, ctx: Context | None = None) -> None:
++    def __init__(
++        self, ctx: Context | None = None, assign_chars: str = "="
++    ) -> None:
+         #: The :class:`~click.Context` for this parser.  This might be
+         #: `None` for some advanced use cases.
+         self.ctx = ctx
+@@ -252,6 +254,8 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: Characters allowed for assigning values to long options.
++        self.assign_chars: str = assign_chars
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+@@ -472,8 +476,15 @@ class _OptionParser:
+         # Long option handling happens in two parts.  The first part is
+         # supporting explicitly attached values.  In any case, we will try
+         # to long match the option first.
+-        if "=" in arg:
+-            long_opt, explicit_value = arg.split("=", 1)
++        assign_char_idx = -1
++        for char in self.assign_chars:
++            idx = arg.find(char)
++            if idx != -1 and (assign_char_idx == -1 or idx < assign_char_idx):
++                assign_char_idx = idx
++
++        if assign_char_idx != -1:
++            long_opt = arg[:assign_char_idx]
++            explicit_value = arg[assign_char_idx + 1 :]
+         else:
+             long_opt = arg
+         norm_long_opt = _normalize_opt(long_opt, self.ctx)

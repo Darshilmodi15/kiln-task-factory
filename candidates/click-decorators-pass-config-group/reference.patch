@@ -1,0 +1,41 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..975621a 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -48,6 +48,36 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
+     return update_wrapper(new_func, f)
+ 
+ 
++def pass_config(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
++    """Similar to :func:`pass_obj`, but specifically retrieves and passes
++    the parent group's context object or configuration state from the
++    context hierarchy.
++    """
++
++    def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
++        ctx = get_current_context()
++        parent_ctx = ctx.parent
++        obj: T | None = None
++
++        while parent_ctx is not None:
++            if parent_ctx.obj is not None:
++                obj = parent_ctx.obj
++                break
++            parent_ctx = parent_ctx.parent
++
++        if obj is None and ctx.obj is not None:
++            obj = ctx.obj
++
++        if obj is None:
++            raise RuntimeError(
++                "Managed to invoke callback without a parent group configuration object."
++            )
++
++        return f(obj, *args, **kwargs)
++
++    return update_wrapper(new_func, f)
++
++
+ def make_pass_decorator(
+     object_type: type[T], ensure: bool = False
+ ) -> t.Callable[[t.Callable[te.Concatenate[T, P], R]], t.Callable[P, R]]:

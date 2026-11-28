@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-pass-config-group",
+  "title": "Add pass_config decorator shortcut for accessing group state",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Provide a specialized decorator pass_config that automatically retrieves and passes a designated group-level context object or metadata dictionary to subcommand functions. This streamlines multi-command CLIs that share hierarchical configuration state across subcommands.",
+  "api_signature": "click.pass_config(f)",
+  "edge_cases": [
+    "Context hierarchy missing a parent group with configuration",
+    "Combining pass_config with other pass decorators like pass_context",
+    "Invoking subcommands directly outside of their parent group context"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-exceptions-json-formatter",
+  "title": "Add JSON error formatting mode for Click exceptions",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Provides a built-in method on ClickException to format error messages as a structured JSON string for machine-readable CLI integrations.",
+  "api_signature": "class ClickException(Exception): def to_json(self) -> str",
+  "edge_cases": [
+    "Formatting UsageError includes parameter name and message in JSON dictionary.",
+    "MissingParameter includes option or argument metadata.",
+    "Standard traceback-free single-line JSON output format."
+  ]
+}

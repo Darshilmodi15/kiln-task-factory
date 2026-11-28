@@ -1,0 +1,3347 @@
+[
+  {
+    "task_id": "click-completion-prefix-filter",
+    "title": "Add Custom Matcher Strategy to ShellCompletion",
+    "module": "shell_completion",
+    "behavior_type": "completion-filter",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_completion_prefix_filter.py::test_shell_complete_substring_matching']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-confirm-timeout",
+    "title": "Add timeout support to confirmation prompts",
+    "module": "termui",
+    "behavior_type": "prompt-control",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (2 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires', 'tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires_false_default']; patch breaks existing t",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-context-error-handler-hook",
+    "title": "Custom context-level error handler callback hook",
+    "module": "context",
+    "behavior_type": "context-lifecycle",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #4 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-context-lifespan-hook",
+    "title": "Add Context Teardown and Cleanup Registration Hooks",
+    "module": "context",
+    "behavior_type": "context-lifecycle",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 4 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 4,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:53:08.870866+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_args_kwargs_recording",
+                "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_direct_context_manager",
+                "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_exception_does_not_prevent_others",
+                "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_lifo_order",
+                "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_runs_on_exception"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 4 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 4,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/core.py": [
+              693,
+              694,
+              695,
+              696,
+              697,
+              698,
+              699,
+              700,
+              701,
+              702,
+              703,
+              704,
+              705,
+              706,
+              707,
+              708,
+              709,
+              710,
+              711,
+              712,
+              713,
+              714,
+              715,
+              716
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-custom-command-alias",
+    "title": "Command Alias Support for Groups",
+    "module": "commands",
+    "behavior_type": "command-dispatch-hook",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_custom_command_alias.py::test_alias_invoked_subcommand_context', 'tests/test_feature_click_custom_command_alias.py::test_help_does_not_list_aliases_as_separate_commands', 'tests/test_feature_click_custom_command_alias.py::test_shell_",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-decorator-command-group-deprecate",
+    "title": "Add deprecation warning support to command and group decorators",
+    "module": "decorators",
+    "behavior_type": "decorator-composition",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (0 < 4; 6 already passed before patch)",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-decorators-command-alias",
+    "title": "Add aliases support to command and group decorators",
+    "module": "decorators",
+    "behavior_type": "decorator-composition",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-decorators-group-command-template",
+    "title": "Add default command creation template decorator for groups",
+    "module": "decorators",
+    "behavior_type": "decorator-composition",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-decorators-pass-config-group",
+    "title": "Add pass_config decorator shortcut for accessing group state",
+    "module": "decorators",
+    "behavior_type": "decorator-composition",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-formatter-custom-indent-char",
+    "title": "Support custom indentation character in HelpFormatter",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (3 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_formatter_custom_indent_char.py::test_cli_help_with_custom_formatter', 'tests/test_feature_click_formatter_custom_indent_char.py::test_help_formatter_custom_indent_ch",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-formatting-custom-box-border",
+    "title": "Add boxed section formatting method to HelpFormatter",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_custom_box_border.py::test_click_command_integration_with_box']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-formatting-dl-column-padding",
+    "title": "Add custom column padding and minimum width controls to definition lists",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-column-padding",
+    "fail_to_pass_count": 4,
+    "pass_to_pass_count": 2436,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 4 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 4,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:56:04.971739+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-column-padding -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-column-padding__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-column-padding -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-column-padding__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-column-padding__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-column-padding__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 4,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_formatting_dl_column_padding.py::test_click_command_help_with_dl_options",
+                "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_empty_description",
+                "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_min_col1_width",
+                "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_min_width_exceeds_max"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2436,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 4,
+              "passed": 4,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2436,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 4 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 4,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/formatting.py": [
+              234,
+              243,
+              250
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-formatting-dl-term-wrap",
+    "title": "Control definition list term wrapping and hanging indentation",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-term-wrap",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2435,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "mutation_score=0.50 (8/16 killed; min_score=0.70, min_mutants=8)",
+    "mutation_score": 0.5,
+    "mutation_killed": 8,
+    "mutation_total": 16,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T06:03:22.554972+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-term-wrap -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-term-wrap__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-term-wrap -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-term-wrap__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-term-wrap__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-dl-term-wrap__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_empty_second",
+                "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_multiline_description",
+                "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_short_term",
+                "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_true",
+                "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_with_indentation"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2435,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2435,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "mutation_score=0.50 (8/16 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 16,
+          "killed": 8,
+          "survived": 8,
+          "mutation_score": 0.5,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/formatting.py": [
+              234,
+              243,
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276,
+              277,
+              278,
+              279,
+              280,
+              281,
+              283,
+              284,
+              285,
+              286,
+              287,
+              288,
+              289,
+              290,
+              291
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/formatting.py",
+              "line": 234,
+              "kind": "flip_bool",
+              "description": "flip `False` -> `True`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 2,
+              "file": "src/click/formatting.py",
+              "line": 253,
+              "kind": "invert_if",
+              "description": "invert `if wrap_term`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 3,
+              "file": "src/click/formatting.py",
+              "line": 254,
+              "kind": "drop_stmt",
+              "description": "drop `term_width = min(widths[0], col_max)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/formatting.py",
+              "line": 255,
+              "kind": "drop_stmt",
+              "description": "drop `wrapped_term = wrap_text(`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 5,
+              "file": "src/click/formatting.py",
+              "line": 258,
+              "kind": "flip_arith",
+              "description": "flip `*` -> `//`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 6,
+              "file": "src/click/formatting.py",
+              "line": 259,
+              "kind": "nudge_int",
+              "description": "change int `2` -> `3`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 7,
+              "file": "src/click/formatting.py",
+              "line": 261,
+              "kind": "drop_stmt",
+              "description": "drop `term_lines = wrapped_term.splitlines()`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 8,
+              "file": "src/click/formatting.py",
+              "line": 262,
+              "kind": "flip_unary",
+              "description": "drop unary `not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 9,
+              "file": "src/click/formatting.py",
+              "line": 263,
+              "kind": "mutate_str",
+              "description": "mutate str ' ' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 10,
+              "file": "src/click/formatting.py",
+              "line": 265,
+              "kind": "flip_unary",
+              "description": "drop unary `-`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 11,
+              "file": "src/click/formatting.py",
+              "line": 266,
+              "kind": "mutate_str",
+              "description": "mutate str '\\n' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 12,
+              "file": "src/click/formatting.py",
+              "line": 268,
+              "kind": "nudge_int",
+              "description": "change int `1` -> `0`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 13,
+              "file": "src/click/formatting.py",
+              "line": 271,
+              "kind": "invert_if",
+              "description": "invert `if not second`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 14,
+              "file": "src/click/formatting.py",
+              "line": 273,
+              "kind": "flip_loop",
+              "description": "replace `continue` with `break`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 15,
+              "file": "src/click/formatting.py",
+              "line": 276,
+              "kind": "flip_arith",
+              "description": "flip `+` -> `-`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 16,
+              "file": "src/click/formatting.py",
+              "line": 277,
+              "kind": "flip_compare",
+              "description": "flip `<` -> `<=`",
+              "killed": false,
+              "status": "survived"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-formatting-section-footer",
+    "title": "Add write_footer method and section footer support to HelpFormatter",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer",
+    "fail_to_pass_count": 6,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+    "mutation_score": 0.625,
+    "mutation_killed": 10,
+    "mutation_total": 16,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:54:26.195584+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_basic",
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_empty_ignored",
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiline_and_wrapping",
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiple_calls",
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_preserves_paragraphs",
+                "tests/test_feature_click_formatting_section_footer.py::test_write_footer_with_indent_increment"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 6,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 16,
+          "killed": 10,
+          "survived": 6,
+          "mutation_score": 0.625,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/formatting.py": [
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/formatting.py",
+              "line": 229,
+              "kind": "nudge_int",
+              "description": "change int `0` -> `1`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 2,
+              "file": "src/click/formatting.py",
+              "line": 233,
+              "kind": "flip_boolop",
+              "description": "flip `or` -> `and`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 3,
+              "file": "src/click/formatting.py",
+              "line": 233,
+              "kind": "flip_unary",
+              "description": "drop unary `not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/formatting.py",
+              "line": 233,
+              "kind": "flip_unary",
+              "description": "drop unary `not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 5,
+              "file": "src/click/formatting.py",
+              "line": 233,
+              "kind": "invert_if",
+              "description": "invert `if not text or not text.strip()`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 6,
+              "file": "src/click/formatting.py",
+              "line": 235,
+              "kind": "drop_stmt",
+              "description": "drop `total_indent = self.current_indent + indent_i`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 7,
+              "file": "src/click/formatting.py",
+              "line": 235,
+              "kind": "flip_arith",
+              "description": "flip `+` -> `-`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 8,
+              "file": "src/click/formatting.py",
+              "line": 236,
+              "kind": "drop_stmt",
+              "description": "drop `indent = \" \" * total_indent`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 9,
+              "file": "src/click/formatting.py",
+              "line": 236,
+              "kind": "flip_arith",
+              "description": "flip `*` -> `//`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 10,
+              "file": "src/click/formatting.py",
+              "line": 236,
+              "kind": "mutate_str",
+              "description": "mutate str ' ' -> ''",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 11,
+              "file": "src/click/formatting.py",
+              "line": 238,
+              "kind": "drop_stmt",
+              "description": "drop `text_width = max(self.width - total_indent, 1`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 12,
+              "file": "src/click/formatting.py",
+              "line": 238,
+              "kind": "flip_arith",
+              "description": "flip `-` -> `+`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 13,
+              "file": "src/click/formatting.py",
+              "line": 238,
+              "kind": "nudge_int",
+              "description": "change int `10` -> `11`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 14,
+              "file": "src/click/formatting.py",
+              "line": 239,
+              "kind": "drop_stmt",
+              "description": "drop `wrapped = wrap_text(`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 15,
+              "file": "src/click/formatting.py",
+              "line": 244,
+              "kind": "flip_bool",
+              "description": "flip `True` -> `False`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 16,
+              "file": "src/click/formatting.py",
+              "line": 246,
+              "kind": "invert_if",
+              "description": "invert `if self.buffer`",
+              "killed": false,
+              "status": "survived"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-formatting-section-separator",
+    "title": "Add visual section divider support to HelpFormatter",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_section_separator.py::test_write_divider_with_indentation']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-option-conflict-group",
+    "title": "Exclusive Mutually Exclusive Option Group Validation",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-options-envvar-delimiter-override",
+    "title": "Add support for custom environment variable value delimiter overrides on options",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2435,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 5 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 5,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:56:04.929773+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_basic",
+                "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_empty_segments",
+                "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_semicolon",
+                "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_single_value_ignored",
+                "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_with_type_conversion"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2435,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2435,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 5 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 5,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/core.py": [
+              2982,
+              3003,
+              3058,
+              3622,
+              3623,
+              3624,
+              3625
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-options-hidden-default",
+    "title": "Add show_default_in_help parameter to Option for granular help display control",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-options-mutually-exclusive-group",
+    "title": "Add mutually exclusive option group validation",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "rule violation: instruction.md is too short or empty",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-options-required-if-any",
+    "title": "Add required_if_any validation support for Option",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_required_if_any.py::test_required_if_any_basic', 'tests/test_feature_click_options_required_if_any.py::test_required_if_any_with_default_dependent']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-options-value-transformer",
+    "title": "Add value_transform option parameter for post-parsing transformation",
+    "module": "options",
+    "behavior_type": "option-validation-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_value_transformer.py::test_option_value_transform_basic', 'tests/test_feature_click_options_value_transformer.py::test_option_value_transform_default', 'tests",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-allow-abbrev-options",
+    "title": "Add allow_abbrev support to OptionParser for unambiguous long option prefix matching",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #3 target not found verbatim in src/click/core.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-allow-single-dash-long-options",
+    "title": "Add single-dash long option support in Parser",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (2 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_allow_single_dash_long_options.py::test_click_integration_allow_single_dash_long', 'tests/test_feature_click_parser_allow_single_dash_long_options.py::test_par",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-argument-prefix-interceptor",
+    "title": "Intercept and redirect argument prefixes during command parsing",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_chars_basic', 'tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_short_and_",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-custom-flag-prefix",
+    "title": "Support custom secondary flag prefix characters in Option parser",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-parser-custom-flag-prefix",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 3 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 3,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:54:24.391316+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-parser-custom-flag-prefix -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-parser-custom-flag-prefix__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-parser-custom-flag-prefix -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-parser-custom-flag-prefix__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-parser-custom-flag-prefix__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-parser-custom-flag-prefix__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_basic",
+                "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_no_conflict_with_dash",
+                "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_short_and_long",
+                "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_with_equals",
+                "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_with_value"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 3 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 3,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/parser.py": [
+              236,
+              237,
+              243,
+              244,
+              245,
+              246,
+              247,
+              261,
+              270,
+              271
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-parser-custom-option-assign-char",
+    "title": "Support custom assignment characters for long options in parser",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_assign_char_inside_value', 'tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_custom_assign_c",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-stop-token-customizer",
+    "title": "Support custom stop-parsing tokens alongside or replacing '--'",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_parser_stop_token_customizer.py::test_click_command_integration_custom_stop_token', 'tests/test_feature_click_parser_stop_token_customizer.py::test_custom_stop_token_multiple_occurrences']; patch breaks existing tests: ['tests/test_a",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-parser-value-transformer",
+    "title": "Add value transform callback support during command line parsing",
+    "module": "parser",
+    "behavior_type": "parser-token-rule",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_value_transformer.py::test_click_option_integration_with_parser_transform', 'tests/test_feature_click_parser_value_transformer.py::test_parser_value_transforme",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-prompt-default-display-formatter",
+    "title": "Customizable Prompt Default Value Formatter",
+    "module": "termui",
+    "behavior_type": "prompt-control",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-prompt-default-display-formatter",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 6 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 6,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:53:08.921705+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-prompt-default-display-formatter -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-prompt-default-display-formatter__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-prompt-default-display-formatter -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-prompt-default-display-formatter__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-prompt-default-display-formatter__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-prompt-default-display-formatter__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_basic",
+                "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_combined_with_show_default_false",
+                "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_complex_object",
+                "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_non_string_return",
+                "tests/test_feature_click_prompt_default_display_formatter.py::test_prompt_format_default_string_show_default_override"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 6 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 6,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/termui.py": [
+              115,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              156,
+              172,
+              187,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-rich-error-suggestions",
+    "title": "Fuzzy-Matching Parameter Suggestion in UsageErrors",
+    "module": "exceptions",
+    "behavior_type": "error-formatting",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (3 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_rich_error_suggestions.py::test_bad_parameter_without_context_or_param']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-runner-env-context",
+    "title": "Add Environment Variable Context Manager to CliRunner",
+    "module": "testing",
+    "behavior_type": "runner-isolation-feature",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context",
+    "fail_to_pass_count": 6,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "novelty",
+    "rejection_reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+    "mutation_score": 1.0,
+    "mutation_killed": 11,
+    "mutation_total": 11,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:53:08.771533+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_basic",
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_exception_restoration",
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_multiple_vars",
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_nested",
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_unset",
+                "tests/test_feature_click_runner_env_context.py::test_isolated_env_with_click_command"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 6,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": true,
+        "reason": "mutation_score=1.00 (11/11 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 11,
+          "killed": 11,
+          "survived": 0,
+          "mutation_score": 1.0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/testing.py": [
+              397,
+              398,
+              399,
+              400,
+              401,
+              402,
+              403,
+              404,
+              405,
+              406,
+              407,
+              408,
+              409,
+              410,
+              411,
+              412,
+              413,
+              414,
+              415,
+              416,
+              417,
+              418,
+              419,
+              420,
+              421,
+              422,
+              423,
+              424,
+              425,
+              426,
+              427,
+              428,
+              429,
+              430,
+              431
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/testing.py",
+              "line": 409,
+              "kind": "drop_stmt",
+              "description": "drop `old_env = {}`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 2,
+              "file": "src/click/testing.py",
+              "line": 411,
+              "kind": "drop_stmt",
+              "description": "drop `old_env[key] = os.environ.get(key)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 3,
+              "file": "src/click/testing.py",
+              "line": 412,
+              "kind": "invert_if",
+              "description": "invert `if value is None`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/testing.py",
+              "line": 412,
+              "kind": "flip_compare",
+              "description": "flip `is` -> `is not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 5,
+              "file": "src/click/testing.py",
+              "line": 414,
+              "kind": "drop_stmt",
+              "description": "drop `del os.environ[key]`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 6,
+              "file": "src/click/testing.py",
+              "line": 418,
+              "kind": "drop_stmt",
+              "description": "drop `os.environ[key] = value`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 7,
+              "file": "src/click/testing.py",
+              "line": 421,
+              "kind": "drop_stmt",
+              "description": "drop `yield`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 8,
+              "file": "src/click/testing.py",
+              "line": 424,
+              "kind": "invert_if",
+              "description": "invert `if value is None`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 9,
+              "file": "src/click/testing.py",
+              "line": 424,
+              "kind": "flip_compare",
+              "description": "flip `is` -> `is not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 10,
+              "file": "src/click/testing.py",
+              "line": 426,
+              "kind": "drop_stmt",
+              "description": "drop `del os.environ[key]`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 11,
+              "file": "src/click/testing.py",
+              "line": 430,
+              "kind": "drop_stmt",
+              "description": "drop `os.environ[key] = value`",
+              "killed": true,
+              "status": "killed"
+            }
+          ]
+        }
+      },
+      {
+        "gate": "novelty",
+        "passed": false,
+        "reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+        "flagged": false,
+        "details": {
+          "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "semantic_check": {
+            "passed": false,
+            "reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+            "semantic_overlaps": [
+              {
+                "rule_id": "clirunner-env-isolation",
+                "matched_terms": [
+                  "isolated_env",
+                  "temporarily setting and unsetting environment variables"
+                ],
+                "explanation": "Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables",
+                "existing_api_evidence": [
+                  {
+                    "file": "src/click/testing.py",
+                    "line": 317,
+                    "text": "class CliRunner:"
+                  },
+                  {
+                    "file": "src/click/testing.py",
+                    "line": 354,
+                    "text": "env: cabc.Mapping[str, str | None]"
+                  },
+                  {
+                    "file": "src/click/testing.py",
+                    "line": 362,
+                    "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                  },
+                  {
+                    "file": "src/click/testing.py",
+                    "line": 401,
+                    "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                  },
+                  {
+                    "file": "src/click/testing.py",
+                    "line": 600,
+                    "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                  }
+                ]
+              }
+            ],
+            "symbol_collisions": []
+          }
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-shell-completion-case-insensitive",
+    "title": "Add case_insensitive_matching support to ShellComplete for flexible tab-completion",
+    "module": "shell_completion",
+    "behavior_type": "completion-filter",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete_case_insensitive_basic', 'tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-shell-completion-custom-sorter",
+    "title": "Custom completion item sorting hook in ShellComplete",
+    "module": "shell_completion",
+    "behavior_type": "completion-filter",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (3 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_custom_sorter.py::test_shell_complete_cli_integration_with_sorter']",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-shell-completion-exclude-custom",
+    "title": "Add completion item exclusion filter callback support",
+    "module": "shell_completion",
+    "behavior_type": "completion-filter",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-exclude-custom",
+    "fail_to_pass_count": 6,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 6 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 6,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:56:04.832421+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-exclude-custom -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-exclude-custom__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-exclude-custom -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-exclude-custom__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-exclude-custom__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-exclude-custom__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_empty_after_filtering",
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_exclusion_filter",
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_exception",
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_non_boolean_return",
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_none",
+                "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_subclass_inheritance"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 6,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 6 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 6,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/shell_completion.py": [
+              305,
+              313,
+              319,
+              368,
+              369,
+              370,
+              371,
+              372,
+              373
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-shell-completion-group-headers",
+    "title": "Add category group headers to shell completion item output",
+    "module": "shell_completion",
+    "behavior_type": "completion-filter",
+    "difficulty": "hard",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (0 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_group_headers.py::test_fish_complete_format_with_group', 'tests/test_feature_click_shell_completion_group_headers.py::test_powershell_complete_format",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-stream-line-filter",
+    "title": "Add line-filtering capability to echo_via_pager and utils stream helpers",
+    "module": "utils",
+    "behavior_type": "path-stream-helper",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/termui.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-table-column-align",
+    "title": "Add Column Alignment and Width Constraints to HelpFormatter",
+    "module": "formatting",
+    "behavior_type": "help-layout-control",
+    "difficulty": "medium",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_table_column_align.py::test_write_dl_center_alignment', 'tests/test_feature_click_table_column_align.py::test_write_dl_click_command_integration', 'tests/test_feature",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-termui-secure-choice-prompt",
+    "title": "Add masked/hidden choice selection prompt",
+    "module": "termui",
+    "behavior_type": "prompt-control",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "synthesis",
+    "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  },
+  {
+    "task_id": "click-testing-stream-tee",
+    "title": "Stream tee output capture in CliRunner invocation",
+    "module": "testing",
+    "behavior_type": "runner-isolation-feature",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee",
+    "fail_to_pass_count": 6,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "mutation_score=0.38 (6/16 killed; min_score=0.70, min_mutants=8)",
+    "mutation_score": 0.375,
+    "mutation_killed": 6,
+    "mutation_total": 16,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:53:23.441427+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_basic",
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_closed_stream",
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_exception_handling",
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_mixed_stdout_stderr",
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_stderr",
+                "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_with_args_and_options"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 6,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "mutation_score=0.38 (6/16 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 16,
+          "killed": 6,
+          "survived": 10,
+          "mutation_score": 0.375,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/testing.py": [
+              138,
+              139,
+              140,
+              141,
+              142,
+              143,
+              144,
+              145,
+              146,
+              147,
+              148,
+              149,
+              150,
+              151,
+              152,
+              153,
+              154,
+              155,
+              156,
+              157,
+              158,
+              159,
+              160,
+              161,
+              162,
+              163,
+              164,
+              165,
+              166,
+              167,
+              168,
+              169,
+              170,
+              171,
+              172,
+              181,
+              185,
+              186,
+              438,
+              478,
+              639,
+              702
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/testing.py",
+              "line": 144,
+              "kind": "drop_stmt",
+              "description": "drop `super().__init__()`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 2,
+              "file": "src/click/testing.py",
+              "line": 145,
+              "kind": "drop_stmt",
+              "description": "drop `self._tee_stream = tee_stream`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 3,
+              "file": "src/click/testing.py",
+              "line": 146,
+              "kind": "drop_stmt",
+              "description": "drop `self._charset = charset`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/testing.py",
+              "line": 149,
+              "kind": "drop_stmt",
+              "description": "drop `rv = super().write(b)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 5,
+              "file": "src/click/testing.py",
+              "line": 150,
+              "kind": "invert_if",
+              "description": "invert `if self._tee_stream is not None`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 6,
+              "file": "src/click/testing.py",
+              "line": 152,
+              "kind": "invert_if",
+              "description": "invert `if isinstance(b, (bytes, bytearray))`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 7,
+              "file": "src/click/testing.py",
+              "line": 153,
+              "kind": "mutate_str",
+              "description": "mutate str 'replace' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 8,
+              "file": "src/click/testing.py",
+              "line": 155,
+              "kind": "drop_stmt",
+              "description": "drop `data = str(b)`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 9,
+              "file": "src/click/testing.py",
+              "line": 156,
+              "kind": "drop_stmt",
+              "description": "drop `self._tee_stream.write(data)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 10,
+              "file": "src/click/testing.py",
+              "line": 157,
+              "kind": "invert_if",
+              "description": "invert `if hasattr(self._tee_stream, \"flush\")`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 11,
+              "file": "src/click/testing.py",
+              "line": 157,
+              "kind": "mutate_str",
+              "description": "mutate str 'flush' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 12,
+              "file": "src/click/testing.py",
+              "line": 158,
+              "kind": "drop_stmt",
+              "description": "drop `self._tee_stream.flush()`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 13,
+              "file": "src/click/testing.py",
+              "line": 161,
+              "kind": "return_none",
+              "description": "replace return value with None",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 14,
+              "file": "src/click/testing.py",
+              "line": 164,
+              "kind": "drop_stmt",
+              "description": "drop `super().flush()`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 15,
+              "file": "src/click/testing.py",
+              "line": 165,
+              "kind": "flip_compare",
+              "description": "flip `is not` -> `is`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 16,
+              "file": "src/click/testing.py",
+              "line": 167,
+              "kind": "invert_if",
+              "description": "invert `if hasattr(self._tee_stream, \"flush\")`",
+              "killed": false,
+              "status": "survived"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-type-custom-sanitizer",
+    "title": "Parameter Type Input Sanitization Hook",
+    "module": "types",
+    "behavior_type": "new-param-type",
+    "difficulty": "easy",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer",
+    "fail_to_pass_count": 4,
+    "pass_to_pass_count": 2436,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "too few mutants on patched lines: 2 < 8 required",
+    "mutation_score": 0.0,
+    "mutation_killed": 0,
+    "mutation_total": 2,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:53:08.967177+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 4,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_default_sanitize_behavior",
+                "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_cli_integration",
+                "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_direct_call",
+                "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_invalid_after_sanitize"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2436,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 4,
+              "passed": 4,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2436,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "too few mutants on patched lines: 2 < 8 required",
+        "flagged": false,
+        "details": {
+          "total_mutants": 2,
+          "killed": 0,
+          "survived": 0,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "mutation_score": 0.0,
+          "touched_lines": {
+            "src/click/types.py": [
+              166,
+              180,
+              181,
+              182,
+              183,
+              184,
+              185,
+              186,
+              187,
+              188,
+              189,
+              190,
+              191,
+              192,
+              193,
+              194,
+              195
+            ]
+          },
+          "results": []
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-types-unit-multiplier-type",
+    "title": "Add a numeric unit multiplier parameter type",
+    "module": "types",
+    "behavior_type": "new-param-type",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type",
+    "fail_to_pass_count": 6,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "mutation_score=0.44 (7/16 killed; min_score=0.70, min_mutants=8)",
+    "mutation_score": 0.4375,
+    "mutation_killed": 7,
+    "mutation_total": 16,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:54:24.339557+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_basic",
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_float_base",
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_integration_cli",
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_number",
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_suffix",
+                "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_negative_values"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 6,
+              "passed": 6,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "mutation_score=0.44 (7/16 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 16,
+          "killed": 7,
+          "survived": 9,
+          "mutation_score": 0.4375,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/types.py": [
+              1433,
+              1434,
+              1435,
+              1436,
+              1437,
+              1438,
+              1439,
+              1440,
+              1441,
+              1442,
+              1443,
+              1444,
+              1445,
+              1446,
+              1447,
+              1448,
+              1449,
+              1450,
+              1451,
+              1452,
+              1453,
+              1454,
+              1455,
+              1456,
+              1457,
+              1458,
+              1459,
+              1460,
+              1461,
+              1462,
+              1463,
+              1464,
+              1465,
+              1466,
+              1467,
+              1468,
+              1469,
+              1470,
+              1471,
+              1472,
+              1473,
+              1474,
+              1475,
+              1476,
+              1477,
+              1478,
+              1479,
+              1480,
+              1481,
+              1482,
+              1483,
+              1484,
+              1485,
+              1486,
+              1487,
+              1488,
+              1489,
+              1490,
+              1491,
+              1492,
+              1493,
+              1494,
+              1495
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/types.py",
+              "line": 1442,
+              "kind": "mutate_str",
+              "description": "mutate str 'unit multiplier' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 2,
+              "file": "src/click/types.py",
+              "line": 1452,
+              "kind": "drop_stmt",
+              "description": "drop `self.multipliers = multipliers`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 3,
+              "file": "src/click/types.py",
+              "line": 1453,
+              "kind": "drop_stmt",
+              "description": "drop `self.base_type = base_type`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/types.py",
+              "line": 1456,
+              "kind": "return_none",
+              "description": "replace return value with None",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 5,
+              "file": "src/click/types.py",
+              "line": 1457,
+              "kind": "mutate_str",
+              "description": "mutate str 'multipliers' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 6,
+              "file": "src/click/types.py",
+              "line": 1458,
+              "kind": "mutate_str",
+              "description": "mutate str 'base_type' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 7,
+              "file": "src/click/types.py",
+              "line": 1465,
+              "kind": "invert_if",
+              "description": "invert `if isinstance(value, (int, float))`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 8,
+              "file": "src/click/types.py",
+              "line": 1466,
+              "kind": "return_none",
+              "description": "replace return value with None",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 9,
+              "file": "src/click/types.py",
+              "line": 1468,
+              "kind": "flip_unary",
+              "description": "drop unary `not`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 10,
+              "file": "src/click/types.py",
+              "line": 1469,
+              "kind": "return_none",
+              "description": "replace return value with None",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 11,
+              "file": "src/click/types.py",
+              "line": 1471,
+              "kind": "drop_stmt",
+              "description": "drop `val_str = value.strip()`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 12,
+              "file": "src/click/types.py",
+              "line": 1472,
+              "kind": "drop_stmt",
+              "description": "drop `matched_suffix = None`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 13,
+              "file": "src/click/types.py",
+              "line": 1473,
+              "kind": "nudge_int",
+              "description": "change int `1` -> `0`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 14,
+              "file": "src/click/types.py",
+              "line": 1476,
+              "kind": "flip_bool",
+              "description": "flip `True` -> `False`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 15,
+              "file": "src/click/types.py",
+              "line": 1478,
+              "kind": "invert_if",
+              "description": "invert `if val_str.endswith(suffix)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 16,
+              "file": "src/click/types.py",
+              "line": 1479,
+              "kind": "drop_stmt",
+              "description": "drop `matched_suffix = suffix`",
+              "killed": false,
+              "status": "survived"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-utils-atomic-atom-file",
+    "title": "Add atomic file writing context manager helper",
+    "module": "utils",
+    "behavior_type": "path-stream-helper",
+    "difficulty": "medium",
+    "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file",
+    "fail_to_pass_count": 5,
+    "pass_to_pass_count": 2434,
+    "accepted": false,
+    "rejection_gate": "mutation",
+    "rejection_reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+    "mutation_score": 0.625,
+    "mutation_killed": 10,
+    "mutation_total": 16,
+    "name_audit_passed": null,
+    "repairs_count": 0,
+    "repairs": [],
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "validated_at": "2026-11-28T05:54:22.359155+00:00",
+    "gates": [
+      {
+        "gate": "nop_oracle",
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0 (reused)",
+        "flagged": false,
+        "details": {
+          "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__nop --no-delete -y",
+          "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__oracle --no-delete -y",
+          "nop_rewards": [
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0
+          ],
+          "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__nop",
+          "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__oracle",
+          "nop_grade": {
+            "reward": 0.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 0,
+              "failed": [
+                "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_binary",
+                "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_creates_directory",
+                "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_error_mode",
+                "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_exception_cleanup",
+                "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_success"
+              ]
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "oracle_grade": {
+            "reward": 1.0,
+            "fail_to_pass": {
+              "total": 5,
+              "passed": 5,
+              "failed": []
+            },
+            "pass_to_pass": {
+              "total": 2434,
+              "failed": []
+            }
+          },
+          "exceptions": []
+        }
+      },
+      {
+        "gate": "flake",
+        "passed": true,
+        "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+        "flagged": false,
+        "details": {
+          "runs": 3,
+          "nop_rewards": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oracle_rewards": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      {
+        "gate": "mutation",
+        "passed": false,
+        "reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+        "flagged": false,
+        "details": {
+          "total_mutants": 16,
+          "killed": 10,
+          "survived": 6,
+          "mutation_score": 0.625,
+          "min_mutants": 8,
+          "min_score": 0.7,
+          "touched_lines": {
+            "src/click/utils.py": [
+              199,
+              200,
+              201,
+              202,
+              203,
+              204,
+              205,
+              206,
+              207,
+              208,
+              209,
+              210,
+              211,
+              212,
+              213,
+              214,
+              215,
+              216,
+              217,
+              218,
+              219,
+              220,
+              221,
+              222,
+              223,
+              224,
+              225,
+              226,
+              227,
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252,
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265,
+              266,
+              267,
+              268,
+              269,
+              270,
+              271,
+              272,
+              273,
+              274,
+              275,
+              276
+            ]
+          },
+          "results": [
+            {
+              "id": 1,
+              "file": "src/click/utils.py",
+              "line": 199,
+              "kind": "mutate_str",
+              "description": "mutate str 'contextlib' -> ''",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 2,
+              "file": "src/click/utils.py",
+              "line": 214,
+              "kind": "mutate_str",
+              "description": "mutate str 'w' -> ''",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 3,
+              "file": "src/click/utils.py",
+              "line": 218,
+              "kind": "drop_stmt",
+              "description": "drop `self.filename = os.fspath(filename)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 4,
+              "file": "src/click/utils.py",
+              "line": 219,
+              "kind": "drop_stmt",
+              "description": "drop `self.mode = mode`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 5,
+              "file": "src/click/utils.py",
+              "line": 220,
+              "kind": "drop_stmt",
+              "description": "drop `self.encoding = encoding`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 6,
+              "file": "src/click/utils.py",
+              "line": 221,
+              "kind": "drop_stmt",
+              "description": "drop `self.errors = errors`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 7,
+              "file": "src/click/utils.py",
+              "line": 229,
+              "kind": "invert_if",
+              "description": "invert `if dirname and not os.path.exists(dirname)`",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 8,
+              "file": "src/click/utils.py",
+              "line": 230,
+              "kind": "flip_bool",
+              "description": "flip `True` -> `False`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 9,
+              "file": "src/click/utils.py",
+              "line": 232,
+              "kind": "flip_boolop",
+              "description": "flip `or` -> `and`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 10,
+              "file": "src/click/utils.py",
+              "line": 238,
+              "kind": "flip_compare",
+              "description": "flip `not in` -> `in`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 11,
+              "file": "src/click/utils.py",
+              "line": 239,
+              "kind": "invert_if",
+              "description": "invert `if self.encoding is not None`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 12,
+              "file": "src/click/utils.py",
+              "line": 240,
+              "kind": "mutate_str",
+              "description": "mutate str 'encoding' -> ''",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 13,
+              "file": "src/click/utils.py",
+              "line": 241,
+              "kind": "flip_compare",
+              "description": "flip `is not` -> `is`",
+              "killed": false,
+              "status": "survived"
+            },
+            {
+              "id": 14,
+              "file": "src/click/utils.py",
+              "line": 242,
+              "kind": "mutate_str",
+              "description": "mutate str 'errors' -> ''",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 15,
+              "file": "src/click/utils.py",
+              "line": 245,
+              "kind": "return_none",
+              "description": "replace return value with None",
+              "killed": true,
+              "status": "killed"
+            },
+            {
+              "id": 16,
+              "file": "src/click/utils.py",
+              "line": 253,
+              "kind": "invert_if",
+              "description": "invert `if self._file is not None`",
+              "killed": true,
+              "status": "killed"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "task_id": "click-utils-atomic-file-mode",
+    "title": "Add custom file permission mode option to open_file atomic writes",
+    "module": "utils",
+    "behavior_type": "path-stream-helper",
+    "difficulty": "easy",
+    "accepted": false,
+    "rejection_gate": "packaging",
+    "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_atomic_file_mode', 'tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_init_file_mode', 'tests/t",
+    "mutation_score": null,
+    "mutation_killed": null,
+    "mutation_total": null,
+    "spec_flagged": false,
+    "solver_reward": null,
+    "solver_classification": null,
+    "harness_retry_count": 0,
+    "fail_to_pass_count": 0,
+    "pass_to_pass_count": 0,
+    "repairs_count": 0,
+    "repairs": []
+  }
+]

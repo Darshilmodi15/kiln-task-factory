@@ -1,0 +1,356 @@
+{
+  "task_id": "click-termui-input-validator-retry",
+  "title": "Add max attempts and retry predicate to prompt",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-termui-input-validator-retry",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.875,
+  "mutation_killed": 14,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 1,
+  "repairs": [
+    {
+      "task_id": "click-termui-input-validator-retry",
+      "attempt": 1,
+      "repaired_at": "2026-11-28T05:53:51.236999+00:00",
+      "trigger_reason": "spec_check: FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3-flash-preview) scored 0.6 (f2p=3/5, p2p_failed=0)",
+      "missing_identifiers": [],
+      "changed": true,
+      "diff": "--- click-termui-input-validator-retry/instruction.md (before repair #1)\n+++ click-termui-input-validator-retry/instruction.md (after repair #1)\n@@ -1,19 +1,36 @@\n+===INSTRUCTION\n Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n \n ### Specifications\n \n 1. **API Signature Update**:\n-   Update `click.prompt` to accept an optional keyword parameter `max_attempts: t.Optional[int] = None`.\n-   Update both `@t.overload` definitions and the function definition accordingly:\n+   Update `click.prompt` in `src/click/termui.py` to accept an optional keyword parameter `max_attempts: int | None = None`.\n+   Update both `@t.overload` definitions and the main function implementation signature:\n    ```python\n    max_attempts: int | None = None\n    ```\n \n-2. **Behavior**:\n-   - When `max_attempts` is provided and is an integer:\n-     - If `max_attempts <= 0`, raise `BadParameter` immediately before prompting.\n-     - Track the number of failed validation attempts (including `UsageError` from `value_proc` / type conversion and confirmation mismatch).\n-     - Each time validation fails, increment the attempt counter.\n-     - Once `max_attempts` is reached (i.e. number of failures equals `max_attempts`), raise a `BadParameter` exception. When `BadParameter` is raised by click command invocation or caught internally, ensure the message conforms to Click's expected error reporting (or raise `BadParameter(_(\"Maximum attempts exceeded.\"))` which Click formats nicely as `Error: Invalid value: Maximum attempts exceeded.` or similar).\n-     - Successful input resets or bypasses attempt limits and returns the validated result.\n-   - Backwards compatibility: If `max_attempts` is `None`, prompt indefinitely as before.\n+2. **Behavior & Error Handling**:\n+   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n+   - **Attempt Tracking**: \n+     - Track the number of failed validation attempts (`attempts = 0`).\n+     - A validation failure occurs when:\n+       1. `value_proc` (or type conversion) raises a `UsageError`.\n+       2. Confirmation prompt values do not match (`value == value2` is false).\n+     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).\n+     - Once `attempts >= max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n+   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.\n+   - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n+\n+### Example Usage\n+\n+```python\n+import click\n+\n+# Raises BadParameter immediately if max_attempts is <= 0\n+# Prompts up to 3 times on invalid input, then raises BadParameter(\"Maximum attempts exceeded.\")\n+value = click.prompt(\"Enter value\", type=int, max_attempts=3)\n+```\n+\n+*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n+===END===\n",
+      "solver_reward_before": 0.6,
+      "solver_reward_after": 1.0,
+      "solver_class_after": "passed",
+      "name_audit_after_passed": true
+    }
+  ],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:54:02.666092+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused) (reused) (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-termui-input-validator-retry -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-termui-input-validator-retry__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-termui-input-validator-retry -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-termui-input-validator-retry__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-termui-input-validator-retry__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-termui-input-validator-retry__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_confirmation_max_attempts",
+              "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_exceeded",
+              "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_negative",
+              "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_success_on_retry",
+              "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_zero"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused) (reused) (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.88 (14/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 14,
+        "survived": 2,
+        "mutation_score": 0.875,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/termui.py": [
+            19,
+            151,
+            167,
+            182,
+            264,
+            265,
+            266,
+            267,
+            268,
+            283,
+            284,
+            285,
+            298,
+            299,
+            300
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/termui.py",
+            "line": 264,
+            "kind": "flip_boolop",
+            "description": "flip `and` -> `or`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/termui.py",
+            "line": 264,
+            "kind": "flip_compare",
+            "description": "flip `<=` -> `<`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/termui.py",
+            "line": 264,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/termui.py",
+            "line": 264,
+            "kind": "invert_if",
+            "description": "invert `if max_attempts is not None and max_attempt`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/termui.py",
+            "line": 264,
+            "kind": "nudge_int",
+            "description": "change int `0` -> `1`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 6,
+            "file": "src/click/termui.py",
+            "line": 265,
+            "kind": "drop_raise",
+            "description": "suppress `raise` on L265",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/termui.py",
+            "line": 265,
+            "kind": "mutate_str",
+            "description": "mutate str 'Maximum attempts exc' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/termui.py",
+            "line": 267,
+            "kind": "drop_stmt",
+            "description": "drop `attempts = 0`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/termui.py",
+            "line": 267,
+            "kind": "nudge_int",
+            "description": "change int `0` -> `1`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 10,
+            "file": "src/click/termui.py",
+            "line": 283,
+            "kind": "drop_stmt",
+            "description": "drop `attempts += 1`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/termui.py",
+            "line": 283,
+            "kind": "nudge_int",
+            "description": "change int `1` -> `0`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/termui.py",
+            "line": 284,
+            "kind": "flip_boolop",
+            "description": "flip `and` -> `or`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 13,
+            "file": "src/click/termui.py",
+            "line": 284,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/termui.py",
+            "line": 284,
+            "kind": "invert_if",
+            "description": "invert `if max_attempts is not None and attempts >=`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/termui.py",
+            "line": 285,
+            "kind": "drop_raise",
+            "description": "suppress `raise` on L285",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/termui.py",
+            "line": 285,
+            "kind": "mutate_str",
+            "description": "mutate str 'Maximum attempts exc' -> ''",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/5 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 5,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "max_attempts"
+        ],
+        "checked_identifiers": [
+          "max_attempts"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/termui.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented `max_attempts` support in `click.prompt`.\n- Updated `click.prompt` signature and overloads to include `max_attempts: int | None = None`.\n- Added a pre-check to raise `BadParameter` if `max_attempts <= 0`.\n- Implemented attempt tracking that increments on `UsageError` (validation failure)",
+        "repairs_applied": 1
+      }
+    }
+  ]
+}

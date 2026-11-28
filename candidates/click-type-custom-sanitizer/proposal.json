@@ -1,0 +1,17 @@
+{
+  "task_id": "click-type-custom-sanitizer",
+  "title": "Parameter Type Input Sanitization Hook",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Adds a sanitize method hook to ParamType that runs on raw string inputs before conversion, enabling automatic stripping, case-folding, or punctuation removal.",
+  "api_signature": "class ParamType: def sanitize(self, value: str, param: Optional[Parameter], ctx: Optional[Context]) -> str: ...",
+  "edge_cases": [
+    "Sanitizing multi-value or tuple parameter strings.",
+    "Type conversion failing after sanitization produces invalid syntax.",
+    "Custom parameter types overriding sanitize to perform pre-parsing."
+  ]
+}

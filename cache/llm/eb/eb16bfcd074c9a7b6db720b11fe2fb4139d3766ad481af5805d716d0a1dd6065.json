@@ -1,0 +1,16 @@
+{
+  "key": "eb16bfcd074c9a7b6db720b11fe2fb4139d3766ad481af5805d716d0a1dd6065",
+  "role": {
+    "name": "solver",
+    "provider": "gemini",
+    "model": "gemini-3-flash-preview",
+    "temperature": 0.0,
+    "max_output_tokens": 12000,
+    "base_url": null,
+    "reasoning_effort": null
+  },
+  "created_at": "2026-11-28T05:44:49.390700+00:00",
+  "system": "",
+  "prompt": "Reply with exactly the word: ready",
+  "response": "ready"
+}

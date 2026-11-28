@@ -1,0 +1,322 @@
+{
+  "task_id": "click-types-unit-multiplier-type",
+  "title": "Add a numeric unit multiplier parameter type",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "mutation_score=0.44 (7/16 killed; min_score=0.70, min_mutants=8)",
+  "mutation_score": 0.4375,
+  "mutation_killed": 7,
+  "mutation_total": 16,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:54:24.339557+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-types-unit-multiplier-type__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_basic",
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_float_base",
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_integration_cli",
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_number",
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_suffix",
+              "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_negative_values"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "mutation_score=0.44 (7/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 7,
+        "survived": 9,
+        "mutation_score": 0.4375,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/types.py": [
+            1433,
+            1434,
+            1435,
+            1436,
+            1437,
+            1438,
+            1439,
+            1440,
+            1441,
+            1442,
+            1443,
+            1444,
+            1445,
+            1446,
+            1447,
+            1448,
+            1449,
+            1450,
+            1451,
+            1452,
+            1453,
+            1454,
+            1455,
+            1456,
+            1457,
+            1458,
+            1459,
+            1460,
+            1461,
+            1462,
+            1463,
+            1464,
+            1465,
+            1466,
+            1467,
+            1468,
+            1469,
+            1470,
+            1471,
+            1472,
+            1473,
+            1474,
+            1475,
+            1476,
+            1477,
+            1478,
+            1479,
+            1480,
+            1481,
+            1482,
+            1483,
+            1484,
+            1485,
+            1486,
+            1487,
+            1488,
+            1489,
+            1490,
+            1491,
+            1492,
+            1493,
+            1494,
+            1495
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/types.py",
+            "line": 1442,
+            "kind": "mutate_str",
+            "description": "mutate str 'unit multiplier' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 2,
+            "file": "src/click/types.py",
+            "line": 1452,
+            "kind": "drop_stmt",
+            "description": "drop `self.multipliers = multipliers`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/types.py",
+            "line": 1453,
+            "kind": "drop_stmt",
+            "description": "drop `self.base_type = base_type`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/types.py",
+            "line": 1456,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 5,
+            "file": "src/click/types.py",
+            "line": 1457,
+            "kind": "mutate_str",
+            "description": "mutate str 'multipliers' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 6,
+            "file": "src/click/types.py",
+            "line": 1458,
+            "kind": "mutate_str",
+            "description": "mutate str 'base_type' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 7,
+            "file": "src/click/types.py",
+            "line": 1465,
+            "kind": "invert_if",
+            "description": "invert `if isinstance(value, (int, float))`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/types.py",
+            "line": 1466,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 9,
+            "file": "src/click/types.py",
+            "line": 1468,
+            "kind": "flip_unary",
+            "description": "drop unary `not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/types.py",
+            "line": 1469,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 11,
+            "file": "src/click/types.py",
+            "line": 1471,
+            "kind": "drop_stmt",
+            "description": "drop `val_str = value.strip()`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/types.py",
+            "line": 1472,
+            "kind": "drop_stmt",
+            "description": "drop `matched_suffix = None`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/types.py",
+            "line": 1473,
+            "kind": "nudge_int",
+            "description": "change int `1` -> `0`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/types.py",
+            "line": 1476,
+            "kind": "flip_bool",
+            "description": "flip `True` -> `False`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 15,
+            "file": "src/click/types.py",
+            "line": 1478,
+            "kind": "invert_if",
+            "description": "invert `if val_str.endswith(suffix)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/types.py",
+            "line": 1479,
+            "kind": "drop_stmt",
+            "description": "drop `matched_suffix = suffix`",
+            "killed": false,
+            "status": "survived"
+          }
+        ]
+      }
+    }
+  ]
+}

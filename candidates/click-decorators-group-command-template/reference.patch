@@ -1,0 +1,105 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..2539fb8 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -8,12 +8,81 @@ from gettext import gettext as _
+ from .core import Argument
+ from .core import Command
+ from .core import Context
+-from .core import Group
++from .core import Group as CoreGroup
+ from .core import Option
+ from .core import Parameter
+ from .globals import get_current_context
+ from .utils import echo
+ 
++class Group(CoreGroup):
++    def __init__(
++        self,
++        name: str | None = None,
++        context_settings: t.Mapping[str, t.Any] | None = None,
++        callback: t.Callable[..., t.Any] | None = None,
++        params: t.list[Parameter] | None = None,
++        help: str | None = None,
++        epilog: str | None = None,
++        short_help: str | None = None,
++        add_help_option: bool = True,
++        no_args_is_help: bool = False,
++        hidden: bool = False,
++        deprecated: bool = False,
++        command_decorators: t.Sequence[t.Callable[..., t.Any]] | None = None,
++    ) -> None:
++        super().__init__(
++            name=name,
++            context_settings=context_settings,
++            callback=callback,
++            params=params,
++            help=help,
++            epilog=epilog,
++            short_help=short_help,
++            add_help_option=add_help_option,
++            no_args_is_help=no_args_is_help,
++            hidden=hidden,
++            deprecated=deprecated,
++        )
++        self.command_decorators = list(command_decorators) if command_decorators is not None else []
++
++    def command(self, *args: t.Any, **kwargs: t.Any) -> t.Callable[[_AnyCallable], Command]:
++        def decorator(f: _AnyCallable | Command) -> Command:
++            if isinstance(f, Command):
++                cmd = f
++            else:
++                func = f
++                # Check for explicit disabling of template decorators
++                disabled = getattr(func, "__click_disable_command_decorators__", False)
++                if not disabled:
++                    # Collect parent decorators if any exist in context or via ancestry
++                    decorators = list(self.command_decorators)
++                    ctx = get_current_context(silent=True)
++                    if ctx is not None:
++                        curr_group = ctx.command
++                        while isinstance(curr_group, Group):
++                            if curr_group.command_decorators:
++                                for dec in reversed(curr_group.command_decorators):
++                                    if dec not in decorators:
++                                         decorators.insert(0, dec)
++                            break
++                    for dec in decorators:
++                        func = dec(func)
++                cmd = super(Group, self).command(*args, **kwargs)(func)
++            return cmd
++
++        if args and callable(args[0]):
++            f = args[0]
++            return decorator(f)
++        return decorator
++
++    def group(self, *args: t.Any, **kwargs: t.Any) -> t.Callable[[_AnyCallable], Group]:
++        # Inherit parent group command decorators if not explicitly specified
++        if "command_decorators" not in kwargs and self.command_decorators:
++            kwargs["command_decorators"] = list(self.command_decorators)
++        if "cls" not in kwargs:
++            kwargs["cls"] = Group
++        return super().group(*args, **kwargs)
++
+ if t.TYPE_CHECKING:
+     import typing_extensions as te
+ 
+@@ -293,6 +362,7 @@ def group(
+ def group(
+     name: str | _AnyCallable | None = None,
+     cls: type[GrpType] | None = None,
++    command_decorators: t.Sequence[t.Callable[..., t.Any]] | None = None,
+     **attrs: t.Any,
+ ) -> Group | t.Callable[[_AnyCallable], Group | GrpType]:
+     """Creates a new :class:`Group` with a function as callback.  This
+@@ -305,6 +375,9 @@ def group(
+     if cls is None:
+         cls = t.cast("type[GrpType]", Group)
+ 
++    if command_decorators is not None:
++        attrs["command_decorators"] = command_decorators
++
+     if callable(name):
+         return command(cls=cls, **attrs)(name)
+ 

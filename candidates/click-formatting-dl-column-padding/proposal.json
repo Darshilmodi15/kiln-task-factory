@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatting-dl-column-padding",
+  "title": "Add custom column padding and minimum width controls to definition lists",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enhances HelpFormatter.write_dl with explicit control over column padding spaces and minimum left-column widths. Empowers CLI authors to design clean, highly readable help screens for commands with extremely long option flags.",
+  "api_signature": "HelpFormatter.write_dl(rows: t.Sequence[t.Tuple[str, str]], col_max: int = 30, col_spacing: int = 2, min_col1_width: int = 0)",
+  "edge_cases": [
+    "min_col1_width exceeds available terminal width",
+    "col_spacing set to zero or negative values",
+    "Rows with empty right-hand descriptions"
+  ]
+}

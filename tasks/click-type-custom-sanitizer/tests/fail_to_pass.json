@@ -1,0 +1,6 @@
+[
+ "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_default_sanitize_behavior",
+ "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_cli_integration",
+ "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_direct_call",
+ "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_invalid_after_sanitize"
+]

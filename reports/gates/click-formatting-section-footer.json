@@ -1,0 +1,281 @@
+{
+  "task_id": "click-formatting-section-footer",
+  "title": "Add write_footer method and section footer support to HelpFormatter",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+  "mutation_score": 0.625,
+  "mutation_killed": 10,
+  "mutation_total": 16,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:54:26.195584+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatting-section-footer__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_basic",
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_empty_ignored",
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiline_and_wrapping",
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiple_calls",
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_preserves_paragraphs",
+              "tests/test_feature_click_formatting_section_footer.py::test_write_footer_with_indent_increment"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 10,
+        "survived": 6,
+        "mutation_score": 0.625,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/formatting.py": [
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/formatting.py",
+            "line": 229,
+            "kind": "nudge_int",
+            "description": "change int `0` -> `1`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 2,
+            "file": "src/click/formatting.py",
+            "line": 233,
+            "kind": "flip_boolop",
+            "description": "flip `or` -> `and`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 3,
+            "file": "src/click/formatting.py",
+            "line": 233,
+            "kind": "flip_unary",
+            "description": "drop unary `not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/formatting.py",
+            "line": 233,
+            "kind": "flip_unary",
+            "description": "drop unary `not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/formatting.py",
+            "line": 233,
+            "kind": "invert_if",
+            "description": "invert `if not text or not text.strip()`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/formatting.py",
+            "line": 235,
+            "kind": "drop_stmt",
+            "description": "drop `total_indent = self.current_indent + indent_i`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/formatting.py",
+            "line": 235,
+            "kind": "flip_arith",
+            "description": "flip `+` -> `-`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/formatting.py",
+            "line": 236,
+            "kind": "drop_stmt",
+            "description": "drop `indent = \" \" * total_indent`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/formatting.py",
+            "line": 236,
+            "kind": "flip_arith",
+            "description": "flip `*` -> `//`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/formatting.py",
+            "line": 236,
+            "kind": "mutate_str",
+            "description": "mutate str ' ' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/formatting.py",
+            "line": 238,
+            "kind": "drop_stmt",
+            "description": "drop `text_width = max(self.width - total_indent, 1`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/formatting.py",
+            "line": 238,
+            "kind": "flip_arith",
+            "description": "flip `-` -> `+`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/formatting.py",
+            "line": 238,
+            "kind": "nudge_int",
+            "description": "change int `10` -> `11`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 14,
+            "file": "src/click/formatting.py",
+            "line": 239,
+            "kind": "drop_stmt",
+            "description": "drop `wrapped = wrap_text(`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/formatting.py",
+            "line": 244,
+            "kind": "flip_bool",
+            "description": "flip `True` -> `False`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 16,
+            "file": "src/click/formatting.py",
+            "line": 246,
+            "kind": "invert_if",
+            "description": "invert `if self.buffer`",
+            "killed": false,
+            "status": "survived"
+          }
+        ]
+      }
+    }
+  ]
+}

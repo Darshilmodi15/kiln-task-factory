@@ -1,0 +1,129 @@
+{
+  "task_id": "click-type-custom-sanitizer",
+  "title": "Parameter Type Input Sanitization Hook",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer",
+  "fail_to_pass_count": 4,
+  "pass_to_pass_count": 2436,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "too few mutants on patched lines: 2 < 8 required",
+  "mutation_score": 0.0,
+  "mutation_killed": 0,
+  "mutation_total": 2,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:08.967177+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-type-custom-sanitizer__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 4,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_default_sanitize_behavior",
+              "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_cli_integration",
+              "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_direct_call",
+              "tests/test_feature_click_type_custom_sanitizer.py::test_param_type_sanitize_invalid_after_sanitize"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2436,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 4,
+            "passed": 4,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2436,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "too few mutants on patched lines: 2 < 8 required",
+      "flagged": false,
+      "details": {
+        "total_mutants": 2,
+        "killed": 0,
+        "survived": 0,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "mutation_score": 0.0,
+        "touched_lines": {
+          "src/click/types.py": [
+            166,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195
+          ]
+        },
+        "results": []
+      }
+    }
+  ]
+}

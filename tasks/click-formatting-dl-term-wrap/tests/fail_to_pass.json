@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_empty_second",
+ "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_multiline_description",
+ "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_short_term",
+ "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_true",
+ "tests/test_feature_click_formatting_dl_term_wrap.py::test_write_dl_wrap_term_with_indentation"
+]

@@ -1,0 +1,120 @@
+{
+  "task_id": "click-options-envvar-delimiter-override",
+  "title": "Add support for custom environment variable value delimiter overrides on options",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2435,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "too few mutants on patched lines: 5 < 8 required",
+  "mutation_score": 0.0,
+  "mutation_killed": 0,
+  "mutation_total": 5,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:56:04.929773+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-options-envvar-delimiter-override__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_basic",
+              "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_empty_segments",
+              "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_semicolon",
+              "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_single_value_ignored",
+              "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_with_type_conversion"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "too few mutants on patched lines: 5 < 8 required",
+      "flagged": false,
+      "details": {
+        "total_mutants": 5,
+        "killed": 0,
+        "survived": 0,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "mutation_score": 0.0,
+        "touched_lines": {
+          "src/click/core.py": [
+            2982,
+            3003,
+            3058,
+            3622,
+            3623,
+            3624,
+            3625
+          ]
+        },
+        "results": []
+      }
+    }
+  ]
+}

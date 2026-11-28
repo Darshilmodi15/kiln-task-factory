@@ -1,0 +1,83 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..8c147fa 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -114,6 +114,7 @@ class _LazyFile:
+     encoding: str | None
+     errors: str | None
+     atomic: bool
++    file_mode: int
+     _f: t.IO[t.Any] | None
+     should_close: bool
+ 
+@@ -124,12 +125,14 @@ class _LazyFile:
+         encoding: str | None = None,
+         errors: str | None = "strict",
+         atomic: bool = False,
++        file_mode: int = 0o666,
+     ) -> None:
+         self.name = os.fspath(filename)
+         self.mode = mode
+         self.encoding = encoding
+         self.errors = errors
+         self.atomic = atomic
++        self.file_mode = file_mode
+ 
+         if self.name == "-":
+             self._f, self.should_close = open_stream(filename, mode, encoding, errors)
+@@ -159,7 +162,12 @@ class _LazyFile:
+             return self._f
+         try:
+             rv, self.should_close = open_stream(
+-                self.name, self.mode, self.encoding, self.errors, atomic=self.atomic
++                self.name,
++                self.mode,
++                self.encoding,
++                self.errors,
++                atomic=self.atomic,
++                file_mode=self.file_mode,
+             )
+         except OSError as e:
+             from .exceptions import FileError
+@@ -385,6 +393,7 @@ def open_file(
+     errors: str | None = "strict",
+     lazy: bool = False,
+     atomic: bool = False,
++    file_mode: int = 0o666,
+ ) -> t.IO[t.Any]:
+     """Open a file, with extra behavior to handle ``'-'`` to indicate
+     a standard stream, lazy open on write, and atomic write. Similar to
+@@ -411,15 +420,31 @@ def open_file(
+         early, then closed until it is read again.
+     :param atomic: Write to a temporary file and replace the given file
+         on close.
++    :param file_mode: The permission mode for atomic writes.
+ 
+     .. versionadded:: 3.0
+     """
+     if lazy:
+         return t.cast(
+-            "t.IO[t.Any]", _LazyFile(filename, mode, encoding, errors, atomic=atomic)
++            "t.IO[t.Any]",
++            _LazyFile(
++                filename,
++                mode,
++                encoding,
++                errors,
++                atomic=atomic,
++                file_mode=file_mode,
++            ),
+         )
+ 
+-    f, should_close = open_stream(filename, mode, encoding, errors, atomic=atomic)
++    f, should_close = open_stream(
++        filename,
++        mode,
++        encoding,
++        errors,
++        atomic=atomic,
++        file_mode=file_mode,
++    )
+ 
+     if not should_close:
+         f = t.cast("t.IO[t.Any]", _KeepOpenFile(f))

@@ -1,0 +1,440 @@
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import shutil
+import sys
+import time
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .config import load_config
+from .diversity import save_selection, select_diverse_tasks
+from .gates import validate_task
+from .generator import generate_candidates
+from .llm import LLMClient
+from .package import Candidate, measure_test_lists, write_task
+from .repo_map import verify_base_commit_tag
+from .report import build_html_report
+
+
+def cmd_package(args, cfg) -> int:
+    cand_dir = Path(args.candidate).resolve()
+    out_root = Path(args.out).resolve() if args.out else cfg.tasks_dir
+    cand = Candidate.load(cand_dir)
+    print(f"packaging {cand.task_id} -> {out_root / cand.task_id}")
+    task_dir = write_task(cand, cfg, out_root)
+    print("  measuring fail_to_pass and pass_to_pass in Docker ...", flush=True)
+    stats = measure_test_lists(task_dir, cfg)
+    print(
+        f"  packaged: {stats['fail_to_pass']} fail_to_pass, "
+        f"{stats['pass_to_pass']} pass_to_pass"
+    )
+    return 0
+
+
+def cmd_validate(args, cfg) -> int:
+    client = LLMClient(cfg.llm)
+    report = validate_task(
+        Path(args.task),
+        cfg,
+        client=client,
+        skip_spec=args.skip_spec,
+        fetch_upstream=not args.no_fetch,
+        reuse_existing_nop_flake=args.reuse_nop_flake,
+    )
+    return 0 if report["accepted"] else 1
+
+
+def cmd_generate(args, cfg) -> int:
+    client = LLMClient(cfg.llm)
+    count = args.count if args.count is not None else cfg.gates.generate_count
+    extra = args.extra_count if args.extra_count is not None else cfg.gates.extra_count
+    summary = generate_candidates(cfg, client, count=count, extra_count=extra)
+    return 0 if summary["packaged_count"] > 0 else 1
+
+
+def _finalize_reports(
+    cfg, all_records: list[dict], k: int, tag_info: dict, client: LLMClient | None = None, elapsed_sec: float = 0.0
+) -> dict:
+    selection = select_diverse_tasks(all_records, k=k)
+    selection["seed"] = cfg.seed
+    selection["llm_mode"] = cfg.llm.mode
+    selection["base_tag_verification"] = tag_info
+    selection["pinned_upstream_commit"] = cfg.repo.get("upstream_commit")
+    selection["elapsed_sec"] = round(elapsed_sec, 2)
+
+    sel_path = cfg.reports_dir / "selection.json"
+    save_selection(selection, sel_path)
+
+    rej_path = cfg.reports_dir / "rejections.json"
+    rej_path.parent.mkdir(parents=True, exist_ok=True)
+    rej_path.write_text(json.dumps(selection["rejected"], indent=2))
+
+    all_repairs = [rep for r in all_records for rep in r.get("repairs", [])]
+    rep_path = cfg.reports_dir / "repairs.json"
+    rep_path.write_text(json.dumps(all_repairs, indent=2))
+
+    html_path = build_html_report(
+        cfg,
+        selection,
+        out_path=cfg.reports_dir / "report.html",
+        tag_verification=tag_info,
+        all_repairs=all_repairs,
+    )
+    _print_selection(selection, sel_path)
+    stats_str = f"  llm stats: {client.stats}" if client else ""
+    print(
+        f"rejections: {rej_path}  repairs: {rep_path} ({len(all_repairs)})  "
+        f"html: {html_path}  elapsed: {elapsed_sec:.1f}s{stats_str}"
+    )
+    return selection
+
+
+def _load_selected_ids(cfg) -> list[str]:
+    for cand in (cfg.reports_dir / "selection.json", cfg.root / "reports" / "selection.json"):
+        if cand.exists():
+            data = json.loads(cand.read_text())
+            ids = [r["task_id"] for r in data.get("selected", [])]
+            if ids:
+                return ids
+    raise FileNotFoundError("no reports/selection.json found to determine --quick task list")
+
+
+def _run_quick_revalidation(args, cfg, tag_info: dict) -> int:
+    """Revalidate ONLY the 5 selected tasks (copying them into cfg.tasks_dir if out_dir differs)."""
+    t0 = time.monotonic()
+    task_ids = _load_selected_ids(cfg)
+    print(f"[quick] revalidating {len(task_ids)} selected tasks: {task_ids}")
+    client = LLMClient(cfg.llm)
+    records: list[dict] = []
+    for tid in task_ids:
+        src_dir = cfg.root / "tasks" / tid
+        dst_dir = cfg.tasks_dir / tid
+        if dst_dir.resolve() != src_dir.resolve():
+            if dst_dir.exists():
+                shutil.rmtree(dst_dir)
+            dst_dir.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(src_dir, dst_dir)
+        rep = validate_task(
+            dst_dir,
+            cfg,
+            client=client,
+            skip_spec=getattr(args, "skip_spec", False),
+            fetch_upstream=False,
+            reuse_existing_nop_flake=getattr(args, "reuse_nop_flake", False),
+        )
+        records.append(rep)
+    elapsed = time.monotonic() - t0
+    selection = _finalize_reports(cfg, records, k=len(task_ids), tag_info=tag_info, client=client, elapsed_sec=elapsed)
+    return 0 if len(selection["selected"]) == len(task_ids) else 1
+
+
+def cmd_select(args, cfg) -> int:
+    t0 = time.monotonic()
+    local_repo = cfg.root / cfg.repo["local_path"]
+    tag_info = verify_base_commit_tag(local_repo, cfg.repo["tag"], cfg.repo["commit"])
+    gates_dir = cfg.reports_dir / "gates"
+    records = []
+    if gates_dir.is_dir():
+        for p in sorted(gates_dir.glob("*.json")):
+            data = json.loads(p.read_text())
+            if data.get("task_id", "").startswith("click-smoke-"):
+                continue
+            records.append(data)
+    gen_path = cfg.reports_dir / "generation.json"
+    seen = {r["task_id"] for r in records}
+    if gen_path.exists():
+        for r in json.loads(gen_path.read_text()).get("records", []):
+            if not r.get("packaged") and r["task_id"] not in seen:
+                records.append({
+                    "task_id": r["task_id"],
+                    "title": r["title"],
+                    "module": r["module"],
+                    "behavior_type": r["behavior_type"],
+                    "accepted": False,
+                    "rejection_gate": r.get("rejection_stage"),
+                    "rejection_reason": r.get("rejection_reason"),
+                })
+    k = args.k or cfg.gates.select_k
+    _finalize_reports(cfg, records, k=k, tag_info=tag_info, elapsed_sec=time.monotonic() - t0)
+    return 0
+
+
+def cmd_revalidate(args, cfg) -> int:
+    """Re-run quality gates on packaged tasks (or only the final 5 with --quick)."""
+    t0 = time.monotonic()
+    local_repo = cfg.root / cfg.repo["local_path"]
+    tag_info = verify_base_commit_tag(local_repo, cfg.repo["tag"], cfg.repo["commit"])
+    print(f"[revalidate] verified base commit tag: {tag_info['exact_tag']} ({tag_info['commit'][:10]})")
+
+    if args.quick:
+        return _run_quick_revalidation(args, cfg, tag_info)
+
+    gen_path = cfg.reports_dir / "generation.json"
+    if not gen_path.exists():
+        raise FileNotFoundError(f"generation report not found: {gen_path}")
+    gen = json.loads(gen_path.read_text())
+
+    client = LLMClient(cfg.llm)
+    k = args.select or cfg.gates.select_k
+    all_records: list[dict] = []
+
+    for rec in gen["records"]:
+        if not rec.get("packaged"):
+            all_records.append({
+                "task_id": rec["task_id"],
+                "title": rec["title"],
+                "module": rec["module"],
+                "behavior_type": rec["behavior_type"],
+                "difficulty": rec.get("difficulty", "medium"),
+                "accepted": False,
+                "rejection_gate": rec.get("rejection_stage"),
+                "rejection_reason": rec.get("rejection_reason"),
+                "mutation_score": None,
+                "mutation_killed": None,
+                "mutation_total": None,
+                "spec_flagged": False,
+                "solver_reward": None,
+                "solver_classification": None,
+                "harness_retry_count": 0,
+                "fail_to_pass_count": 0,
+                "pass_to_pass_count": 0,
+                "repairs_count": 0,
+                "repairs": [],
+            })
+            continue
+        tdir = cfg.tasks_dir / rec["task_id"]
+        gate_rep = validate_task(
+            tdir,
+            cfg,
+            client=client,
+            skip_spec=args.skip_spec,
+            fetch_upstream=False,
+            reuse_existing_nop_flake=args.reuse_nop_flake,
+        )
+        all_records.append(gate_rep)
+
+    selection = _finalize_reports(
+        cfg, all_records, k=k, tag_info=tag_info, client=client, elapsed_sec=time.monotonic() - t0
+    )
+    return 0 if len(selection["selected"]) >= k else 1
+
+
+def cmd_run(args, cfg) -> int:
+    """Full one-command pipeline: verify tag -> generate -> all quality gates -> rank & select."""
+    t0 = time.monotonic()
+    local_repo = cfg.root / cfg.repo["local_path"]
+    tag_info = verify_base_commit_tag(local_repo, cfg.repo["tag"], cfg.repo["commit"])
+
+    if args.quick:
+        return _run_quick_revalidation(args, cfg, tag_info)
+
+    client = LLMClient(cfg.llm)
+    count = args.count if args.count is not None else cfg.gates.generate_count
+    extra = args.extra_count if args.extra_count is not None else cfg.gates.extra_count
+    k = args.select or cfg.gates.select_k
+
+    gen = generate_candidates(cfg, client, count=count, extra_count=extra)
+    all_records: list[dict] = []
+
+    for rec in gen["records"]:
+        if not rec["packaged"]:
+            all_records.append({
+                "task_id": rec["task_id"],
+                "title": rec["title"],
+                "module": rec["module"],
+                "behavior_type": rec["behavior_type"],
+                "difficulty": rec.get("difficulty", "medium"),
+                "accepted": False,
+                "rejection_gate": rec["rejection_stage"],
+                "rejection_reason": rec["rejection_reason"],
+                "mutation_score": None,
+                "mutation_killed": None,
+                "mutation_total": None,
+                "spec_flagged": False,
+                "solver_reward": None,
+                "solver_classification": None,
+                "harness_retry_count": 0,
+                "fail_to_pass_count": 0,
+                "pass_to_pass_count": 0,
+                "repairs_count": 0,
+                "repairs": [],
+            })
+            continue
+        gate_rep = validate_task(
+            Path(rec["task_dir"]),
+            cfg,
+            client=client,
+            skip_spec=args.skip_spec,
+            fetch_upstream=False,
+            reuse_existing_nop_flake=args.reuse_nop_flake,
+        )
+        all_records.append(gate_rep)
+
+    selection = _finalize_reports(
+        cfg, all_records, k=k, tag_info=tag_info, client=client, elapsed_sec=time.monotonic() - t0
+    )
+    return 0 if len(selection["selected"]) >= k else 1
+
+
+def _print_selection(selection: dict, out_path: Path) -> None:
+    c = selection["counts"]
+    sim = selection.get("similarity", {})
+    print(
+        f"\n=== FUNNEL ===\n"
+        f"  candidates: {c['total_candidates']} -> passed hard gates: {c['passed_hard_gates']} "
+        f"-> rejected: {c['rejected']} -> selected: {c['selected']} "
+        f"(spec_passed={c.get('selected_spec_passed', 0)}/{c['selected']}, "
+        f"{c['distinct_modules_selected']} modules, {c['distinct_behaviors_selected']} behavior types, "
+        f"5-module hard constraint={selection.get('distinct_modules_hard_constraint_met')})"
+    )
+    if sim.get("task_ids"):
+        print(
+            f"  similarity: max_patch={sim['patch_similarity']['max_off_diagonal']:.3f} "
+            f"(mean={sim['patch_similarity']['mean_off_diagonal']:.3f}), "
+            f"max_instruction={sim['instruction_similarity']['max_off_diagonal']:.3f} "
+            f"(mean={sim['instruction_similarity']['mean_off_diagonal']:.3f})"
+        )
+    print("\n=== SELECTED TASKS ===")
+    for r in selection["selected"]:
+        flag = f" [{r.get('solver_classification')}]" if r.get("spec_flagged") else ""
+        mk = f"{r.get('mutation_killed')}/{r.get('mutation_total')}"
+        print(
+            f"  - {r['task_id']} | module={r['module']} | behavior={r['behavior_type']} "
+            f"| f2p={r.get('fail_to_pass_count')} p2p={r.get('pass_to_pass_count')} "
+            f"| mut={r.get('mutation_score')} ({mk}) | solver={r.get('solver_reward')} "
+            f"| hr={r.get('harness_retry_count', 0)} repairs={r.get('repairs_count', 0)}{flag}"
+        )
+    if selection["rejected"]:
+        print("\n=== REJECTED TASKS ===")
+        for r in selection["rejected"]:
+            print(f"  - {r['task_id']} | gate={r.get('rejection_gate')} | {r.get('rejection_reason')}")
+    print(f"\nsaved: {out_path}")
+
+
+def cmd_models(args, cfg) -> int:
+    """List each configured provider's available models, run a tiny probe, and save results."""
+    llm_cfg = replace(cfg.llm, max_retries=getattr(args, "max_retries", 2), timeout_sec=30.0)
+    client = LLMClient(llm_cfg)
+    out_path = cfg.reports_dir / "models.json"
+    print(f"mode={cfg.llm.mode} cache={cfg.llm.cache_dir}")
+    report = {
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "mode": cfg.llm.mode,
+        "roles": {},
+    }
+    ok = True
+    for role in args.roles or list(cfg.llm.roles):
+        rc = cfg.llm.roles[role]
+        entry = {
+            "provider": rc.provider,
+            "base_url": rc.base_url,
+            "configured_model": rc.model,
+            "available_models": [],
+            "list_error": None,
+            "probe_ok": False,
+            "probe_response": None,
+            "probe_error": None,
+        }
+        print(f"\n[{role}] provider={rc.provider} configured_model={rc.model}")
+        if cfg.llm.mode == "replay":
+            entry["list_error"] = "skipped in replay mode"
+            print("  models list: skipped in replay mode")
+        else:
+            try:
+                models = client.list_models(role)
+                entry["available_models"] = models
+                preview = ", ".join(models[:12]) + (
+                    f" ... (+{len(models) - 12} more)" if len(models) > 12 else ""
+                )
+                print(f"  available ({len(models)}): {preview}")
+            except Exception as e:  # noqa: BLE001
+                entry["list_error"] = str(e)
+                print(f"  available: ERROR {e}")
+        try:
+            text = client.complete(role, "Reply with exactly the word: ready")
+            entry["probe_ok"] = True
+            entry["probe_response"] = text.strip()[:120]
+            print(f"  probe: OK -> {entry['probe_response']!r}")
+        except Exception as e:  # noqa: BLE001
+            ok = False
+            entry["probe_error"] = str(e)
+            print(f"  probe: ERROR {e}")
+        report["roles"][role] = entry
+
+    report["stats"] = client.stats
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=2))
+    print(f"\nsaved: {out_path}  stats: {client.stats}")
+    return 0 if ok else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="factory", description="Click Task Factory")
+    parser.add_argument("--config", type=Path, default=None)
+    parser.add_argument("--out-dir", type=Path, default=None, help="output root for tasks/reports/build/jobs")
+    parser.add_argument("--seed", type=int, default=None, help="override deterministic RNG seed")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("models", help="list each provider's models, run a tiny probe, and save results")
+    p.add_argument("roles", nargs="*")
+    p.add_argument("--max-retries", type=int, default=2)
+    p.set_defaults(func=cmd_models)
+
+    p = sub.add_parser("llm-check", help="alias for `factory models`")
+    p.add_argument("roles", nargs="*")
+    p.add_argument("--max-retries", type=int, default=2)
+    p.set_defaults(func=cmd_models)
+
+    p = sub.add_parser("package", help="build a Harbor task folder and compute f2p/p2p lists")
+    p.add_argument("candidate")
+    p.add_argument("--out", default=None)
+    p.set_defaults(func=cmd_package)
+
+    p = sub.add_parser("validate", help="run all quality gates in order on one task folder")
+    p.add_argument("task")
+    p.add_argument("--skip-spec", action="store_true")
+    p.add_argument("--no-fetch", action="store_true")
+    p.add_argument("--reuse-nop-flake", action="store_true")
+    p.set_defaults(func=cmd_validate)
+
+    p = sub.add_parser("generate", help="map click, propose features, synthesize & package candidates")
+    p.add_argument("--count", type=int, default=None)
+    p.add_argument("--extra-count", type=int, default=None)
+    p.set_defaults(func=cmd_generate)
+
+    p = sub.add_parser("select", help="rank & pick diverse tasks from validated reports/gates/")
+    p.add_argument("--k", type=int, default=None)
+    p.set_defaults(func=cmd_select)
+
+    p = sub.add_parser("revalidate", help="re-run gates on packaged tasks (or final 5 with --quick)")
+    p.add_argument("--select", type=int, default=None)
+    p.add_argument("--quick", action="store_true", help="revalidate only the 5 selected tasks")
+    p.add_argument("--skip-spec", action="store_true")
+    p.add_argument("--no-fetch", action="store_true")
+    p.add_argument("--reuse-nop-flake", action="store_true")
+    p.set_defaults(func=cmd_revalidate)
+
+    p = sub.add_parser("run", help="run full pipeline (or --quick to revalidate only the final 5)")
+    p.add_argument("--count", type=int, default=None)
+    p.add_argument("--extra-count", type=int, default=None)
+    p.add_argument("--select", type=int, default=None)
+    p.add_argument("--quick", action="store_true", help="revalidate only the 5 selected tasks")
+    p.add_argument("--skip-spec", action="store_true")
+    p.add_argument("--no-fetch", action="store_true")
+    p.add_argument("--reuse-nop-flake", action="store_true")
+    p.set_defaults(func=cmd_run)
+
+    args = parser.parse_args(argv)
+    cfg = load_config(args.config, out_dir=args.out_dir)
+    if args.seed is not None:
+        cfg = replace(cfg, seed=args.seed)
+    random.seed(cfg.seed)
+    return args.func(args, cfg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

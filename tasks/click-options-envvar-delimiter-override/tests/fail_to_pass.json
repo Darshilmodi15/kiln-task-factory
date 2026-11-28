@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_basic",
+ "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_empty_segments",
+ "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_semicolon",
+ "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_single_value_ignored",
+ "tests/test_feature_click_options_envvar_delimiter_override.py::test_option_envvar_delimiter_with_type_conversion"
+]

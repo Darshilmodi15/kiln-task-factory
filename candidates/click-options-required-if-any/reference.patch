@@ -1,0 +1,41 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..aaedaac 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2664,6 +2664,20 @@ class Parameter(ABC):
+         if self.required and self.value_is_missing(value):
+             raise MissingParameter(ctx=ctx, param=self)
+ 
++        if isinstance(self, Option) and self.required_if_any and self.value_is_missing(value):
++            for dep in self.required_if_any:
++                dep_param = None
++                for p in ctx.command.params:
++                    if p.name == dep or dep in p.opts or dep in p.secondary_opts:
++                        dep_param = p
++                        break
++                if dep_param is not None:
++                    dep_val = opts.get(dep_param.name, UNSET)
++                    dep_source = ctx.get_parameter_source(dep_param.name)
++                    if dep_val is not UNSET or (dep_source is not None and dep_source > ParameterSource.DEFAULT):
++                        if not dep_param.value_is_missing(dep_val if dep_val is not UNSET else ctx.params.get(dep_param.name, UNSET)):
++                            raise MissingParameter(ctx=ctx, param=self)
++
+         if self.callback is not None:
+             # Legacy case: UNSET is not exposed directly to the callback, but converted
+             # to None.
+@@ -2999,6 +3013,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        required_if_any: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3024,7 @@ class Option(Parameter):
+             help=help,
+             **attrs,
+         )
++        self.required_if_any = required_if_any
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.

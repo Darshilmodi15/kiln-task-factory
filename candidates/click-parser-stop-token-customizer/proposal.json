@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-stop-token-customizer",
+  "title": "Support custom stop-parsing tokens alongside or replacing '--'",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows command-line parsers to recognize custom stop tokens (such as '---' or end-of-options markers) in addition to or instead of the standard '--' double dash. Useful for specialized scripting and subcommand integration layers.",
+  "api_signature": "OptionParser(..., stop_tokens: t.Optional[t.Sequence[str]] = None)",
+  "edge_cases": [
+    "Custom stop token appears multiple times in argument stream",
+    "Custom stop token collides with valid option flags",
+    "Empty or None stop_tokens list defaults to standard '--'"
+  ]
+}

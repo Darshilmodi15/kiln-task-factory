@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_basic",
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_closed_stream",
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_exception_handling",
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_mixed_stdout_stderr",
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_stderr",
+ "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_with_args_and_options"
+]

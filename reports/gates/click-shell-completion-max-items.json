@@ -1,0 +1,354 @@
+{
+  "task_id": "click-shell-completion-max-items",
+  "title": "Limit completion item count with truncation indicator",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-max-items",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.8125,
+  "mutation_killed": 13,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": true,
+  "solver_reward": 0.0,
+  "solver_classification": "edits_not_applied",
+  "harness_retry_count": 2,
+  "validated_at": "2026-11-28T06:03:19.471167+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-max-items -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-max-items__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-max-items -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-max-items__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-max-items__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-shell-completion-max-items__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_shell_completion_max_items.py::test_complete_method_passes_max_completions",
+              "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_exact_count",
+              "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_fewer_than_max",
+              "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_limit_and_truncation",
+              "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_single_max"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.81 (13/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 13,
+        "survived": 3,
+        "mutation_score": 0.8125,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/shell_completion.py": [
+            354,
+            355,
+            356,
+            357,
+            365,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374,
+            375,
+            376,
+            377,
+            378,
+            379,
+            380,
+            381,
+            382,
+            383,
+            384,
+            385,
+            386,
+            387,
+            388,
+            389,
+            390,
+            391,
+            401,
+            409
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/shell_completion.py",
+            "line": 369,
+            "kind": "drop_stmt",
+            "description": "drop `completions = obj.shell_complete(ctx, incompl`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/shell_completion.py",
+            "line": 371,
+            "kind": "flip_boolop",
+            "description": "flip `and` -> `or`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 3,
+            "file": "src/click/shell_completion.py",
+            "line": 371,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/shell_completion.py",
+            "line": 371,
+            "kind": "invert_if",
+            "description": "invert `if max_completions is not None and max_comp`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/shell_completion.py",
+            "line": 371,
+            "kind": "nudge_int",
+            "description": "change int `0` -> `1`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/shell_completion.py",
+            "line": 372,
+            "kind": "flip_compare",
+            "description": "flip `>` -> `>=`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/shell_completion.py",
+            "line": 372,
+            "kind": "invert_if",
+            "description": "invert `if len(completions) > max_completions`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/shell_completion.py",
+            "line": 373,
+            "kind": "invert_if",
+            "description": "invert `if max_completions == 1`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/shell_completion.py",
+            "line": 373,
+            "kind": "nudge_int",
+            "description": "change int `1` -> `0`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 10,
+            "file": "src/click/shell_completion.py",
+            "line": 374,
+            "kind": "drop_stmt",
+            "description": "drop `completions = [`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/shell_completion.py",
+            "line": 376,
+            "kind": "mutate_str",
+            "description": "mutate str '...' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/shell_completion.py",
+            "line": 377,
+            "kind": "mutate_str",
+            "description": "mutate str 'plain' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/shell_completion.py",
+            "line": 378,
+            "kind": "mutate_str",
+            "description": "mutate str 'Results have been tr' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/shell_completion.py",
+            "line": 382,
+            "kind": "drop_stmt",
+            "description": "drop `completions = [`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/shell_completion.py",
+            "line": 383,
+            "kind": "flip_arith",
+            "description": "flip `-` -> `+`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/shell_completion.py",
+            "line": 385,
+            "kind": "mutate_str",
+            "description": "mutate str '...' -> ''",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/5 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 5,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "max_completions"
+        ],
+        "checked_identifiers": [
+          "max_completions"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "FLAGGED [edits_not_applied]: solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
+      "flagged": true,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/shell_completion.py"
+        ],
+        "solver_reward": 0.0,
+        "flagged": true,
+        "failure_classification": "edits_not_applied",
+        "harness_retry_count": 2,
+        "harness_retries": [
+          {
+            "retry": 1,
+            "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+          },
+          {
+            "retry": 2,
+            "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+          }
+        ],
+        "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
+        "repairs_applied": 0
+      }
+    }
+  ]
+}

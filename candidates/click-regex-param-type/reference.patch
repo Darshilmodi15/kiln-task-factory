@@ -1,0 +1,67 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..2688e20 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -519,6 +519,62 @@ class DateTimeInfoDict(ParamTypeInfoDict):
+     formats: cabc.Sequence[str]
+ 
+ 
++class Regexp(ParamType[str]):
++    """The Regexp type validates string inputs against a compiled regular
++    expression.
++
++    :param match: A string pattern or a pre-compiled regular expression
++                  pattern to validate against.
++    :param message: An optional custom error message. Can include ``{value}``
++                    to format the invalid value.
++
++    .. versionadded:: 8.5.1
++    """
++
++    name = "regexp"
++
++    pattern: t.Pattern[str]
++    message: str | None
++
++    def __init__(
++        self,
++        match: str | t.Pattern[str],
++        message: str | None = None,
++    ) -> None:
++        import re
++
++        if isinstance(match, str):
++            self.pattern = re.compile(match)
++        else:
++            self.pattern = match
++
++        self.message = message
++
++    def to_info_dict(self) -> RegexpInfoDict:
++        return {
++            "match": self.pattern.pattern,
++            **super().to_info_dict(),
++        }
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> str:
++        str_value = str(value)
++
++        if not self.pattern.search(str_value):
++            if self.message is None:
++                message = _("{value!r} is not a valid value.")
++            else:
++                message = self.message
++
++            self.fail(message.format(value=value), param, ctx)
++
++        return str_value
++
++    def __repr__(self) -> str:
++        return f"<Regexp {self.pattern.pattern!r}>"
++
++
+ class DateTime(ParamType[datetime]):
+     """The DateTime type converts date strings into `datetime` objects.
+ 

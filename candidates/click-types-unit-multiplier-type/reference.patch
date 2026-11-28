@@ -1,0 +1,74 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..d23affa 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1430,6 +1430,69 @@ BOOL: t.Final[BoolParamType] = BoolParamType()
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++class UnitMultiplier(ParamType[t.Any]):
++    """A parameter type that parses numeric strings with unit multipliers
++    (such as '10K', '5MB', '2h') into raw numeric values.
++
++    :param multipliers: A mapping of suffix strings to their numeric multipliers.
++    :param base_type: The base parameter type used to parse the numeric portion.
++        Defaults to :data:`INT`.
++    """
++
++    name = "unit multiplier"
++
++    multipliers: t.Mapping[str, int | float]
++    base_type: ParamType
++
++    def __init__(
++        self,
++        multipliers: t.Mapping[str, int | float],
++        base_type: ParamType = INT,
++    ) -> None:
++        self.multipliers = multipliers
++        self.base_type = base_type
++
++    def to_info_dict(self) -> t.Dict[str, t.Any]:
++        return {
++            "multipliers": self.multipliers,
++            "base_type": self.base_type.to_info_dict(),
++            **super().to_info_dict(),
++        }
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.Any:
++        if isinstance(value, (int, float)):
++            return self.base_type.convert(value, param, ctx)
++
++        if not isinstance(value, str):
++            return self.base_type.convert(value, param, ctx)
++
++        val_str = value.strip()
++        matched_suffix = None
++        multiplier_val = 1
++
++        # Sort suffixes by length descending so longer suffixes (e.g. "MB" vs "B") match first
++        sorted_suffixes = sorted(self.multipliers.keys(), key=len, reverse=True)
++        for suffix in sorted_suffixes:
++            if val_str.endswith(suffix):
++                matched_suffix = suffix
++                multiplier_val = self.multipliers[suffix]
++                val_str = val_str[:-len(suffix)]
++                break
++
++        try:
++            num = self.base_type.convert(val_str, param, ctx)
++        except Exception:
++            self.fail(
++                _("{value!r} is not a valid unit multiplier value.").format(value=value),
++                param,
++                ctx,
++            )
++
++        return num * multiplier_val
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

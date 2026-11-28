@@ -1,0 +1,17 @@
+{
+  "task_id": "click-termui-secure-choice-prompt",
+  "title": "Add masked/hidden choice selection prompt",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "target_files": [
+    "src/click/termui.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Extend prompt choices or add a secure selection helper where user choice inputs are hidden or masked during interactive entry.",
+  "api_signature": "def secure_choice(text, choices, default=None, show_choices=True): ...",
+  "edge_cases": [
+    "User entering a choice not present in the allowed list.",
+    "Interactive EOF error handling during masked input.",
+    "Empty choices list validation."
+  ]
+}

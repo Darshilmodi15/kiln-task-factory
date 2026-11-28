@@ -1,0 +1,17 @@
+{
+  "task_id": "click-option-dependency-validator",
+  "title": "Add conditional option dependency validation rule",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows defining options that automatically require another option to be present and non-default when specified, raising a helpful UsageError.",
+  "api_signature": "Option(..., requires: t.Optional[t.Sequence[str]] = None)",
+  "edge_cases": [
+    "Required option is specified but set to its default value.",
+    "Multiple dependent options specified in a chain.",
+    "None-valued or flag options interacting with requirements."
+  ]
+}

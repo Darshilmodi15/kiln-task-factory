@@ -1,0 +1,78 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..b10ec01 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -293,6 +293,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    timeout: float | int | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +309,7 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param timeout: number of seconds to wait for input before returning default.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -327,18 +329,47 @@ def confirm(
+ 
+     while True:
+         try:
+-            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
++            stream = sys.stderr if err else sys.stdout
++            in_stream = sys.stdin
++            timed_out = False
++            value = ""
++
++            if timeout is not None and default is not None and isatty(in_stream):
++                try:
++                    import select
++
++                    if _compat.should_strip_ansi(stream, resolve_color_default()):
++                        echo(strip_ansi(prompt), nl=False, err=err, color=False)
++                    else:
++                        echo(prompt, nl=False, err=err)
++
++                    rlist, _, _ = select.select([in_stream], [], [], timeout)
++                    if not rlist:
++                        timed_out = True
++                        echo("", err=err)
++                    else:
++                        line = in_stream.readline()
++                        if line == "":
++                            raise EOFError()
++                        value = line.lower().strip()
++                except (ImportError, OSError, ValueError):
++                    value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
++            else:
++                value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
++
++            if timed_out:
++                rv = default
++            elif value in ("y", "yes"):
++                rv = True
++            elif value in ("n", "no"):
++                rv = False
++            elif default is not None and value == "":
++                rv = default
++            else:
++                echo(_("Error: invalid input"), err=err)
++                continue
+         except (KeyboardInterrupt, EOFError):
+             raise Abort() from None
+-        if value in ("y", "yes"):
+-            rv = True
+-        elif value in ("n", "no"):
+-            rv = False
+-        elif default is not None and value == "":
+-            rv = default
+-        else:
+-            echo(_("Error: invalid input"), err=err)
+-            continue
+         break
+     if abort and not rv:
+         raise Abort()

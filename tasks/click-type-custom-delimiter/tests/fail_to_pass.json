@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_consecutive_and_boundaries",
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_different_types",
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_happy_path",
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_to_info_dict",
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_with_argument",
+ "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_wrong_length"
+]

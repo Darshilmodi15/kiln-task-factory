@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-custom-prefix-separator",
+  "title": "Custom option prefix-value separator in parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows OptionParser to support custom value separators like `--option=value` alongside `--option value` configurable via parser settings.",
+  "api_signature": "class OptionParser: def __init__(self, add_help_option: bool = True, ignore_unknown_options: bool = False, value_separator: t.Optional[str] = None): ...",
+  "edge_cases": [
+    "Handling multiple consecutive equal signs in the value.",
+    "Ensuring short options with attached values (like `-fvalue`) continue to work correctly.",
+    "Correctly parsing flags that do not accept values even when followed by a separator."
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "task_id": "click-decorators-group-callback-order",
+  "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2435,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.875,
+  "mutation_killed": 14,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": true,
+  "solver_reward": 0.0,
+  "solver_classification": "edits_not_applied",
+  "harness_retry_count": 2,
+  "validated_at": "2026-11-28T05:56:04.788611+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_decorators_group_callback_order.py::test_chain_group_callback_order_after",
+              "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after",
+              "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after_without_command",
+              "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_invalid",
+              "tests/test_feature_click_decorators_group_callback_order.py::test_group_decorator_accepts_order"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.88 (14/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 14,
+        "survived": 2,
+        "mutation_score": 0.875,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/core.py": [
+            1726,
+            1738,
+            1755,
+            1756,
+            1757,
+            1763,
+            2057,
+            2058,
+            2059,
+            2060,
+            2061,
+            2062,
+            2063,
+            2064,
+            2065,
+            2066,
+            2067,
+            2076,
+            2077,
+            2100,
+            2101,
+            2102,
+            2103
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/core.py",
+            "line": 1738,
+            "kind": "mutate_str",
+            "description": "mutate str 'before' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/core.py",
+            "line": 1755,
+            "kind": "flip_compare",
+            "description": "flip `not in` -> `in`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/core.py",
+            "line": 1755,
+            "kind": "invert_if",
+            "description": "invert `if invoke_without_command_order not in {\"be`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/core.py",
+            "line": 1756,
+            "kind": "drop_raise",
+            "description": "suppress `raise` on L1756",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/core.py",
+            "line": 1763,
+            "kind": "drop_stmt",
+            "description": "drop `self.invoke_without_command_order = invoke_wi`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/core.py",
+            "line": 2057,
+            "kind": "flip_boolop",
+            "description": "flip `and` -> `or`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/core.py",
+            "line": 2057,
+            "kind": "flip_compare",
+            "description": "flip `==` -> `!=`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/core.py",
+            "line": 2057,
+            "kind": "invert_if",
+            "description": "invert `if self.invoke_without_command and self.inv`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/core.py",
+            "line": 2058,
+            "kind": "drop_stmt",
+            "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/core.py",
+            "line": 2060,
+            "kind": "drop_stmt",
+            "description": "drop `sub_rv = sub_ctx.command.invoke(sub_ctx)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/core.py",
+            "line": 2061,
+            "kind": "drop_stmt",
+            "description": "drop `rv = super().invoke(ctx)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/core.py",
+            "line": 2062,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/core.py",
+            "line": 2064,
+            "kind": "drop_stmt",
+            "description": "drop `super().invoke(ctx)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/core.py",
+            "line": 2065,
+            "kind": "drop_stmt",
+            "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/core.py",
+            "line": 2067,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/core.py",
+            "line": 2076,
+            "kind": "flip_boolop",
+            "description": "flip `and` -> `or`",
+            "killed": false,
+            "status": "survived"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/5 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 5,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "invoke_without_command_order"
+        ],
+        "checked_identifiers": [
+          "invoke_without_command_order"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py",
+      "flagged": true,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/decorators.py"
+        ],
+        "solver_reward": 0.0,
+        "flagged": true,
+        "failure_classification": "edits_not_applied",
+        "harness_retry_count": 2,
+        "harness_retries": [
+          {
+            "retry": 1,
+            "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py"
+          },
+          {
+            "retry": 2,
+            "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py"
+          }
+        ],
+        "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py",
+        "repairs_applied": 0
+      }
+    }
+  ]
+}

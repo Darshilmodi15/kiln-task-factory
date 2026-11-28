@@ -1,0 +1,828 @@
+{
+  "generated_at": "2026-11-28T04:53:52.473020+00:00",
+  "seed": 42,
+  "repo": {
+    "name": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "tag": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "local_path": "click"
+  },
+  "base_tag_verification": {
+    "command": "git describe --tags --exact-match cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "exact_tag": "8.5.1",
+    "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "verified": true
+  },
+  "generator_model": "gemini-3.5-flash-lite",
+  "mapped_areas": 13,
+  "requested_count": 30,
+  "proposed_count": 50,
+  "packaged_count": 20,
+  "rejected_count": 30,
+  "records": [
+    {
+      "task_id": "click-regex-param-type",
+      "title": "Add Regex Parameter Type for String Validation",
+      "module": "types",
+      "behavior_type": "new-param-type",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-regex-param-type",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-table-column-align",
+      "title": "Add Column Alignment and Width Constraints to HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_table_column_align.py::test_write_dl_center_alignment', 'tests/test_feature_click_table_column_align.py::test_write_dl_click_command_integration', 'tests/test_feature",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-runner-env-context",
+      "title": "Add Environment Variable Context Manager to CliRunner",
+      "module": "testing",
+      "behavior_type": "runner-isolation-feature",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/testing.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-completion-prefix-filter",
+      "title": "Add Custom Matcher Strategy to ShellCompletion",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_completion_prefix_filter.py::test_shell_complete_substring_matching']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-context-lifespan-hook",
+      "title": "Add Context Teardown and Cleanup Registration Hooks",
+      "module": "context",
+      "behavior_type": "context-lifecycle",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-option-conflict-group",
+      "title": "Exclusive Mutually Exclusive Option Group Validation",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-custom-command-alias",
+      "title": "Command Alias Support for Groups",
+      "module": "commands",
+      "behavior_type": "command-dispatch-hook",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_custom_command_alias.py::test_alias_invoked_subcommand_context', 'tests/test_feature_click_custom_command_alias.py::test_help_does_not_list_aliases_as_separate_commands', 'tests/test_feature_click_custom_command_alias.py::test_shell_",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-prompt-default-display-formatter",
+      "title": "Customizable Prompt Default Value Formatter",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-prompt-default-display-formatter",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-type-custom-sanitizer",
+      "title": "Parameter Type Input Sanitization Hook",
+      "module": "types",
+      "behavior_type": "new-param-type",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-sanitizer",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 4,
+      "p2p_count": 2436
+    },
+    {
+      "task_id": "click-rich-error-suggestions",
+      "title": "Fuzzy-Matching Parameter Suggestion in UsageErrors",
+      "module": "exceptions",
+      "behavior_type": "error-formatting",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_rich_error_suggestions.py::test_bad_parameter_without_context_or_param']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-value-transformer",
+      "title": "Add value transform callback support during command line parsing",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_value_transformer.py::test_click_option_integration_with_parser_transform', 'tests/test_feature_click_parser_value_transformer.py::test_parser_value_transforme",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-decorator-command-group-deprecate",
+      "title": "Add deprecation warning support to command and group decorators",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 6 already passed before patch)",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-stream-line-filter",
+      "title": "Add line-filtering capability to echo_via_pager and utils stream helpers",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/termui.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-confirm-timeout",
+      "title": "Add timeout support to confirmation prompts",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (2 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires', 'tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires_false_default']; patch breaks existing t",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-type-custom-delimiter",
+      "title": "Add custom delimiter support to Tuple and list-like parameter types",
+      "module": "types",
+      "behavior_type": "new-param-type",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-type-custom-delimiter",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-formatter-custom-indent-char",
+      "title": "Support custom indentation character in HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_formatter_custom_indent_char.py::test_cli_help_with_custom_formatter', 'tests/test_feature_click_formatter_custom_indent_char.py::test_help_formatter_custom_indent_ch",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-shell-completion-custom-sorter",
+      "title": "Custom completion item sorting hook in ShellComplete",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_custom_sorter.py::test_shell_complete_cli_integration_with_sorter']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-argument-prefix-interceptor",
+      "title": "Intercept and redirect argument prefixes during command parsing",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_chars_basic', 'tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_short_and_",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-testing-stream-tee",
+      "title": "Stream tee output capture in CliRunner invocation",
+      "module": "testing",
+      "behavior_type": "runner-isolation-feature",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/testing.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-context-error-handler-hook",
+      "title": "Custom context-level error handler callback hook",
+      "module": "context",
+      "behavior_type": "context-lifecycle",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #4 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-options-mutually-exclusive-group",
+      "title": "Add mutually exclusive option group validation",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "rule violation: instruction.md is too short or empty",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-commands-group-fallback-handler",
+      "title": "Add fallback command handler for unknown subcommands",
+      "module": "commands",
+      "behavior_type": "command-dispatch-hook",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-termui-input-validator-retry",
+      "title": "Add max attempts and retry predicate to prompt",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-termui-input-validator-retry",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-exceptions-json-formatter",
+      "title": "Add JSON error formatting mode for Click exceptions",
+      "module": "exceptions",
+      "behavior_type": "error-formatting",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-exceptions-json-formatter",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 7,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-utils-atomic-atom-file",
+      "title": "Add atomic file writing context manager helper",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-decorators-command-alias",
+      "title": "Add aliases support to command and group decorators",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/decorators.py",
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-types-unit-multiplier-type",
+      "title": "Add a numeric unit multiplier parameter type",
+      "module": "types",
+      "behavior_type": "new-param-type",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/types.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-types-unit-multiplier-type",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-termui-secure-choice-prompt",
+      "title": "Add masked/hidden choice selection prompt",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-formatting-section-separator",
+      "title": "Add visual section divider support to HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_section_separator.py::test_write_divider_with_indentation']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-custom-flag-prefix",
+      "title": "Support custom secondary flag prefix characters in Option parser",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-parser-custom-flag-prefix",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-options-hidden-default",
+      "title": "Add show_default_in_help parameter to Option for granular help display control",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-allow-abbrev-options",
+      "title": "Add allow_abbrev support to OptionParser for unambiguous long option prefix matching",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #3 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-shell-completion-case-insensitive",
+      "title": "Add case_insensitive_matching support to ShellComplete for flexible tab-completion",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete_case_insensitive_basic', 'tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-formatting-section-footer",
+      "title": "Add write_footer method and section footer support to HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-section-footer",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-decorators-group-callback-order",
+      "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/decorators.py",
+        "src/click/core.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2435
+    },
+    {
+      "task_id": "click-options-required-if-any",
+      "title": "Add required_if_any validation support for Option",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_required_if_any.py::test_required_if_any_basic', 'tests/test_feature_click_options_required_if_any.py::test_required_if_any_with_default_dependent']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-allow-single-dash-long-options",
+      "title": "Add single-dash long option support in Parser",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (2 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_allow_single_dash_long_options.py::test_click_integration_allow_single_dash_long', 'tests/test_feature_click_parser_allow_single_dash_long_options.py::test_par",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-shell-completion-exclude-custom",
+      "title": "Add completion item exclusion filter callback support",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-exclude-custom",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 6,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-formatting-custom-box-border",
+      "title": "Add boxed section formatting method to HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_custom_box_border.py::test_click_command_integration_with_box']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-decorators-pass-config-group",
+      "title": "Add pass_config decorator shortcut for accessing group state",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-options-envvar-delimiter-override",
+      "title": "Add support for custom environment variable value delimiter overrides on options",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-options-envvar-delimiter-override",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2435
+    },
+    {
+      "task_id": "click-parser-stop-token-customizer",
+      "title": "Support custom stop-parsing tokens alongside or replacing '--'",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_parser_stop_token_customizer.py::test_click_command_integration_custom_stop_token', 'tests/test_feature_click_parser_stop_token_customizer.py::test_custom_stop_token_multiple_occurrences']; patch breaks existing tests: ['tests/test_a",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-shell-completion-group-headers",
+      "title": "Add category group headers to shell completion item output",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_group_headers.py::test_fish_complete_format_with_group', 'tests/test_feature_click_shell_completion_group_headers.py::test_powershell_complete_format",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-formatting-dl-column-padding",
+      "title": "Add custom column padding and minimum width controls to definition lists",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-column-padding",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 4,
+      "p2p_count": 2436
+    },
+    {
+      "task_id": "click-utils-atomic-file-mode",
+      "title": "Add custom file permission mode option to open_file atomic writes",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_atomic_file_mode', 'tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_init_file_mode', 'tests/t",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-options-value-transformer",
+      "title": "Add value_transform option parameter for post-parsing transformation",
+      "module": "options",
+      "behavior_type": "option-validation-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_value_transformer.py::test_option_value_transform_basic', 'tests/test_feature_click_options_value_transformer.py::test_option_value_transform_default', 'tests",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-custom-option-assign-char",
+      "title": "Support custom assignment characters for long options in parser",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_assign_char_inside_value', 'tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_custom_assign_c",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-shell-completion-max-items",
+      "title": "Limit completion item count with truncation indicator",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/shell_completion.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-shell-completion-max-items",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-formatting-dl-term-wrap",
+      "title": "Control definition list term wrapping and hanging indentation",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatting-dl-term-wrap",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 5,
+      "p2p_count": 2435
+    },
+    {
+      "task_id": "click-decorators-group-command-template",
+      "title": "Add default command creation template decorator for groups",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-rich-error-suggestions",
+  "title": "Fuzzy-Matching Parameter Suggestion in UsageErrors",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enhances BadParameter and missing option/argument messages to automatically suggest similar valid option or choice names using edit distance heuristics.",
+  "api_signature": "class BadParameter(UsageError): def __init__(self, message: str, ctx: Optional[Context] = None, param: Optional[Parameter] = None, param_hint: Optional[str] = None, suggestions: Optional[Sequence[str]] = None): ...",
+  "edge_cases": [
+    "No close matches found yielding no suggestion suffix.",
+    "Suggestions generated for custom parameter types with known choices.",
+    "Formatting errors when context is unavailable."
+  ]
+}

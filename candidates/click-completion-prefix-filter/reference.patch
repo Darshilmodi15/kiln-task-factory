@@ -1,0 +1,49 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..eedb51d 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -302,6 +302,7 @@ class ShellComplete:
+     ctx_args: cabc.MutableMapping[str, t.Any]
+     prog_name: str
+     complete_var: str
++    match_type: str
+ 
+     def __init__(
+         self,
+@@ -309,11 +310,17 @@ class ShellComplete:
+         ctx_args: cabc.MutableMapping[str, t.Any],
+         prog_name: str,
+         complete_var: str,
++        match_type: str = "prefix",
+     ) -> None:
++        if match_type not in ("prefix", "substring", "exact"):
++            raise ValueError(
++                f"Invalid match_type {match_type!r}. Must be 'prefix', 'substring', or 'exact'."
++            )
+         self.cli = cli
+         self.ctx_args = ctx_args
+         self.prog_name = prog_name
+         self.complete_var = complete_var
++        self.match_type = match_type
+ 
+     @property
+     def func_name(self) -> str:
+@@ -362,7 +369,17 @@ class ShellComplete:
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+-        return obj.shell_complete(ctx, incomplete)
++
++        if self.match_type == "prefix":
++            return obj.shell_complete(ctx, incomplete)
++
++        items = obj.shell_complete(ctx, "")
++        if self.match_type == "substring":
++            return [item for item in items if incomplete in item.value]
++        elif self.match_type == "exact":
++            return [item for item in items if item.value == incomplete]
++
++        return items
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the

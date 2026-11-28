@@ -1,0 +1,17 @@
+{
+  "task_id": "click-context-lifespan-hook",
+  "title": "Add Context Teardown and Cleanup Registration Hooks",
+  "module": "context",
+  "behavior_type": "context-lifecycle",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provides a clean decorator and method interface on Context to register deferred teardown functions executed upon context exit.",
+  "api_signature": "class Context: def defer_cleanup(self, callback: typing.Callable[..., typing.Any], *args: typing.Any, **kwargs: typing.Any) -> None: ...",
+  "edge_cases": [
+    "Executing cleanup callbacks in reverse order of registration (LIFO)",
+    "Handling exceptions raised inside cleanup callbacks without masking primary exit exceptions",
+    "Ensuring cleanup runs when the context exits via sys.exit or unhandled errors"
+  ]
+}

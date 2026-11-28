@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_shell_completion_max_items.py::test_complete_method_passes_max_completions",
+ "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_exact_count",
+ "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_fewer_than_max",
+ "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_limit_and_truncation",
+ "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_single_max"
+]

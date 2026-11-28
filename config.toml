@@ -1,0 +1,61 @@
+# Click Task Factory configuration.
+# API keys are NEVER stored here: each role names the environment variable that holds its key.
+
+[pipeline]
+seed = 42
+# Output directory for tasks/, candidates/, reports/, build/, jobs/.
+# Override with --out-dir or FACTORY_OUT_DIR (e.g. for clean empty-folder replay).
+out_dir = "."
+
+[repo]
+name = "pallets/click"
+url = "https://github.com/pallets/click.git"
+tag = "8.5.1"
+commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+# Pinned upstream commit (ahead of 8.5.1) used by the novelty gate so judge clones never drift.
+upstream_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+local_path = "click"
+
+[llm]
+# live    = use cache when available, call the API on a miss and save the answer
+# replay  = cache only, never touch the network (what judges use; no key needed)
+# refresh = always call the API and overwrite the cache
+# Override with the FACTORY_LLM_MODE environment variable.
+mode = "live"
+cache_dir = "cache/llm"
+max_retries = 6
+initial_backoff_sec = 2.0
+max_backoff_sec = 90.0
+timeout_sec = 180
+
+# Model that proposes features, synthesizes tasks, and repairs underspecified instructions.
+[llm.roles.generator]
+provider = "gemini"            # gemini | openai_compat
+model = "gemini-3.5-flash-lite"
+api_key_env = "GEMINI_API_KEY"
+temperature = 0.2
+max_output_tokens = 12000
+
+# Independent second model (distinct generation/tier, full Flash) for the spec-sufficiency check.
+[llm.roles.solver]
+provider = "gemini"
+model = "gemini-3-flash-preview"
+api_key_env = "GEMINI_API_KEY"
+temperature = 0.0
+max_output_tokens = 12000
+reasoning_effort = "low"
+
+[harbor]
+jobs_dir = "jobs"
+flake_runs = 3
+
+[gates]
+generate_count = 30
+extra_count = 20
+extra_focus_modules = ["options", "parser", "shell_completion", "formatting", "decorators", "utils", "context"]
+select_k = 5
+mutation_min_mutants = 8
+mutation_max_mutants = 16
+mutation_min_score = 0.70
+max_instruction_repairs = 2
+solver_max_harness_retries = 2

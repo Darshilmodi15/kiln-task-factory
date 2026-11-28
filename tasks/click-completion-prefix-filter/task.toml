@@ -1,0 +1,39 @@
+schema_version = "1.4"
+artifacts = []
+
+[metadata]
+task_id = "click-completion-prefix-filter"
+title = "Add Custom Matcher Strategy to ShellCompletion"
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+task_type = "feature"
+module = "shell_completion"
+behavior_type = "completion-filter"
+difficulty = "medium"
+tags = ["shell_completion", "completion-filter", "shell_completion", "completion-filter"]
+source = "generated"
+generator = "click-task-factory"
+
+[verifier]
+timeout_sec = 900.0
+# shared: the verifier must test the solver's modified repository in place
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

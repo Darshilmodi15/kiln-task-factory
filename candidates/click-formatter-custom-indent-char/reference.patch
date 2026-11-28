@@ -1,0 +1,70 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..8198544 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -117,11 +117,13 @@ class HelpFormatter:
+     :param indent_increment: the additional increment for each level.
+     :param width: the width for the text.  This defaults to the terminal
+                   width clamped to a maximum of 78.
++    :param indent_char: the character or string used for indentation.
+     """
+ 
+     indent_increment: int
+     width: int
+     current_indent: int
++    indent_char: str
+     buffer: list[str]
+ 
+     def __init__(
+@@ -129,8 +131,10 @@ class HelpFormatter:
+         indent_increment: int = 2,
+         width: int | None = None,
+         max_width: int | None = None,
++        indent_char: str = " ",
+     ) -> None:
+         self.indent_increment = indent_increment
++        self.indent_char = indent_char if indent_char != "" else " "
+         if max_width is None:
+             max_width = 80
+         if width is None:
+@@ -166,7 +170,8 @@ class HelpFormatter:
+         if prefix is None:
+             prefix = "{usage} ".format(usage=_("Usage:"))
+ 
+-        usage_prefix = f"{prefix:>{self.current_indent}}{prog} "
++        current_indent_str = self.indent_char * self.current_indent
++        usage_prefix = f"{current_indent_str}{prefix}{prog} "
+         text_width = self.width - self.current_indent
+ 
+         if not args:
+@@ -203,7 +208,8 @@ class HelpFormatter:
+ 
+     def write_heading(self, heading: str) -> None:
+         """Writes a heading into the buffer."""
+-        self.write(f"{'':>{self.current_indent}}{heading}:\n")
++        current_indent_str = self.indent_char * self.current_indent
++        self.write(f"{current_indent_str}{heading}:\n")
+ 
+     def write_paragraph(self) -> None:
+         """Writes a paragraph into the buffer."""
+@@ -214,7 +220,7 @@ class HelpFormatter:
+         """Writes re-indented text into the buffer.  This rewraps and
+         preserves paragraphs.
+         """
+-        indent = " " * self.current_indent
++        indent = self.indent_char * self.current_indent
+         self.write(
+             wrap_text(
+                 text,
+@@ -246,9 +252,10 @@ class HelpFormatter:
+             raise TypeError("Expected two columns for definition list")
+ 
+         first_col = min(widths[0], col_max) + col_spacing
++        current_indent_str = self.indent_char * self.current_indent
+ 
+         for first, second in iter_rows(rows, len(widths)):
+-            self.write(f"{'':>{self.current_indent}}{first}")
++            self.write(f"{current_indent_str}{first}")
+             if not second:
+                 self.write("\n")
+                 continue

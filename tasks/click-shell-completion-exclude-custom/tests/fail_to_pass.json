@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_empty_after_filtering",
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_exclusion_filter",
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_exception",
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_non_boolean_return",
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_filter_none",
+ "tests/test_feature_click_shell_completion_exclude_custom.py::test_shell_complete_subclass_inheritance"
+]

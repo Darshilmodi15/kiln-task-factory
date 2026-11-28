@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_options_help",
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_registered_commands",
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_invoked",
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_receives_context_and_tokens",
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_resilient_parsing",
+ "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_with_result_callback"
+]

@@ -1,0 +1,65 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..d9bcbf1 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -378,6 +378,60 @@ def _get_text_stream(
+     return opener(encoding, errors)
+ 
+ 
++def atomic_open_file(
++    filename: str | os.PathLike[str],
++    mode: str = "w",
++    encoding: str | None = None,
++) -> t.Iterator[t.IO[t.Any]]:
++    """Context manager that writes a file atomically by writing to a temporary
++    file in the same directory and renaming it upon successful completion.
++
++    :param filename: The target filename or Path to write to.
++    :param mode: The file open mode (defaults to ``'w'``).
++    :param encoding: The text encoding when opened in text mode.
++
++    .. versionadded:: 8.5.1
++    """
++    import tempfile
++    import contextlib
++
++    path = os.fspath(filename)
++    dirname = os.path.dirname(path)
++    if dirname and not os.path.exists(dirname):
++        os.makedirs(dirname, exist_ok=True)
++
++    # Create temporary file in the same directory to ensure same filesystem.
++    fd, temp_path = tempfile.mkstemp(dir=dirname or None, prefix=".tmp-click-")
++    f = os.fdopen(fd, mode, encoding=encoding)
++
++    success = False
++    try:
++        yield f
++        f.flush()
++        os.fsync(f.fileno())
++        f.close()
++        success = True
++
++        # Preserve permissions if target file exists
++        if os.path.exists(path):
++            try:
++                st = os.stat(path)
++                os.chmod(temp_path, st.st_mode)
++            except OSError:
++                pass
++
++        os.replace(temp_path, path)
++    finally:
++        try:
++            f.close()
++        except Exception:
++            pass
++
++        if not success:
++            with contextlib.suppress(OSError):
++                os.unlink(temp_path)
++
++
+ def open_file(
+     filename: str | os.PathLike[str],
+     mode: str = "r",

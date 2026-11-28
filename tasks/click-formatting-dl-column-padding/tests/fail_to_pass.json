@@ -1,0 +1,6 @@
+[
+ "tests/test_feature_click_formatting_dl_column_padding.py::test_click_command_help_with_dl_options",
+ "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_empty_description",
+ "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_min_col1_width",
+ "tests/test_feature_click_formatting_dl_column_padding.py::test_write_dl_min_width_exceeds_max"
+]

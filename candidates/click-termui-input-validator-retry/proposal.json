@@ -1,0 +1,17 @@
+{
+  "task_id": "click-termui-input-validator-retry",
+  "title": "Add max attempts and retry predicate to prompt",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "target_files": [
+    "src/click/termui.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enhances prompt() with a maximum attempt count and custom validation retry callback so interactive prompts can fail gracefully or loop until valid input.",
+  "api_signature": "def prompt(text: str, default: t.Optional[str] = None, hide_input: bool = False, confirmation_prompt: bool = False, type: t.Optional[ParamType] = None, value_proc: t.Optional[t.Callable[[t.Any], t.Any]] = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, show_choices: bool = True, max_attempts: t.Optional[int] = None) -> t.Any",
+  "edge_cases": [
+    "Exceeding max_attempts raises BadParameter or Abort.",
+    "Valid input on subsequent attempt returns successfully.",
+    "Negative or zero max_attempts handled safely."
+  ]
+}

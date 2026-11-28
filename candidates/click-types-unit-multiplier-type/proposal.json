@@ -1,0 +1,17 @@
+{
+  "task_id": "click-types-unit-multiplier-type",
+  "title": "Add a numeric unit multiplier parameter type",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provide a parameter type that parses byte or time strings with size/scale suffixes like '10K', '5MB', or '2h' into raw numeric values.",
+  "api_signature": "class UnitMultiplier(ParamType): def __init__(self, multipliers: t.Mapping[str, int], base_type: ParamType = INT): ...",
+  "edge_cases": [
+    "Invalid or unsupported unit suffixes raising a clean BadParameter error.",
+    "Values supplied without any unit suffix.",
+    "Negative numbers combined with multipliers."
+  ]
+}

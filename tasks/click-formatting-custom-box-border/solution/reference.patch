@@ -1,0 +1,35 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..38ebc4c 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -294,6 +294,30 @@ class HelpFormatter:
+         finally:
+             self.dedent()
+ 
++    def write_box(self, text: str, width: int | None = None) -> None:
++        """Writes a block of text wrapped inside an ASCII boxed border.
++
++        :param text: the text to render inside the box.
++        :param width: optional explicit inner width for the text content.
++        """
++        if width is None:
++            width = max(self.width - self.current_indent - 4, 10)
++
++        wrapped = wrap_text(text, width, preserve_paragraphs=True)
++        lines = wrapped.splitlines() if wrapped else [""]
++
++        max_line_len = max((term_len(line) for line in lines), default=0)
++        inner_width = max(width, max_line_len) if text else width
++
++        indent = " " * self.current_indent
++        border = f"{indent}+{'-' * (inner_width + 2)}+\n"
++
++        self.write(border)
++        for line in lines:
++            padding = " " * (inner_width - term_len(line))
++            self.write(f"{indent}| {line}{padding} |\n")
++        self.write(border)
++
+     def getvalue(self) -> str:
+         """Returns the buffer contents."""
+         return "".join(self.buffer)

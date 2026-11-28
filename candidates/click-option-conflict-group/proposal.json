@@ -1,0 +1,17 @@
+{
+  "task_id": "click-option-conflict-group",
+  "title": "Exclusive Mutually Exclusive Option Group Validation",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows CLI authors to declare a named mutual exclusion group across multiple options, raising a clean UsageError if more than one option from the group is supplied.",
+  "api_signature": "class Option(Parameter): def __init__(self, ..., conflict_group: Optional[str] = None): ...",
+  "edge_cases": [
+    "Multiple options sharing the same conflict_group provided simultaneously.",
+    "Default values populated on conflicting options triggering false positives.",
+    "Conflict group validation interacting correctly with required options."
+  ]
+}

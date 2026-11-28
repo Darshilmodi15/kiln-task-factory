@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_regex_param_type.py::test_regexp_compiled_pattern",
+ "tests/test_feature_click_regex_param_type.py::test_regexp_custom_message",
+ "tests/test_feature_click_regex_param_type.py::test_regexp_integration_with_argument",
+ "tests/test_feature_click_regex_param_type.py::test_regexp_repr",
+ "tests/test_feature_click_regex_param_type.py::test_regexp_string_pattern",
+ "tests/test_feature_click_regex_param_type.py::test_regexp_to_info_dict"
+]

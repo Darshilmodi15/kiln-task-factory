@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_click_exceptions_json_formatter.py::test_bad_parameter_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_click_exception_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_file_error_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_missing_parameter_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_no_such_command_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_no_such_option_to_json",
+ "tests/test_feature_click_exceptions_json_formatter.py::test_usage_error_to_json"
+]

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-shell-completion-custom-sorter",
+  "title": "Custom completion item sorting hook in ShellComplete",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provides a hook on ShellComplete to sort completion items using custom key functions, allowing CLIs to prioritize frequent or matching completions.",
+  "api_signature": "ShellComplete.sort_completions(self, completions: t.List[CompletionItem], incomplete: str) -> t.List[CompletionItem]",
+  "edge_cases": [
+    "Sorting empty completion lists.",
+    "Completions with identical scores or names.",
+    "Custom sorting function raising exceptions."
+  ]
+}

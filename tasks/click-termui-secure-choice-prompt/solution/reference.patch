@@ -1,0 +1,38 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..7f04afd 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -286,6 +286,33 @@ def prompt(
+         echo(_("Error: The two entered values do not match."), err=err)
+ 
+ 
++def secure_choice(
++    text: str,
++    choices: cabc.Sequence[str],
++    default: str | None = None,
++    show_choices: bool = True,
++) -> str:
++    """Prompts a user for a choice with hidden/masked input.
++
++    :param text: the text to show for the prompt.
++    :param choices: a sequence of allowed choices.
++    :param default: the default value to use if no input happens.
++    :param show_choices: show or hide choices in the prompt.
++
++    .. versionadded:: 8.5.1
++    """
++    if not choices:
++        raise ValueError(_("Choices cannot be empty."))
++
++    return prompt(
++        text,
++        default=default,
++        hide_input=True,
++        type=Choice(choices),
++        show_choices=show_choices,
++    )
++
++
+ def confirm(
+     text: str,
+     default: bool | None = False,

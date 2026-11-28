@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_basic",
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_empty_ignored",
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiline_and_wrapping",
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_multiple_calls",
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_preserves_paragraphs",
+ "tests/test_feature_click_formatting_section_footer.py::test_write_footer_with_indent_increment"
+]

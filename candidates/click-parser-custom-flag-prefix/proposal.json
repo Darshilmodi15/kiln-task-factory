@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-custom-flag-prefix",
+  "title": "Support custom secondary flag prefix characters in Option parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allow Option parsing to recognize alternative prefix characters alongside standard dashes, supporting legacy or specialized CLI syntaxes.",
+  "api_signature": "class OptionParser(parser.OptionParser): def __init__(self, add_help_option=True, allow_interspersed_args=True, secondary_prefix=None): ...",
+  "edge_cases": [
+    "Conflicting primary and secondary flag prefixes.",
+    "Short flags vs long flags handling with alternative prefixes.",
+    "Value attachment using '=' with alternative prefix options."
+  ]
+}

@@ -1,0 +1,63 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..d483c6b 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -231,6 +231,7 @@ class HelpFormatter:
+         rows: cabc.Iterable[tuple[str, str]],
+         col_max: int = 30,
+         col_spacing: int = 2,
++        align: str = "left",
+     ) -> None:
+         """Writes a definition list into the buffer.  This is how options
+         and commands are usually formatted.
+@@ -239,26 +240,44 @@ class HelpFormatter:
+         :param col_max: the maximum width of the first column.
+         :param col_spacing: the number of spaces between the first and
+                             second column.
++        :param align: alignment of the first column ('left', 'right', 'center').
+         """
++        if align not in {"left", "right", "center"}:
++            raise ValueError(f"Invalid alignment: {align}")
++
+         rows = list(rows)
+         widths = measure_table(rows)
+         if len(widths) != 2:
+             raise TypeError("Expected two columns for definition list")
+ 
+-        first_col = min(widths[0], col_max) + col_spacing
++        term_width = min(widths[0], col_max)
++        first_col = term_width + col_spacing
+ 
+         for first, second in iter_rows(rows, len(widths)):
+-            self.write(f"{'':>{self.current_indent}}{first}")
++            t_len = term_len(first)
+             if not second:
+-                self.write("\n")
++                self.write(f"{'':>{self.current_indent}}{first}\n")
+                 continue
+-            if term_len(first) <= first_col - col_spacing:
+-                self.write(" " * (first_col - term_len(first)))
++
++            if t_len <= term_width:
++                self.write(f"{'':>{self.current_indent}}")
++                if align == "right":
++                    padded = f"{first:>{term_width}}"
++                elif align == "center":
++                    total_pad = term_width - t_len
++                    left_pad = total_pad // 2
++                    right_pad = total_pad - left_pad
++                    padded = f"{' ' * left_pad}{first}{' ' * right_pad}"
++                else:
++                    padded = f"{first:<{term_width}}"
++                self.write(padded)
++                self.write(" " * col_spacing)
+             else:
++                self.write(f"{'':>{self.current_indent}}{first}")
+                 self.write("\n")
+                 self.write(" " * (first_col + self.current_indent))
+ 
+-            text_width = max(self.width - first_col - 2, 10)
++            text_width = max(self.width - first_col - self.current_indent - 2, 10)
+             wrapped_text = wrap_text(second, text_width, preserve_paragraphs=True)
+             lines = wrapped_text.splitlines()
+ 

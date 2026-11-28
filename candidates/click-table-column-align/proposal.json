@@ -1,0 +1,17 @@
+{
+  "task_id": "click-table-column-align",
+  "title": "Add Column Alignment and Width Constraints to HelpFormatter",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enhances HelpFormatter.write_dl to support explicit column width constraints and alignment options for advanced layout formatting.",
+  "api_signature": "def write_dl(self, rows: typing.Sequence[typing.Tuple[str, str]], col_max: int = 30, col_spacing: int = 2, align: str = 'left') -> None: ...",
+  "edge_cases": [
+    "Handling multi-line description text with right or center alignment",
+    "Very long primary column strings exceeding col_max constraints",
+    "Empty row sequences or single-column fallback rendering"
+  ]
+}

@@ -1,0 +1,33 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..a4b0f2d 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -238,7 +238,7 @@ class _OptionParser:
+         Will be removed in Click 9.0.
+     """
+ 
+-    def __init__(self, ctx: Context | None = None) -> None:
++    def __init__(self, ctx: Context | None = None, prefix_chars: str = "-") -> None:
+         #: The :class:`~click.Context` for this parser.  This might be
+         #: `None` for some advanced use cases.
+         self.ctx = ctx
+@@ -252,6 +252,7 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        self.prefix_chars: str = prefix_chars
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+@@ -259,7 +260,10 @@ class _OptionParser:
+ 
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+-        self._opt_prefixes = {"-", "--"}
++        self._opt_prefixes = {c for c in prefix_chars}
++        for c in prefix_chars:
++            if len(c) > 0:
++                self._opt_prefixes.add(c * 2)
+         self._args: list[_Argument] = []
+ 
+     def add_option(

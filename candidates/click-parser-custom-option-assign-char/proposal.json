@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-custom-option-assign-char",
+  "title": "Support custom assignment characters for long options in parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enables option parsing with custom assignment characters (e.g., `--opt:value` or `--opt;value` in addition to `--opt=value`). CLI authors can configure assignment characters on `OptionParser`, allowing integration with legacy configuration formats or strict corporate style guides.",
+  "api_signature": "click.OptionParser(..., assign_chars: str = \"=\")",
+  "edge_cases": [
+    "Multiple assign characters configured simultaneously (e.g., '=:' )",
+    "Assignment character appearing inside the option value itself",
+    "Interaction with short options bundled values (-o=val)"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-allow-single-dash-long-options",
+  "title": "Add single-dash long option support in Parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add a parser configuration option to recognize long options prefixed with a single dash (e.g. '-option') alongside traditional double-dash long options. This helps CLI maintainers support legacy or alternative command-line conventions easily.",
+  "api_signature": "click.parser.OptionParser(..., allow_single_dash_long=True)",
+  "edge_cases": [
+    "Short option clustering colliding with single-dash long options",
+    "Single-dash long options taking values with equals sign (-option=value)",
+    "Help flags or standard boolean flags invoked with single dash"
+  ]
+}

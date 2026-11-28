@@ -1,0 +1,17 @@
+{
+  "task_id": "click-options-value-transformer",
+  "title": "Add value_transform option parameter for post-parsing transformation",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows CLI authors to specify a callable transformation function via `value_transform` on `Option` (and `@click.option`), which applies to the parsed and type-converted value before it is passed to the command callback. This is useful for sanitizing, lowercasing, stripping, or normalizing option values without defining a custom `ParamType`.",
+  "api_signature": "click.Option(..., value_transform: t.Optional[t.Callable[[t.Any], t.Any]] = None) / @click.option(..., value_transform=None)",
+  "edge_cases": [
+    "Multiple values or nargs > 1 options where the transform should apply element-wise or to the tuple",
+    "Options with default values (should default values also be transformed or remain untouched?)",
+    "Transform raising an exception that should be caught and presented as a BadParameter error"
+  ]
+}

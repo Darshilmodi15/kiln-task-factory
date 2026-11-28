@@ -1,0 +1,45 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0030dcf 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1726,6 +1726,7 @@ class Group(Command):
+     subcommand_metavar: str
+     chain: bool
+     _result_callback: t.Callable[..., t.Any] | None
++    fallback_command: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+         self,
+@@ -1738,9 +1739,11 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        fallback_command: t.Callable[..., t.Any] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
++        self.fallback_command = fallback_command
+ 
+         if commands is None:
+             commands = {}
+@@ -2046,6 +2049,11 @@ class Group(Command):
+             # resources until the result processor has worked.
+             with ctx:
+                 cmd_name, cmd, args = self.resolve_command(ctx, args)
++                if cmd is None:
++                    if self.fallback_command is not None:
++                        ctx.invoked_subcommand = cmd_name
++                        super().invoke(ctx)
++                        return _process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))
+                 assert cmd is not None
+                 ctx.invoked_subcommand = cmd_name
+                 super().invoke(ctx)
+@@ -2108,6 +2116,8 @@ class Group(Command):
+         if cmd is None and not ctx.resilient_parsing:
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
++            if self.fallback_command is not None:
++                return cmd_name, None, args[1:]
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+         return cmd_name if cmd else None, cmd, args[1:]
+ 

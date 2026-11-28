@@ -1,0 +1,45 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..2799ee5 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -238,7 +238,11 @@ class _OptionParser:
+         Will be removed in Click 9.0.
+     """
+ 
+-    def __init__(self, ctx: Context | None = None) -> None:
++    def __init__(
++        self,
++        ctx: Context | None = None,
++        allow_single_dash_long: bool = False,
++    ) -> None:
+         #: The :class:`~click.Context` for this parser.  This might be
+         #: `None` for some advanced use cases.
+         self.ctx = ctx
+@@ -252,6 +256,9 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: This controls whether single-dash long options (e.g. "-option")
++        #: are recognized.
++        self.allow_single_dash_long: bool = allow_single_dash_long
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+@@ -490,10 +497,16 @@ class _OptionParser:
+             # (applies to "--foo" for instance), we do not dispatch to the
+             # short option code and will instead raise the no option
+             # error.
+-            if arg[:2] not in self._opt_prefixes:
++            if (
++                arg[:2] not in self._opt_prefixes
++                and not (self.allow_single_dash_long and len(arg) > 2)
++            ):
+                 self._match_short_opt(arg, state)
+                 return
+ 
++            if self.allow_single_dash_long and len(arg) > 2 and norm_long_opt in self._long_opt:
++                raise
++
+             if not self.ignore_unknown_options:
+                 raise
+ 

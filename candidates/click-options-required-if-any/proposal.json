@@ -1,0 +1,17 @@
+{
+  "task_id": "click-options-required-if-any",
+  "title": "Add required_if_any validation support for Option",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allow defining options that become required if any of a specified list of other options are provided in the command invocation. CLI authors want this to enforce complex conditional parameter dependencies without writing manual custom callback validation code.",
+  "api_signature": "click.Option(..., required_if_any=[...])",
+  "edge_cases": [
+    "Dependent option is present with its default value vs explicitly passed",
+    "Multiple options specified in required_if_any where only one is provided",
+    "Circular or chained conditional dependencies between multiple options"
+  ]
+}

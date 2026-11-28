@@ -1,0 +1,17 @@
+{
+  "task_id": "click-commands-group-fallback-handler",
+  "title": "Add fallback command handler for unknown subcommands",
+  "module": "commands",
+  "behavior_type": "command-dispatch-hook",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enables a Group to delegate unrecognized subcommands to a fallback callback instead of immediately throwing a NoSuchCommand error.",
+  "api_signature": "class Group(Command): def __init__(self, *args, fallback_command: t.Optional[t.Callable[..., t.Any]] = None, **kwargs)",
+  "edge_cases": [
+    "Invoking a non-existent subcommand calls the fallback function with remaining arguments.",
+    "Standard help output and completions remain intact for registered subcommands.",
+    "Fallback command receives context and unrecognized token list."
+  ]
+}

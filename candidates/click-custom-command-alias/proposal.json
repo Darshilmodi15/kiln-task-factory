@@ -1,0 +1,17 @@
+{
+  "task_id": "click-custom-command-alias",
+  "title": "Command Alias Support for Groups",
+  "module": "commands",
+  "behavior_type": "command-dispatch-hook",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enables group command registration with alternative alias names so subcommands can be invoked via multiple distinct command strings.",
+  "api_signature": "def group(self, *args, aliases: Optional[Sequence[str]] = None, **kwargs): ...",
+  "edge_cases": [
+    "Alias collision with another registered command name or alias.",
+    "Help output and completion listing handling aliases correctly.",
+    "Context meta and info dict reflecting the invoked alias."
+  ]
+}

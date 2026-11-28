@@ -1,0 +1,17 @@
+{
+  "task_id": "click-shell-completion-group-headers",
+  "title": "Add category group headers to shell completion item output",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Enables completion items to be categorized under named group headers or sections when presented to shells supporting description annotations. CLI authors can organize massive option and subcommand lists into logical groups (e.g., 'Database Options', 'Global Flags').",
+  "api_signature": "CompletionItem(..., group: t.Optional[str] = None)",
+  "edge_cases": [
+    "Some completion shells do not support group metadata (must gracefully degrade)",
+    "Mix of items with and without group headers",
+    "Special characters in group title strings"
+  ]
+}

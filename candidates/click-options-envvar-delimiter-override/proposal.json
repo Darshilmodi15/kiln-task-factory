@@ -1,0 +1,17 @@
+{
+  "task_id": "click-options-envvar-delimiter-override",
+  "title": "Add support for custom environment variable value delimiter overrides on options",
+  "module": "options",
+  "behavior_type": "option-validation-rule",
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows multi-value or list options populated via environment variables to specify a custom delimiter (e.g. comma or semicolon) rather than relying solely on the default whitespace splitting. CLI authors benefit when integrating with legacy environment configurations where values are delimited by non-whitespace characters.",
+  "api_signature": "Option(..., envvar_delimiter: t.Optional[str] = None)",
+  "edge_cases": [
+    "envvar_delimiter is None falls back to standard whitespace/default splitting behavior",
+    "Environment variable contains empty segments with custom delimiter",
+    "Option is a single-value option (should ignore delimiter or raise appropriate usage guidance)"
+  ]
+}

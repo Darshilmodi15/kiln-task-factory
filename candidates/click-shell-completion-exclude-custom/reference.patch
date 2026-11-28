@@ -1,0 +1,40 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..bc706d1 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -302,6 +302,7 @@ class ShellComplete:
+     ctx_args: cabc.MutableMapping[str, t.Any]
+     prog_name: str
+     complete_var: str
++    completion_filter: cabc.Callable[[CompletionItem[t.Any]], bool] | None
+ 
+     def __init__(
+         self,
+@@ -309,11 +310,13 @@ class ShellComplete:
+         ctx_args: cabc.MutableMapping[str, t.Any],
+         prog_name: str,
+         complete_var: str,
++        completion_filter: cabc.Callable[[CompletionItem[t.Any]], bool] | None = None,
+     ) -> None:
+         self.cli = cli
+         self.ctx_args = ctx_args
+         self.prog_name = prog_name
+         self.complete_var = complete_var
++        self.completion_filter = completion_filter
+ 
+     @property
+     def func_name(self) -> str:
+@@ -362,7 +365,12 @@ class ShellComplete:
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+-        return obj.shell_complete(ctx, incomplete)
++        items = obj.shell_complete(ctx, incomplete)
++
++        if self.completion_filter is not None:
++            items = [item for item in items if self.completion_filter(item)]
++
++        return items
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the

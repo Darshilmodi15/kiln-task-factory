@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-atomic-file-mode",
+  "title": "Add custom file permission mode option to open_file atomic writes",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Extends `click.open_file` when used with `atomic=True` to accept an optional file permission mode (`mode` argument or `file_mode` parameter) so temporary files are created with secure custom POSIX permissions before atomic replacement. Helpful for sensitive configuration file generation.",
+  "api_signature": "open_file(filename: t.Union[str, 'os.PathLike[str]', t.IO[t.Any]], mode: str = 'r', atomic: bool = False, file_mode: int = 0o666, ...)",
+  "edge_cases": [
+    "atomic=False ignores file_mode and uses standard open semantics",
+    "Operating system does not support chmod on temporary descriptor",
+    "Invalid file permission bitmasks passed"
+  ]
+}

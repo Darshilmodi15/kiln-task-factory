@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_args_kwargs_recording",
+ "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_direct_context_manager",
+ "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_exception_does_not_prevent_others",
+ "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_lifo_order",
+ "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_runs_on_exception"
+]

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-argument-prefix-interceptor",
+  "title": "Intercept and redirect argument prefixes during command parsing",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enables OptionParser to recognize custom option/argument prefix sequences (like + or /), giving CLI authors flexibility for non-POSIX command-line syntaxes.",
+  "api_signature": "OptionParser(ctx: t.Optional[Context] = None, add_help_option: bool = True, allow_extra_args: bool = False, allow_interspersed_args: bool = True, prefix_chars: str = \"-\")",
+  "edge_cases": [
+    "Overlapping prefix characters with value tokens.",
+    "Empty prefix_chars configuration.",
+    "Single-dash vs double-dash prefix precedence rules."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatting-section-footer",
+  "title": "Add write_footer method and section footer support to HelpFormatter",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Provides a standardized way to write footer notes, examples, or epilogs at the bottom of help texts with consistent indentation and wrapping rules, distinct from standard paragraphs.",
+  "api_signature": "HelpFormatter.write_footer(text: str, indent_increment: int = 0) -> None",
+  "edge_cases": [
+    "Empty footer text is ignored cleanly without adding empty lines",
+    "Footer text respects current formatter width and indentation levels",
+    "Multiple footer calls append sequentially or wrap correctly"
+  ]
+}

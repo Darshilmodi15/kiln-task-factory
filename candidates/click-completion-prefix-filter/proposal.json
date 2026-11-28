@@ -1,0 +1,17 @@
+{
+  "task_id": "click-completion-prefix-filter",
+  "title": "Add Custom Matcher Strategy to ShellCompletion",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows CLI authors to configure case-insensitive or substring matching strategies for shell completion item filtering.",
+  "api_signature": "class ShellComplete: def __init__(self, ..., match_type: str = 'prefix') -> None: ...",
+  "edge_cases": [
+    "Choosing between 'prefix', 'substring', and 'exact' matching strategies",
+    "Preserving case-sensitivity options when matching completions",
+    "Handling completion items with special characters and ANSI styling"
+  ]
+}

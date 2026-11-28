@@ -1,0 +1,79 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..cbabddc 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1723,6 +1723,7 @@ class Group(Command):
+ 
+     commands: cabc.MutableMapping[str, Command]
+     invoke_without_command: bool
++    invoke_without_command_order: str
+     subcommand_metavar: str
+     chain: bool
+     _result_callback: t.Callable[..., t.Any] | None
+@@ -1734,6 +1735,7 @@ class Group(Command):
+         | cabc.Sequence[Command]
+         | None = None,
+         invoke_without_command: bool = False,
++        invoke_without_command_order: str = "before",
+         no_args_is_help: bool | None = None,
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+@@ -1750,11 +1752,15 @@ class Group(Command):
+         #: The registered subcommands by their exported names.
+         self.commands = commands
+ 
++        if invoke_without_command_order not in {"before", "after"}:
++            raise ValueError("invoke_without_command_order must be 'before' or 'after'.")
++
+         if no_args_is_help is None:
+             no_args_is_help = not invoke_without_command
+ 
+         self.no_args_is_help = no_args_is_help
+         self.invoke_without_command = invoke_without_command
++        self.invoke_without_command_order = invoke_without_command_order
+ 
+         if subcommand_metavar is None:
+             # When the group can run without a subcommand, the leading command
+@@ -2048,10 +2054,17 @@ class Group(Command):
+                 cmd_name, cmd, args = self.resolve_command(ctx, args)
+                 assert cmd is not None
+                 ctx.invoked_subcommand = cmd_name
+-                super().invoke(ctx)
+-                sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
+-                with sub_ctx:
+-                    return _process_result(sub_ctx.command.invoke(sub_ctx))
++                if self.invoke_without_command and self.invoke_without_command_order == "after":
++                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
++                    with sub_ctx:
++                        sub_rv = sub_ctx.command.invoke(sub_ctx)
++                    rv = super().invoke(ctx)
++                    return _process_result(sub_rv)
++                else:
++                    super().invoke(ctx)
++                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
++                    with sub_ctx:
++                        return _process_result(sub_ctx.command.invoke(sub_ctx))
+ 
+         # In chain mode we create the contexts step by step, but after the
+         # base command has been invoked.  Because at that point we do not
+@@ -2060,7 +2073,8 @@ class Group(Command):
+         # but nothing else.
+         with ctx:
+             ctx.invoked_subcommand = "*" if args else None
+-            super().invoke(ctx)
++            if not (self.invoke_without_command and self.invoke_without_command_order == "after"):
++                super().invoke(ctx)
+ 
+             # Otherwise we make every single context and invoke them in a
+             # chain.  In that case the return value to the result processor
+@@ -2083,6 +2097,10 @@ class Group(Command):
+             for sub_ctx in contexts:
+                 with sub_ctx:
+                     rv.append(sub_ctx.command.invoke(sub_ctx))
++
++            if self.invoke_without_command and self.invoke_without_command_order == "after":
++                super().invoke(ctx)
++
+             return _process_result(rv)
+ 
+     def resolve_command(

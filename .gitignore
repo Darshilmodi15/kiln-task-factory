@@ -1,0 +1,26 @@
+# secrets
+.env
+*.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# harbor job output & scratch build files (large, regenerated)
+jobs/
+build/
+replay_out/
+replay_quick/
+replay_full/
+
+# local clones of upstream repos (pipeline clones them itself)
+click/
+zod/
+zod-main/
+
+# macOS
+.DS_Store
+
+# NOTE: cache/llm/ is intentionally committed so judges can replay offline.

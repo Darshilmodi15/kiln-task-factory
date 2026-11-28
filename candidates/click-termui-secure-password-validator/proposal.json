@@ -1,0 +1,17 @@
+{
+  "task_id": "click-termui-secure-password-validator",
+  "title": "Password prompt strength validation hook",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "target_files": [
+    "src/click/termui.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Adds a validation callback parameter to `click.prompt()` specifically designed for hidden/secure password inputs with custom requirements.",
+  "api_signature": "def prompt(text: str, default: t.Optional[bool] = None, hide_input: bool = False, confirmation_prompt: bool = False, type: t.Any = None, value_proc: t.Optional[t.Callable[[t.Any], t.Any]] = None, prompt_suffix: str = ': ', show_default: bool = True, err: bool = False, show_choices: bool = True, validator: t.Optional[t.Callable[[str], bool]] = None) -> t.Any: ...",
+  "edge_cases": [
+    "Prompting the user repeatedly until the validator returns True when hide_input is enabled.",
+    "Handling confirmation prompt checks in conjunction with the custom validator.",
+    "Displaying clear error messages when validation fails without echoing sensitive input back to the terminal."
+  ]
+}

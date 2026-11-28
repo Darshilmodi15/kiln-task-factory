@@ -1,0 +1,19 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..223ca14 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -674,3 +674,14 @@ def __getattr__(name: str) -> object:
+         return globals()[f"_{name}"]
+ 
+     raise AttributeError(name)
++
++
++def format_count(count: int, singular: str, plural: str | None = None) -> str:
++    """Return ``count`` followed by the singular or plural noun.
++
++    If ``plural`` is not given, ``"s"`` is appended to ``singular``.
++    """
++    if plural is None:
++        plural = f"{singular}s"
++
++    return f"{count} {singular if count == 1 else plural}"

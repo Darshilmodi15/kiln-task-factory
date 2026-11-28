@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_confirmation_max_attempts",
+ "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_exceeded",
+ "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_negative",
+ "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_success_on_retry",
+ "tests/test_feature_click_termui_input_validator_retry.py::test_prompt_max_attempts_zero"
+]

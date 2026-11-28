@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-value-transformer",
+  "title": "Add value transform callback support during command line parsing",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows registering custom value transformation callbacks directly on OptionParser options to mutate raw string values before type conversion.",
+  "api_signature": "class OptionParser: def add_option(self, obj, opts, dest, action=None, nargs=1, const=None, help=None, metavar=None, expose_value=True, is_flag=False, flag_value=None, multiple=False, transform=None): ...",
+  "edge_cases": [
+    "Transform function receiving empty or malformed strings",
+    "Transform raising ValueError being correctly caught as BadParameter",
+    "Multiple-value options applying the transform to each item individually"
+  ]
+}

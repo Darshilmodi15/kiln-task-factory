@@ -1,0 +1,300 @@
+{
+  "task_id": "click-runner-env-context",
+  "title": "Add Environment Variable Context Manager to CliRunner",
+  "module": "testing",
+  "behavior_type": "runner-isolation-feature",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "novelty",
+  "rejection_reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+  "mutation_score": 1.0,
+  "mutation_killed": 11,
+  "mutation_total": 11,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:08.771533+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-runner-env-context -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-runner-env-context__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_basic",
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_exception_restoration",
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_multiple_vars",
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_nested",
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_unset",
+              "tests/test_feature_click_runner_env_context.py::test_isolated_env_with_click_command"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=1.00 (11/11 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 11,
+        "killed": 11,
+        "survived": 0,
+        "mutation_score": 1.0,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/testing.py": [
+            397,
+            398,
+            399,
+            400,
+            401,
+            402,
+            403,
+            404,
+            405,
+            406,
+            407,
+            408,
+            409,
+            410,
+            411,
+            412,
+            413,
+            414,
+            415,
+            416,
+            417,
+            418,
+            419,
+            420,
+            421,
+            422,
+            423,
+            424,
+            425,
+            426,
+            427,
+            428,
+            429,
+            430,
+            431
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/testing.py",
+            "line": 409,
+            "kind": "drop_stmt",
+            "description": "drop `old_env = {}`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/testing.py",
+            "line": 411,
+            "kind": "drop_stmt",
+            "description": "drop `old_env[key] = os.environ.get(key)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/testing.py",
+            "line": 412,
+            "kind": "invert_if",
+            "description": "invert `if value is None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/testing.py",
+            "line": 412,
+            "kind": "flip_compare",
+            "description": "flip `is` -> `is not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/testing.py",
+            "line": 414,
+            "kind": "drop_stmt",
+            "description": "drop `del os.environ[key]`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/testing.py",
+            "line": 418,
+            "kind": "drop_stmt",
+            "description": "drop `os.environ[key] = value`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/testing.py",
+            "line": 421,
+            "kind": "drop_stmt",
+            "description": "drop `yield`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/testing.py",
+            "line": 424,
+            "kind": "invert_if",
+            "description": "invert `if value is None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/testing.py",
+            "line": 424,
+            "kind": "flip_compare",
+            "description": "flip `is` -> `is not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/testing.py",
+            "line": 426,
+            "kind": "drop_stmt",
+            "description": "drop `del os.environ[key]`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/testing.py",
+            "line": 430,
+            "kind": "drop_stmt",
+            "description": "drop `os.environ[key] = value`",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": false,
+      "reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "semantic_check": {
+          "passed": false,
+          "reason": "semantic duplicate of existing Click API (clirunner-env-isolation): Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables [src/click/testing.py:L317, src/click/testing.py:L354, src/click/testing.py:L362]",
+          "semantic_overlaps": [
+            {
+              "rule_id": "clirunner-env-isolation",
+              "matched_terms": [
+                "isolated_env",
+                "temporarily setting and unsetting environment variables"
+              ],
+              "explanation": "Click `CliRunner(env=...)` and `CliRunner.invoke(..., env=...)` already support isolated temporary setting and unsetting (via None) of environment variables",
+              "existing_api_evidence": [
+                {
+                  "file": "src/click/testing.py",
+                  "line": 317,
+                  "text": "class CliRunner:"
+                },
+                {
+                  "file": "src/click/testing.py",
+                  "line": 354,
+                  "text": "env: cabc.Mapping[str, str | None]"
+                },
+                {
+                  "file": "src/click/testing.py",
+                  "line": 362,
+                  "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                },
+                {
+                  "file": "src/click/testing.py",
+                  "line": 401,
+                  "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                },
+                {
+                  "file": "src/click/testing.py",
+                  "line": 600,
+                  "text": "env: cabc.Mapping[str, str | None] | None = None,"
+                }
+              ]
+            }
+          ],
+          "symbol_collisions": []
+        }
+      }
+    }
+  ]
+}

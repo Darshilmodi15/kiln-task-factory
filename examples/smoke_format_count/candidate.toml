@@ -1,0 +1,7 @@
+task_id = "click-smoke-format-count"
+title = "Add click.utils.format_count helper"
+module = "utils"
+behavior_type = "new-helper-function"
+tags = ["smoke"]
+difficulty = "trivial"
+source = "hand-written smoke test (not a submission task)"

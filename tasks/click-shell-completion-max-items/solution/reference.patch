@@ -1,0 +1,69 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..1f036a8 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -351,7 +351,10 @@ class ShellComplete:
+         raise NotImplementedError
+ 
+     def get_completions(
+-        self, args: list[str], incomplete: str
++        self,
++        args: list[str],
++        incomplete: str,
++        max_completions: int | None = None,
+     ) -> list[CompletionItem[str]]:
+         """Determine the context and last complete command or parameter
+         from the complete args. Call that object's ``shell_complete``
+@@ -359,10 +362,33 @@ class ShellComplete:
+ 
+         :param args: List of complete args before the incomplete value.
+         :param incomplete: Value being completed. May be empty.
++        :param max_completions: Maximum number of completions to return.
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+-        return obj.shell_complete(ctx, incomplete)
++        completions = obj.shell_complete(ctx, incomplete)
++
++        if max_completions is not None and max_completions > 0:
++            if len(completions) > max_completions:
++                if max_completions == 1:
++                    completions = [
++                        CompletionItem(
++                            "...",
++                            type="plain",
++                            help="Results have been truncated...",
++                        )
++                    ]
++                else:
++                    completions = [
++                        *completions[: max_completions - 1],
++                        CompletionItem(
++                            "...",
++                            type="plain",
++                            help="Results have been truncated...",
++                        ),
++                    ]
++
++        return completions
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the
+@@ -372,7 +398,7 @@ class ShellComplete:
+         """
+         raise NotImplementedError
+ 
+-    def complete(self) -> str:
++    def complete(self, max_completions: int | None = None) -> str:
+         """Produce the completion data to send back to the shell.
+ 
+         By default this calls :meth:`get_completion_args`, gets the
+@@ -380,7 +406,7 @@ class ShellComplete:
+         completion.
+         """
+         args, incomplete = self.get_completion_args()
+-        completions = self.get_completions(args, incomplete)
++        completions = self.get_completions(args, incomplete, max_completions=max_completions)
+         out = [self.format_completion(item) for item in completions]
+         return "\n".join(out)
+ 

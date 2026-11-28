@@ -1,0 +1,18 @@
+{
+  "task_id": "click-decorators-group-callback-order",
+  "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py",
+    "src/click/core.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows group decorators to specify whether a group callback runs before or after parsing subcommand execution when invoke_without_command is active.",
+  "api_signature": "click.group(..., callback_order: str = 'before')",
+  "edge_cases": [
+    "callback_order='before' executes group callback prior to subcommand dispatch (default)",
+    "callback_order='after' executes group callback after subcommand completes successfully",
+    "Invalid order strings raise a ValueError during group construction"
+  ]
+}

@@ -1,0 +1,51 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..66fdfda 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1267,16 +1267,27 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):
+     This can be selected by using a Python tuple literal as a type.
+ 
+     :param types: a list of types that should be used for the tuple items.
++    :param delimiter: an optional string splitter for single-string tuple input.
+     """
+ 
+-    def __init__(self, types: cabc.Sequence[type[t.Any] | ParamType[t.Any]]) -> None:
++    delimiter: str | None
++
++    def __init__(
++        self,
++        types: cabc.Sequence[type[t.Any] | ParamType[t.Any]],
++        delimiter: str | None = None,
++    ) -> None:
+         self.types: cabc.Sequence[ParamType[t.Any]] = [convert_type(ty) for ty in types]
++        self.delimiter = delimiter
+ 
+     def to_info_dict(self) -> TupleInfoDict:
+-        return {
++        rv: t.Any = {
+             "types": [ty.to_info_dict() for ty in self.types],
+             **super().to_info_dict(),
+         }
++        if self.delimiter is not None:
++            rv["delimiter"] = self.delimiter
++        return rv
+ 
+     @property
+     def name(self) -> str:  # type: ignore[override]
+@@ -1284,11 +1295,16 @@ class Tuple(CompositeParamType[tuple[t.Any, ...]]):
+ 
+     @property
+     def arity(self) -> int:  # type: ignore[override]
++        if self.delimiter is not None:
++            return 1
+         return len(self.types)
+ 
+     def convert(
+         self, value: t.Any, param: Parameter | None, ctx: Context | None
+     ) -> tuple[t.Any, ...]:
++        if isinstance(value, str) and self.delimiter is not None:
++            value = value.split(self.delimiter)
++
+         len_type = len(self.types)
+         len_value = len(value)
+ 

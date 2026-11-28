@@ -1,0 +1,17 @@
+{
+  "task_id": "click-shell-completion-exclude-custom",
+  "title": "Add completion item exclusion filter callback support",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Allow registering a custom filter callable on ShellComplete to dynamically exclude or filter out specific completion items before they are returned to the shell. This helps CLI authors hide context-sensitive internal options or deprecated subcommands from shell completion suggestions.",
+  "api_signature": "click.shell_completion.ShellComplete(..., completion_filter=lambda item: bool)",
+  "edge_cases": [
+    "Filter callable raising exceptions or returning non-boolean types",
+    "Empty completion item lists after filtering",
+    "Filtering applied across different shell backends (bash, zsh, fish)"
+  ]
+}

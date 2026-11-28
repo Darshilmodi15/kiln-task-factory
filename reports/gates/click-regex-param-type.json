@@ -1,0 +1,387 @@
+{
+  "task_id": "click-regex-param-type",
+  "title": "Add Regex Parameter Type for String Validation",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-regex-param-type",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 1.0,
+  "mutation_killed": 16,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:07.300859+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused) (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-regex-param-type -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-regex-param-type__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-regex-param-type -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-regex-param-type__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-regex-param-type__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-regex-param-type__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_regex_param_type.py::test_regexp_compiled_pattern",
+              "tests/test_feature_click_regex_param_type.py::test_regexp_custom_message",
+              "tests/test_feature_click_regex_param_type.py::test_regexp_integration_with_argument",
+              "tests/test_feature_click_regex_param_type.py::test_regexp_repr",
+              "tests/test_feature_click_regex_param_type.py::test_regexp_string_pattern",
+              "tests/test_feature_click_regex_param_type.py::test_regexp_to_info_dict"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused) (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=1.00 (16/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 16,
+        "survived": 0,
+        "mutation_score": 1.0,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/types.py": [
+            522,
+            523,
+            524,
+            525,
+            526,
+            527,
+            528,
+            529,
+            530,
+            531,
+            532,
+            533,
+            534,
+            535,
+            536,
+            537,
+            538,
+            539,
+            540,
+            541,
+            542,
+            543,
+            544,
+            545,
+            546,
+            547,
+            548,
+            549,
+            550,
+            551,
+            552,
+            553,
+            554,
+            555,
+            556,
+            557,
+            558,
+            559,
+            560,
+            561,
+            562,
+            563,
+            564,
+            565,
+            566,
+            567,
+            568,
+            569,
+            570,
+            571,
+            572,
+            573,
+            574,
+            575,
+            576,
+            577
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/types.py",
+            "line": 534,
+            "kind": "mutate_str",
+            "description": "mutate str 'regexp' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/types.py",
+            "line": 546,
+            "kind": "invert_if",
+            "description": "invert `if isinstance(match, str)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/types.py",
+            "line": 547,
+            "kind": "drop_stmt",
+            "description": "drop `self.pattern = re.compile(match)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/types.py",
+            "line": 549,
+            "kind": "drop_stmt",
+            "description": "drop `self.pattern = match`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/types.py",
+            "line": 551,
+            "kind": "drop_stmt",
+            "description": "drop `self.message = message`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/types.py",
+            "line": 554,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/types.py",
+            "line": 555,
+            "kind": "mutate_str",
+            "description": "mutate str 'match' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/types.py",
+            "line": 562,
+            "kind": "drop_stmt",
+            "description": "drop `str_value = str(value)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/types.py",
+            "line": 564,
+            "kind": "invert_if",
+            "description": "invert `if not self.pattern.search(str_value)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/types.py",
+            "line": 564,
+            "kind": "flip_unary",
+            "description": "drop unary `not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/types.py",
+            "line": 565,
+            "kind": "invert_if",
+            "description": "invert `if self.message is None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/types.py",
+            "line": 565,
+            "kind": "flip_compare",
+            "description": "flip `is` -> `is not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 13,
+            "file": "src/click/types.py",
+            "line": 566,
+            "kind": "drop_stmt",
+            "description": "drop `message = _(\"{value!r} is not a valid value.\"`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/types.py",
+            "line": 566,
+            "kind": "mutate_str",
+            "description": "mutate str '{value!r} is not a v' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/types.py",
+            "line": 568,
+            "kind": "drop_stmt",
+            "description": "drop `message = self.message`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/types.py",
+            "line": 570,
+            "kind": "drop_stmt",
+            "description": "drop `self.fail(message.format(value=value), param,`",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/6 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 6,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 2 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 2 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "Regexp",
+          "match",
+          "pattern"
+        ],
+        "checked_identifiers": [
+          "Regexp",
+          "pattern"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/types.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py`.\n- Added `Regexp` class inheriting from `ParamType[str]`.\n- Implemented `__init__` with lazy `re` import to handle both string patterns and pre-compiled regex objects.\n- Implemented `convert` using `pattern.search()` for validation, wit",
+        "repairs_applied": 0
+      }
+    }
+  ]
+}

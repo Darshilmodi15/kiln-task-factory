@@ -1,0 +1,17 @@
+{
+  "task_id": "click-shell-completion-case-insensitive",
+  "title": "Add case_insensitive_matching support to ShellComplete for flexible tab-completion",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows shell completion queries to match completion items case-insensitively when enabled by the developer or context, improving usability for user inputs where casing might vary.",
+  "api_signature": "click.shell_completion.ShellComplete(..., case_insensitive: bool = False)",
+  "edge_cases": [
+    "Matching items case-insensitively preserves their original casing in the suggested completions",
+    "Exact case matches are prioritized or ranked appropriately",
+    "Mixed input casing correctly filters choices and custom completer items"
+  ]
+}

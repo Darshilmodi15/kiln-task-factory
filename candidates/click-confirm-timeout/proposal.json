@@ -1,0 +1,17 @@
+{
+  "task_id": "click-confirm-timeout",
+  "title": "Add timeout support to confirmation prompts",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "target_files": [
+    "src/click/termui.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allows confirmation prompts to automatically return a default value after a specified timeout period in seconds.",
+  "api_signature": "def confirm(text, default=False, abort=False, prompt_suffix=\": \", show_default=True, err=False, timeout=None): ...",
+  "edge_cases": [
+    "Timeout expiring and returning the configured default value",
+    "User pressing Enter or typing before timeout occurs",
+    "Handling non-blocking or unsupported environments gracefully without hanging"
+  ]
+}

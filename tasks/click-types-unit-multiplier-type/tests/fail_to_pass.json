@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_basic",
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_float_base",
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_integration_cli",
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_number",
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_invalid_suffix",
+ "tests/test_feature_click_types_unit_multiplier_type.py::test_unit_multiplier_negative_values"
+]

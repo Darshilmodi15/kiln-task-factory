@@ -1,0 +1,302 @@
+{
+  "task_id": "click-commands-group-fallback-handler",
+  "title": "Add fallback command handler for unknown subcommands",
+  "module": "commands",
+  "behavior_type": "command-dispatch-hook",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.8333,
+  "mutation_killed": 10,
+  "mutation_total": 12,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:36.370723+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_options_help",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_registered_commands",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_invoked",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_receives_context_and_tokens",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_resilient_parsing",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_with_result_callback"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.83 (10/12 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 12,
+        "killed": 10,
+        "survived": 2,
+        "mutation_score": 0.8333,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/core.py": [
+            1729,
+            1742,
+            1746,
+            2052,
+            2053,
+            2054,
+            2055,
+            2056,
+            2119,
+            2120
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/core.py",
+            "line": 1746,
+            "kind": "drop_stmt",
+            "description": "drop `self.fallback_command = fallback_command`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/core.py",
+            "line": 2052,
+            "kind": "invert_if",
+            "description": "invert `if cmd is None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/core.py",
+            "line": 2052,
+            "kind": "flip_compare",
+            "description": "flip `is` -> `is not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/core.py",
+            "line": 2053,
+            "kind": "invert_if",
+            "description": "invert `if self.fallback_command is not None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/core.py",
+            "line": 2053,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/core.py",
+            "line": 2054,
+            "kind": "drop_stmt",
+            "description": "drop `ctx.invoked_subcommand = cmd_name`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 7,
+            "file": "src/click/core.py",
+            "line": 2055,
+            "kind": "drop_stmt",
+            "description": "drop `super().invoke(ctx)`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 8,
+            "file": "src/click/core.py",
+            "line": 2056,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/core.py",
+            "line": 2119,
+            "kind": "invert_if",
+            "description": "invert `if self.fallback_command is not None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/core.py",
+            "line": 2119,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/core.py",
+            "line": 2120,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/core.py",
+            "line": 2120,
+            "kind": "nudge_int",
+            "description": "change int `1` -> `0`",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/6 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 6,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "fallback_command"
+        ],
+        "checked_identifiers": [
+          "fallback_command"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/core.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented `fallback_command` in `click.Group`. This allows a group to handle unknown subcommands by delegating to a provided callback instead of raising `NoSuchCommand`.\n\n- Updated `Group.__init__` to accept and store `fallback_command`.\n- Modified `Group.resolve_command` to return `(None, None, a",
+        "repairs_applied": 0
+      }
+    }
+  ]
+}

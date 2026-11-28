@@ -1,0 +1,17 @@
+{
+  "task_id": "click-shell-completion-max-items",
+  "title": "Limit completion item count with truncation indicator",
+  "module": "shell_completion",
+  "behavior_type": "completion-filter",
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Allows shell completion routines to enforce a maximum number of returned completion items (`max_completions`), preventing shell completion floods when matching against thousands of dynamic choices or paths, and optionally appending an informative truncation completion item.",
+  "api_signature": "ShellComplete.get_completions(..., max_completions: t.Optional[int] = None)",
+  "edge_cases": [
+    "Exact count matching `max_completions` without triggering truncation",
+    "Zero or negative max_completions handling",
+    "Interaction with custom completion sorters and filters"
+  ]
+}

@@ -1,0 +1,41 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..9a043b2 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -233,12 +233,18 @@ class _OptionParser:
+ 
+     :param ctx: optionally the :class:`~click.Context` where this parser
+                 should go with.
++    :param secondary_prefix: optionally an alternative prefix character
++                             or string for options.
+ 
+     .. deprecated:: 8.2
+         Will be removed in Click 9.0.
+     """
+ 
+-    def __init__(self, ctx: Context | None = None) -> None:
++    def __init__(
++        self,
++        ctx: Context | None = None,
++        secondary_prefix: str | None = None,
++    ) -> None:
+         #: The :class:`~click.Context` for this parser.  This might be
+         #: `None` for some advanced use cases.
+         self.ctx = ctx
+@@ -252,6 +258,7 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        self.secondary_prefix = secondary_prefix
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+@@ -260,6 +267,8 @@ class _OptionParser:
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
++        if secondary_prefix:
++            self._opt_prefixes.add(secondary_prefix)
+         self._args: list[_Argument] = []
+ 
+     def add_option(

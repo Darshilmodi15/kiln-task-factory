@@ -1,0 +1,159 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..2b14d16 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -64,6 +64,16 @@ class ClickException(Exception):
+             color=self.show_color,
+         )
+ 
++    def to_json(self) -> str:
++        import json
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++        }
++        return json.dumps(data)
++
+ 
+ class UsageError(ClickException):
+     """An internal exception that signals a usage error.  This typically
+@@ -110,6 +120,17 @@ class UsageError(ClickException):
+             color=color,
+         )
+ 
++    def to_json(self) -> str:
++        import json
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "command_path": self.ctx.command_path if self.ctx is not None else None,
++        }
++        return json.dumps(data)
++
+ 
+ class BadParameter(UsageError):
+     """An exception that formats out a standardized error message for a
+@@ -155,6 +176,27 @@ class BadParameter(UsageError):
+             param_hint=_join_param_hints(param_hint), message=self.message
+         )
+ 
++    def to_json(self) -> str:
++        import json
++
++        if self.param_hint is not None:
++            param_hint = self.param_hint
++        elif self.param is not None:
++            param_hint = self.param.get_error_hint(self.ctx)
++        else:
++            param_hint = None
++
++        hint_val = param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "command_path": self.ctx.command_path if self.ctx is not None else None,
++            "param_hint": hint_val,
++        }
++        return json.dumps(data)
++
+ 
+ class MissingParameter(BadParameter):
+     """Raised if click required an option or argument but it was not
+@@ -228,6 +270,32 @@ class MissingParameter(BadParameter):
+         else:
+             return self.message
+ 
++    def to_json(self) -> str:
++        import json
++
++        if self.param_hint is not None:
++            param_hint: cabc.Sequence[str] | str | None = self.param_hint
++        elif self.param is not None:
++            param_hint = self.param.get_error_hint(self.ctx)
++        else:
++            param_hint = None
++
++        hint_val = param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)
++
++        param_type = self.param_type
++        if param_type is None and self.param is not None:
++            param_type = self.param.param_type_name
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "command_path": self.ctx.command_path if self.ctx is not None else None,
++            "param_hint": hint_val,
++            "param_type": param_type,
++        }
++        return json.dumps(data)
++
+ 
+ class NoSuchOption(UsageError):
+     """Raised if Click attempted to handle an option that does not exist.
+@@ -264,6 +332,19 @@ class NoSuchOption(UsageError):
+             return self.message
+         return f"{self.message} {_format_possibilities(self.possibilities)}"
+ 
++    def to_json(self) -> str:
++        import json
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "command_path": self.ctx.command_path if self.ctx is not None else None,
++            "option_name": self.option_name,
++            "possibilities": self.possibilities,
++        }
++        return json.dumps(data)
++
+ 
+ class NoSuchCommand(UsageError):
+     """Raised if Click attempted to handle a command that does not exist.
+@@ -300,6 +381,19 @@ class NoSuchCommand(UsageError):
+             return self.message
+         return f"{self.message} {_format_possibilities(self.possibilities)}"
+ 
++    def to_json(self) -> str:
++        import json
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "command_path": self.ctx.command_path if self.ctx is not None else None,
++            "command_name": self.command_name,
++            "possibilities": self.possibilities,
++        }
++        return json.dumps(data)
++
+ 
+ class BadOptionUsage(UsageError):
+     """Raised if an option is generally supplied but the use of the option
+@@ -358,6 +452,18 @@ class FileError(ClickException):
+             filename=self.ui_filename, message=self.message
+         )
+ 
++    def to_json(self) -> str:
++        import json
++
++        data = {
++            "error": True,
++            "exit_code": self.exit_code,
++            "message": self.format_message(),
++            "filename": self.filename,
++            "ui_filename": self.ui_filename,
++        }
++        return json.dumps(data)
++
+ 
+ class Abort(RuntimeError):
+     """An internal signalling exception that signals Click to abort."""

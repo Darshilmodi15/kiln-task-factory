@@ -1,0 +1,32 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..528f188 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -78,23 +78,26 @@ class CompletionItem(t.Generic[_ValueT_co]):
+     :param type: Tells the shell script to provide special completion
+         support for the type. Click uses ``"dir"`` and ``"file"``.
+     :param help: String shown next to the value if supported.
++    :param group: Optional category group header for the completion item.
+     :param kwargs: Arbitrary metadata. The built-in implementations
+         don't use this, but custom type completions paired with custom
+         shell support could use it.
+     """
+ 
+-    __slots__ = ("value", "type", "help", "_info")
++    __slots__ = ("value", "type", "help", "group", "_info")
+ 
+     def __init__(
+         self,
+         value: _ValueT_co,
+         type: str = "plain",
+         help: str | None = None,
++        group: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         self.value: _ValueT_co = value
+         self.type: str = type
+         self.help: str | None = help
++        self.group: str | None = group
+         self._info = kwargs
+ 
+     def __getattr__(self, name: str) -> t.Any:

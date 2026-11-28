@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_smoke_format_count.py::test_custom_plural",
+ "tests/test_feature_click_smoke_format_count.py::test_default_plural[-1--1 files]",
+ "tests/test_feature_click_smoke_format_count.py::test_default_plural[0-0 files]",
+ "tests/test_feature_click_smoke_format_count.py::test_default_plural[1-1 file]",
+ "tests/test_feature_click_smoke_format_count.py::test_default_plural[3-3 files]"
+]

@@ -1,0 +1,16 @@
+{
+  "key": "fcfcd9b7dd896cbe3f9baf776993de45e204c50721ba8f847b0f1d5cd3d8f12e",
+  "role": {
+    "name": "solver",
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "temperature": 0.0,
+    "max_output_tokens": 12000,
+    "base_url": null,
+    "reasoning_effort": null
+  },
+  "created_at": "2026-11-28T04:17:46.393364+00:00",
+  "system": "",
+  "prompt": "Reply with exactly the word: ready",
+  "response": "ready"
+}

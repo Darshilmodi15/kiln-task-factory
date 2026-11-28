@@ -1,0 +1,64 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..8475ba1 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2980,6 +2980,8 @@ class Option(Parameter):
+     show_choices: bool
+     show_envvar: bool
+ 
++    requires: t.Sequence[str] | None
++
+     def __init__(
+         self,
+         param_decls: cabc.Sequence[str] | None = None,
+@@ -2999,6 +3001,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        requires: t.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3012,7 @@ class Option(Parameter):
+             help=help,
+             **attrs,
+         )
++        self.requires = requires
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3678,6 +3682,34 @@ class Option(Parameter):
+             value = self.prompt_for_value(ctx)
+             source = ParameterSource.PROMPT
+ 
++        if self.requires and value is not UNSET and value != self.get_default(ctx, call=False):
++            # Check dependencies
++            for req in self.requires:
++                req_name = req.replace("-", "_").lower()
++                # Find the parameter in ctx.params or opts
++                req_val = ctx.params.get(req_name, UNSET)
++                # Also check if another param matches by name/dest
++                if req_val is UNSET or req_val is None:
++                    raise UsageError(
++                        _("Option {self} requires option {req}.").format(
++                            self=self.get_error_hint(ctx),
++                            req=req,
++                        ),
++                        ctx=ctx,
++                    )
++                # Check if req_val equals its default
++                for p in ctx.command.params:
++                    if p.name == req_name and isinstance(p, Option):
++                        p_default = p.get_default(ctx, call=False)
++                        if req_val == p_default:
++                            raise UsageError(
++                                _("Option {self} requires option {req}.").format(
++                                    self=self.get_error_hint(ctx),
++                                    req=req,
++                                ),
++                                ctx=ctx,
++                            )
++
+         return value, source
+ 
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:

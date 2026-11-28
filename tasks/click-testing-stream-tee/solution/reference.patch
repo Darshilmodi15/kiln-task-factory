@@ -1,0 +1,96 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..8b38c28 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -135,6 +135,41 @@ class BytesIOCopy(io.BytesIO):
+         return super().write(b)
+ 
+ 
++class StreamTeeCopy(io.BytesIO):
++    """Copies written bytes to a secondary stream (tee_stream)."""
++    _tee_stream: t.IO[str] | t.IO[bytes] | None
++    _charset: str
++
++    def __init__(self, tee_stream: t.IO[str] | t.IO[bytes] | None, charset: str) -> None:
++        super().__init__()
++        self._tee_stream = tee_stream
++        self._charset = charset
++
++    def write(self, b: ReadableBuffer) -> int:
++        rv = super().write(b)
++        if self._tee_stream is not None:
++            try:
++                if isinstance(b, (bytes, bytearray)):
++                    data = bytes(b).decode(self._charset, "replace")
++                else:
++                    data = str(b)
++                self._tee_stream.write(data)  # type: ignore
++                if hasattr(self._tee_stream, "flush"):
++                    self._tee_stream.flush()
++            except Exception:
++                pass
++        return rv
++
++    def flush(self) -> None:
++        super().flush()
++        if self._tee_stream is not None:
++            try:
++                if hasattr(self._tee_stream, "flush"):
++                    self._tee_stream.flush()
++            except Exception:
++                pass
++
++
+ class StreamMixer:
+     """Mixes `<stdout>` and `<stderr>` streams.
+ 
+@@ -143,12 +178,12 @@ class StreamMixer:
+     .. versionadded:: 8.2
+     """
+ 
+-    output: io.BytesIO
++    output: StreamTeeCopy
+     stdout: BytesIOCopy
+     stderr: BytesIOCopy
+ 
+-    def __init__(self) -> None:
+-        self.output = io.BytesIO()
++    def __init__(self, tee_stream: t.IO[str] | t.IO[bytes] | None = None, charset: str = "utf-8") -> None:
++        self.output = StreamTeeCopy(tee_stream, charset)
+         self.stdout = BytesIOCopy(copy_to=self.output)
+         self.stderr = BytesIOCopy(copy_to=self.output)
+ 
+@@ -400,6 +435,7 @@ class CliRunner:
+         input: str | bytes | t.IO[t.Any] | None = None,
+         env: cabc.Mapping[str, str | None] | None = None,
+         color: bool = False,
++        tee_stream: t.IO[str] | t.IO[bytes] | None = None,
+     ) -> cabc.Generator[tuple[io.BytesIO, io.BytesIO, io.BytesIO]]:
+         """A context manager that sets up the isolation for invoking of a
+         command line tool.  This sets up `<stdin>` with the given input data
+@@ -439,7 +475,7 @@ class CliRunner:
+ 
+         env = self.make_env(env)
+ 
+-        stream_mixer = StreamMixer()
++        stream_mixer = StreamMixer(tee_stream=tee_stream, charset=self.charset)
+ 
+         if self.echo_stdin:
+             bytes_input = echo_input = t.cast(
+@@ -600,6 +636,7 @@ class CliRunner:
+         env: cabc.Mapping[str, str | None] | None = None,
+         catch_exceptions: bool | None = None,
+         color: bool = False,
++        tee_stream: t.IO[str] | t.IO[bytes] | None = None,
+         **extra: t.Any,
+     ) -> Result:
+         """Invokes a command in an isolated environment.  The arguments are
+@@ -662,7 +699,7 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        with self.isolation(input=input, env=env, color=color, tee_stream=tee_stream) as outstreams:
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.

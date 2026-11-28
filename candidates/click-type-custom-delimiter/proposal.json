@@ -1,0 +1,17 @@
+{
+  "task_id": "click-type-custom-delimiter",
+  "title": "Add custom delimiter support to Tuple and list-like parameter types",
+  "module": "types",
+  "behavior_type": "new-param-type",
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Enables Tuple and multi-value parameters to split input strings using a custom delimiter instead of default whitespace.",
+  "api_signature": "class Tuple(CompositeParamType): def __init__(self, types, delimiter=None): ...",
+  "edge_cases": [
+    "Delimiter appearing at boundaries or consecutively",
+    "Compatibility with shell completion and standard argument parsing",
+    "Mixing quoted values containing the custom delimiter"
+  ]
+}

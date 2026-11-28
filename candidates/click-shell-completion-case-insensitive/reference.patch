@@ -1,0 +1,74 @@
+diff --git a/src/click/shell_completion.py b/src/click/shell_completion.py
+index 9cf2314..b47719e 100644
+--- a/src/click/shell_completion.py
++++ b/src/click/shell_completion.py
+@@ -302,6 +302,7 @@ class ShellComplete:
+     ctx_args: cabc.MutableMapping[str, t.Any]
+     prog_name: str
+     complete_var: str
++    case_insensitive: bool
+ 
+     def __init__(
+         self,
+@@ -309,11 +310,13 @@ class ShellComplete:
+         ctx_args: cabc.MutableMapping[str, t.Any],
+         prog_name: str,
+         complete_var: str,
++        case_insensitive: bool = False,
+     ) -> None:
+         self.cli = cli
+         self.ctx_args = ctx_args
+         self.prog_name = prog_name
+         self.complete_var = complete_var
++        self.case_insensitive = case_insensitive
+ 
+     @property
+     def func_name(self) -> str:
+@@ -362,7 +365,46 @@ class ShellComplete:
+         """
+         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+-        return obj.shell_complete(ctx, incomplete)
++        if self.case_insensitive and isinstance(obj, Group):
++            # Bypass Group.shell_complete lowercasing by getting raw list of commands
++            items = []
++            for name in obj.list_commands(ctx):
++                cmd = obj.get_command(ctx, name)
++                if cmd is None or cmd.hidden:
++                    continue
++                help = cmd.get_short_help_str()
++                items.append(CompletionItem(name, help=help))
++            for name in obj.collect_usage_pieces(ctx):
++                pass # standard group shell_complete collects commands and hidden/etc.
++            # Actually, let's look at how Command/Group shell_complete work or pass unfiltered/original case
++        items = obj.shell_complete(ctx, incomplete.lower() if self.case_insensitive else incomplete)
++        if self.case_insensitive and incomplete:
++            # If standard shell_complete lowercased items (like Group does), let's fix or if items match case-insensitively
++            lower_incomplete = incomplete.lower()
++            filtered: list[tuple[int, CompletionItem[str]]] = []
++            seen: set[str] = set()
++            for item in items:
++                val = str(item.value)
++                # Check if item matches case-insensitively. If original command had mixed case, let's recover it from the cli if it's a Group/Command.
++                if isinstance(obj, Group):
++                    # Find actual command name with original case
++                    matched_name = None
++                    for cmd_name in obj.list_commands(ctx):
++                        if cmd_name.lower() == val.lower():
++                            matched_name = cmd_name
++                            break
++                    if matched_name is not None:
++                        item.value = matched_name
++                        val = matched_name
++
++                if val.lower().startswith(lower_incomplete):
++                    if val not in seen:
++                        seen.add(val)
++                        prio = 0 if val.startswith(incomplete) else 1
++                        filtered.append((prio, item))
++            filtered.sort(key=lambda x: x[0])
++            items = [item for _, item in filtered]
++        return items
+ 
+     def format_completion(self, item: CompletionItem[str]) -> str:
+         """Format a completion item into the form recognized by the

@@ -1,0 +1,33 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..717b223 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -226,6 +226,28 @@ class HelpFormatter:
+         )
+         self.write("\n")
+ 
++    def write_footer(self, text: str, indent_increment: int = 0) -> None:
++        """Writes re-indented footer text into the buffer with an optional
++        additional indentation increment.
++        """
++        if not text or not text.strip():
++            return
++        total_indent = self.current_indent + indent_increment
++        indent = " " * total_indent
++        # Adjust text width based on the total indentation
++        text_width = max(self.width - total_indent, 10)
++        wrapped = wrap_text(
++            text,
++            text_width,
++            initial_indent=indent,
++            subsequent_indent=indent,
++            preserve_paragraphs=True,
++        )
++        if self.buffer:
++            self.write("\n")
++        self.write(wrapped)
++        self.write("\n")
++
+     def write_dl(
+         self,
+         rows: cabc.Iterable[tuple[str, str]],

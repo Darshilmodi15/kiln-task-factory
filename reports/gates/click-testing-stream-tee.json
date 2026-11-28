@@ -1,0 +1,301 @@
+{
+  "task_id": "click-testing-stream-tee",
+  "title": "Stream tee output capture in CliRunner invocation",
+  "module": "testing",
+  "behavior_type": "runner-isolation-feature",
+  "difficulty": "easy",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee",
+  "fail_to_pass_count": 6,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "mutation_score=0.38 (6/16 killed; min_score=0.70, min_mutants=8)",
+  "mutation_score": 0.375,
+  "mutation_killed": 6,
+  "mutation_total": 16,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:23.441427+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-testing-stream-tee -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-testing-stream-tee__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_basic",
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_closed_stream",
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_exception_handling",
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_mixed_stdout_stderr",
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_stderr",
+              "tests/test_feature_click_testing_stream_tee.py::test_runner_stream_tee_with_args_and_options"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 6,
+            "passed": 6,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "mutation_score=0.38 (6/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 6,
+        "survived": 10,
+        "mutation_score": 0.375,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/testing.py": [
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149,
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            181,
+            185,
+            186,
+            438,
+            478,
+            639,
+            702
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/testing.py",
+            "line": 144,
+            "kind": "drop_stmt",
+            "description": "drop `super().__init__()`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 2,
+            "file": "src/click/testing.py",
+            "line": 145,
+            "kind": "drop_stmt",
+            "description": "drop `self._tee_stream = tee_stream`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/testing.py",
+            "line": 146,
+            "kind": "drop_stmt",
+            "description": "drop `self._charset = charset`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/testing.py",
+            "line": 149,
+            "kind": "drop_stmt",
+            "description": "drop `rv = super().write(b)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/testing.py",
+            "line": 150,
+            "kind": "invert_if",
+            "description": "invert `if self._tee_stream is not None`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/testing.py",
+            "line": 152,
+            "kind": "invert_if",
+            "description": "invert `if isinstance(b, (bytes, bytearray))`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/testing.py",
+            "line": 153,
+            "kind": "mutate_str",
+            "description": "mutate str 'replace' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 8,
+            "file": "src/click/testing.py",
+            "line": 155,
+            "kind": "drop_stmt",
+            "description": "drop `data = str(b)`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 9,
+            "file": "src/click/testing.py",
+            "line": 156,
+            "kind": "drop_stmt",
+            "description": "drop `self._tee_stream.write(data)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/testing.py",
+            "line": 157,
+            "kind": "invert_if",
+            "description": "invert `if hasattr(self._tee_stream, \"flush\")`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 11,
+            "file": "src/click/testing.py",
+            "line": 157,
+            "kind": "mutate_str",
+            "description": "mutate str 'flush' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 12,
+            "file": "src/click/testing.py",
+            "line": 158,
+            "kind": "drop_stmt",
+            "description": "drop `self._tee_stream.flush()`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/testing.py",
+            "line": 161,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 14,
+            "file": "src/click/testing.py",
+            "line": 164,
+            "kind": "drop_stmt",
+            "description": "drop `super().flush()`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 15,
+            "file": "src/click/testing.py",
+            "line": 165,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 16,
+            "file": "src/click/testing.py",
+            "line": 167,
+            "kind": "invert_if",
+            "description": "invert `if hasattr(self._tee_stream, \"flush\")`",
+            "killed": false,
+            "status": "survived"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..4d527ea 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -163,6 +163,7 @@ class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):
+         ctx: Context | None = None,
+     ) -> _ValueT_co | None:
+         if value is not None:
++            value = self.sanitize(value, param, ctx)
+             return self.convert(value, param, ctx)
+         return None
+ 
+@@ -176,6 +177,22 @@ class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):
+         .. versionadded:: 2.0
+         """
+ 
++    def sanitize(
++        self, value: _InputT_contra, param: Parameter | None, ctx: Context | None
++    ) -> _InputT_contra:
++        """Sanitize the raw input value before conversion.
++
++        This is called by :meth:`__call__` prior to :meth:`convert`.
++        The default implementation returns the value as-is.
++
++        :param value: The raw input value to sanitize.
++        :param param: The parameter that is using this type. May be ``None``.
++        :param ctx: The current context. May be ``None``.
++
++        .. versionadded:: 8.5.1
++        """
++        return value
++
+     def convert(
+         self, value: _InputT_contra, param: Parameter | None, ctx: Context | None
+     ) -> _ValueT_co:

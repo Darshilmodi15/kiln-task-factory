@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_basic",
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_exception_restoration",
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_multiple_vars",
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_nested",
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_unset",
+ "tests/test_feature_click_runner_env_context.py::test_isolated_env_with_click_command"
+]

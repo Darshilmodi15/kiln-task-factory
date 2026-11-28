@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatting-dl-term-wrap",
+  "title": "Control definition list term wrapping and hanging indentation",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Enhances `HelpFormatter.write_dl()` with options to control whether long definition terms wrap onto new lines or force the description definition to hang indented below the term, improving help text readability for commands with verbose option flags or lengthy argument names.",
+  "api_signature": "HelpFormatter.write_dl(rows, col_max=30, col_spacing=2, wrap_term: bool = False)",
+  "edge_cases": [
+    "Term width exceeding available column width",
+    "Empty term or empty definition strings",
+    "Combined with custom column padding and indentation levels"
+  ]
+}

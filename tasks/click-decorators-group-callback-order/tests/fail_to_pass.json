@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_decorators_group_callback_order.py::test_chain_group_callback_order_after",
+ "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after",
+ "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after_without_command",
+ "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_invalid",
+ "tests/test_feature_click_decorators_group_callback_order.py::test_group_decorator_accepts_order"
+]

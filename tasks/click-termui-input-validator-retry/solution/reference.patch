@@ -1,0 +1,68 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..5aa7db0 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -16,6 +16,7 @@ from . import _compat
+ from ._compat import isatty
+ from ._compat import strip_ansi
+ from .exceptions import Abort
++from .exceptions import BadParameter
+ from .exceptions import UsageError
+ from .globals import resolve_color_default
+ from .types import Choice
+@@ -147,6 +148,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +164,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +179,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -257,6 +261,11 @@ def prompt(
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    if max_attempts is not None and max_attempts <= 0:
++        raise BadParameter(_("Maximum attempts exceeded."))
++
++    attempts = 0
++
+     while True:
+         while True:
+             value = prompt_func(prompt)
+@@ -271,6 +280,9 @@ def prompt(
+         try:
+             result = value_proc(value)
+         except UsageError as e:
++            attempts += 1
++            if max_attempts is not None and attempts >= max_attempts:
++                raise BadParameter(_("Maximum attempts exceeded."))
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
+             continue
+@@ -283,6 +295,9 @@ def prompt(
+                 break
+         if value == value2:
+             return result
++        attempts += 1
++        if max_attempts is not None and attempts >= max_attempts:
++            raise BadParameter(_("Maximum attempts exceeded."))
+         echo(_("Error: The two entered values do not match."), err=err)
+ 
+ 

@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorator-command-group-deprecate",
+  "title": "Add deprecation warning support to command and group decorators",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Enables CLI authors to mark commands or groups as deprecated directly via decorators, emitting standard warnings and adding help annotations.",
+  "api_signature": "def command(name=None, cls=None, deprecated=False, **attrs): ...",
+  "edge_cases": [
+    "Custom deprecation warning messages specified as a string",
+    "Ensuring help text reflects the deprecation status automatically",
+    "Subcommands inheriting deprecation status or functioning independently"
+  ]
+}

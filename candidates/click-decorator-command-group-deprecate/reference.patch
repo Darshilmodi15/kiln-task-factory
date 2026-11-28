@@ -1,0 +1,64 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..baf5d0a 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -161,13 +161,17 @@ def command(
+ # variant: with optional string name, no cls argument provided.
+ @t.overload
+ def command(
+-    name: str | None = ..., cls: None = None, **attrs: t.Any
++    name: str | None = ...,
++    cls: None = None,
++    deprecated: bool | str = ...,
++    **attrs: t.Any,
+ ) -> t.Callable[[_AnyCallable], Command]: ...
+ 
+ 
+ def command(
+     name: str | _AnyCallable | None = None,
+     cls: type[CmdType] | None = None,
++    deprecated: bool | str = False,
+     **attrs: t.Any,
+ ) -> Command | t.Callable[[_AnyCallable], Command | CmdType]:
+     r"""Creates a new :class:`Command` and uses the decorated function as
+@@ -211,6 +215,9 @@ def command(
+         assert cls is None, "Use 'command(cls=cls)(callable)' to specify a class."
+         assert not attrs, "Use 'command(**kwargs)(callable)' to provide arguments."
+ 
++    if deprecated:
++        attrs["deprecated"] = deprecated
++
+     if cls is None:
+         cls = t.cast("type[CmdType]", Command)
+ 
+@@ -286,13 +293,17 @@ def group(
+ # variant: with optional string name, no cls argument provided.
+ @t.overload
+ def group(
+-    name: str | None = ..., cls: None = None, **attrs: t.Any
++    name: str | None = ...,
++    cls: None = None,
++    deprecated: bool | str = ...,
++    **attrs: t.Any,
+ ) -> t.Callable[[_AnyCallable], Group]: ...
+ 
+ 
+ def group(
+     name: str | _AnyCallable | None = None,
+     cls: type[GrpType] | None = None,
++    deprecated: bool | str = False,
+     **attrs: t.Any,
+ ) -> Group | t.Callable[[_AnyCallable], Group | GrpType]:
+     """Creates a new :class:`Group` with a function as callback.  This
+@@ -306,9 +317,9 @@ def group(
+         cls = t.cast("type[GrpType]", Group)
+ 
+     if callable(name):
+-        return command(cls=cls, **attrs)(name)
++        return command(cls=cls, deprecated=deprecated, **attrs)(name)
+ 
+-    return command(name, cls, **attrs)
++    return command(name, cls, deprecated=deprecated, **attrs)
+ 
+ 
+ def _param_memo(f: t.Callable[..., t.Any], param: Parameter) -> None:

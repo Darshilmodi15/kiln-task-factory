@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_basic",
+ "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_no_conflict_with_dash",
+ "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_short_and_long",
+ "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_with_equals",
+ "tests/test_feature_click_parser_custom_flag_prefix.py::test_custom_secondary_prefix_with_value"
+]

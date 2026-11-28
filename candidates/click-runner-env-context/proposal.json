@@ -1,0 +1,17 @@
+{
+  "task_id": "click-runner-env-context",
+  "title": "Add Environment Variable Context Manager to CliRunner",
+  "module": "testing",
+  "behavior_type": "runner-isolation-feature",
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Adds a helper context manager to CliRunner for temporarily setting and unsetting environment variables during command invocation tests.",
+  "api_signature": "class CliRunner: def isolated_env(self, env: typing.Mapping[str, typing.Optional[str]]) -> typing.Iterator[None]: ...",
+  "edge_cases": [
+    "Restoring original environment variables when exceptions occur inside the context",
+    "Explicitly deleting variables when mapped to None",
+    "Nested isolated_env calls overriding parent values correctly"
+  ]
+}

@@ -1,0 +1,76 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..2db0f57 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -34,6 +34,7 @@ from ._utils import FLAG_NEEDS_VALUE
+ from ._utils import UNSET
+ from .exceptions import BadArgumentUsage
+ from .exceptions import BadOptionUsage
++from .exceptions import BadParameter
+ from .exceptions import NoSuchOption
+ from .exceptions import UsageError
+ 
+@@ -133,6 +134,7 @@ class _Option:
+         action: str | None = None,
+         nargs: int = 1,
+         const: t.Any | None = None,
++        transform: t.Callable[[str], t.Any] | None = None,
+     ):
+         self._short_opts = []
+         self._long_opts = []
+@@ -161,12 +163,30 @@ class _Option:
+         self.nargs = nargs
+         self.const = const
+         self.obj = obj
++        self.transform = transform
+ 
+     @property
+     def takes_value(self) -> bool:
+         return self.action in ("store", "append")
+ 
+     def process(self, value: t.Any, state: _ParsingState) -> None:
++        if self.transform is not None and value not in (UNSET, FLAG_NEEDS_VALUE):
++            try:
++                if isinstance(value, cabc.Sequence) and not isinstance(value, (str, bytes)):
++                    value = tuple(
++                        self.transform(v) if isinstance(v, str) else v
++                        for v in value
++                    )
++                elif isinstance(value, str):
++                    value = self.transform(value)
++            except (ValueError, BadParameter) as e:
++                opt_name = (
++                    self._long_opts[0]
++                    if self._long_opts
++                    else (self._short_opts[0] if self._short_opts else self.dest or "option")
++                )
++                raise BadOptionUsage(opt_name, str(e))
++
+         if self.action == "store":
+             state.opts[self.dest] = value  # type: ignore
+         elif self.action == "store_const":
+@@ -270,6 +290,7 @@ class _OptionParser:
+         action: str | None = None,
+         nargs: int = 1,
+         const: t.Any | None = None,
++        transform: t.Callable[[str], t.Any] | None = None,
+     ) -> None:
+         """Adds a new option named `dest` to the parser.  The destination
+         is not inferred (unlike with optparse) and needs to be explicitly
+@@ -280,7 +301,15 @@ class _OptionParser:
+         that is returned from the parser.
+         """
+         opts = [_normalize_opt(opt, self.ctx) for opt in opts]
+-        option = _Option(obj, opts, dest, action=action, nargs=nargs, const=const)
++        option = _Option(
++            obj,
++            opts,
++            dest,
++            action=action,
++            nargs=nargs,
++            const=const,
++            transform=transform,
++        )
+         self._opt_prefixes.update(option.prefixes)
+         for opt in option._short_opts:
+             self._short_opt[opt] = option

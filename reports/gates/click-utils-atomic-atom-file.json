@@ -1,0 +1,336 @@
+{
+  "task_id": "click-utils-atomic-atom-file",
+  "title": "Add atomic file writing context manager helper",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+  "mutation_score": 0.625,
+  "mutation_killed": 10,
+  "mutation_total": 16,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:54:22.359155+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-atomic-atom-file -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-atomic-atom-file__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_binary",
+              "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_creates_directory",
+              "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_error_mode",
+              "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_exception_cleanup",
+              "tests/test_feature_click_utils_atomic_atom_file.py::test_atomic_file_success"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "mutation_score=0.62 (10/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 10,
+        "survived": 6,
+        "mutation_score": 0.625,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/utils.py": [
+            199,
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250,
+            251,
+            252,
+            253,
+            254,
+            255,
+            256,
+            257,
+            258,
+            259,
+            260,
+            261,
+            262,
+            263,
+            264,
+            265,
+            266,
+            267,
+            268,
+            269,
+            270,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/utils.py",
+            "line": 199,
+            "kind": "mutate_str",
+            "description": "mutate str 'contextlib' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/utils.py",
+            "line": 214,
+            "kind": "mutate_str",
+            "description": "mutate str 'w' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 3,
+            "file": "src/click/utils.py",
+            "line": 218,
+            "kind": "drop_stmt",
+            "description": "drop `self.filename = os.fspath(filename)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/utils.py",
+            "line": 219,
+            "kind": "drop_stmt",
+            "description": "drop `self.mode = mode`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/utils.py",
+            "line": 220,
+            "kind": "drop_stmt",
+            "description": "drop `self.encoding = encoding`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/utils.py",
+            "line": 221,
+            "kind": "drop_stmt",
+            "description": "drop `self.errors = errors`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/utils.py",
+            "line": 229,
+            "kind": "invert_if",
+            "description": "invert `if dirname and not os.path.exists(dirname)`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/utils.py",
+            "line": 230,
+            "kind": "flip_bool",
+            "description": "flip `True` -> `False`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 9,
+            "file": "src/click/utils.py",
+            "line": 232,
+            "kind": "flip_boolop",
+            "description": "flip `or` -> `and`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 10,
+            "file": "src/click/utils.py",
+            "line": 238,
+            "kind": "flip_compare",
+            "description": "flip `not in` -> `in`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 11,
+            "file": "src/click/utils.py",
+            "line": 239,
+            "kind": "invert_if",
+            "description": "invert `if self.encoding is not None`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 12,
+            "file": "src/click/utils.py",
+            "line": 240,
+            "kind": "mutate_str",
+            "description": "mutate str 'encoding' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 13,
+            "file": "src/click/utils.py",
+            "line": 241,
+            "kind": "flip_compare",
+            "description": "flip `is not` -> `is`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 14,
+            "file": "src/click/utils.py",
+            "line": 242,
+            "kind": "mutate_str",
+            "description": "mutate str 'errors' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/utils.py",
+            "line": 245,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/utils.py",
+            "line": 253,
+            "kind": "invert_if",
+            "description": "invert `if self._file is not None`",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    }
+  ]
+}

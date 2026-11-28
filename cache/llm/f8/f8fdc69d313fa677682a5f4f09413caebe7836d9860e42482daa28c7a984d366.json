@@ -1,0 +1,15 @@
+{
+  "key": "f8fdc69d313fa677682a5f4f09413caebe7836d9860e42482daa28c7a984d366",
+  "role": {
+    "name": "generator",
+    "provider": "openai_compat",
+    "model": "openai/gpt-oss-20b",
+    "temperature": 0.2,
+    "max_output_tokens": 3200,
+    "base_url": "https://api.groq.com/openai/v1"
+  },
+  "created_at": "2026-11-27T16:04:29.462383+00:00",
+  "system": "",
+  "prompt": "Reply with exactly the word: ready",
+  "response": "ready"
+}

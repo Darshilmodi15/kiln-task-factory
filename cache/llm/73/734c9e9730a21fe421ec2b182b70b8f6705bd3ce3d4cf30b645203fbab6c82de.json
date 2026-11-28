@@ -1,0 +1,15 @@
+{
+  "key": "734c9e9730a21fe421ec2b182b70b8f6705bd3ce3d4cf30b645203fbab6c82de",
+  "role": {
+    "name": "generator",
+    "provider": "openai_compat",
+    "model": "qwen/qwen3.8-27b",
+    "temperature": 0.2,
+    "max_output_tokens": 3600,
+    "base_url": "https://api.groq.com/openai/v1"
+  },
+  "created_at": "2026-11-27T16:02:23.574413+00:00",
+  "system": "",
+  "prompt": "Reply with exactly the word: ready",
+  "response": "ready"
+}

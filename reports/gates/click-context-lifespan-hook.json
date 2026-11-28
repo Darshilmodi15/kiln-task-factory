@@ -1,0 +1,137 @@
+{
+  "task_id": "click-context-lifespan-hook",
+  "title": "Add Context Teardown and Cleanup Registration Hooks",
+  "module": "context",
+  "behavior_type": "context-lifecycle",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook",
+  "fail_to_pass_count": 5,
+  "pass_to_pass_count": 2434,
+  "accepted": false,
+  "rejection_gate": "mutation",
+  "rejection_reason": "too few mutants on patched lines: 4 < 8 required",
+  "mutation_score": 0.0,
+  "mutation_killed": 0,
+  "mutation_total": 4,
+  "name_audit_passed": null,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": null,
+  "solver_classification": null,
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T05:53:08.870866+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0 (reused)",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-context-lifespan-hook -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-context-lifespan-hook__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_args_kwargs_recording",
+              "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_direct_context_manager",
+              "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_exception_does_not_prevent_others",
+              "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_lifo_order",
+              "tests/test_feature_click_context_lifespan_hook.py::test_defer_cleanup_runs_on_exception"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": false,
+      "reason": "too few mutants on patched lines: 4 < 8 required",
+      "flagged": false,
+      "details": {
+        "total_mutants": 4,
+        "killed": 0,
+        "survived": 0,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "mutation_score": 0.0,
+        "touched_lines": {
+          "src/click/core.py": [
+            693,
+            694,
+            695,
+            696,
+            697,
+            698,
+            699,
+            700,
+            701,
+            702,
+            703,
+            704,
+            705,
+            706,
+            707,
+            708,
+            709,
+            710,
+            711,
+            712,
+            713,
+            714,
+            715,
+            716
+          ]
+        },
+        "results": []
+      }
+    }
+  ]
+}

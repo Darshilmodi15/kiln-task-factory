@@ -1,0 +1,17 @@
+{
+  "task_id": "click-prompt-default-display-formatter",
+  "title": "Customizable Prompt Default Value Formatter",
+  "module": "termui",
+  "behavior_type": "prompt-control",
+  "target_files": [
+    "src/click/termui.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Provides a format_default callable parameter on prompt() allowing developers to customize how default values are rendered in prompt bracket strings.",
+  "api_signature": "def prompt(text: str, default: t.Any = None, hide_input: bool = False, confirmation_prompt: bool = False, type: t.Optional[t.Union[ParamType, t.Any]] = None, value_proc: t.Optional[t.Callable[[t.Any], t.Any]] = None, prompt_suffix: str = \": \", show_default: t.Union[bool, str] = True, err: bool = False, show_choices: bool = True, format_default: t.Optional[t.Callable[[t.Any], str]] = None) -> t.Any: ...",
+  "edge_cases": [
+    "format_default returning non-string types.",
+    "Combining show_default=False with a format_default callable.",
+    "Default values being None or complex objects."
+  ]
+}
