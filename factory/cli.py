@@ -12,12 +12,14 @@ from pathlib import Path
 
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
+from .explorer import build_explorer
 from .gates import validate_task
 from .generator import generate_candidates
 from .llm import LLMClient
 from .package import Candidate, measure_test_lists, write_task
 from .repo_map import verify_base_commit_tag
 from .report import build_html_report
+from .server import run_server
 
 
 def cmd_package(args, cfg) -> int:
@@ -84,11 +86,12 @@ def _finalize_reports(
         tag_verification=tag_info,
         all_repairs=all_repairs,
     )
+    explorer_path = build_explorer(cfg)
     _print_selection(selection, sel_path)
     stats_str = f"  llm stats: {client.stats}" if client else ""
     print(
         f"rejections: {rej_path}  repairs: {rep_path} ({len(all_repairs)})  "
-        f"html: {html_path}  elapsed: {elapsed_sec:.1f}s{stats_str}"
+        f"html: {html_path}  explorer: {explorer_path}  elapsed: {elapsed_sec:.1f}s{stats_str}"
     )
     return selection
 
@@ -372,6 +375,19 @@ def cmd_models(args, cfg) -> int:
     return 0 if ok else 1
 
 
+def cmd_explorer(args, cfg) -> int:
+    """Build the self-contained offline results explorer (default: docs/index.html)."""
+    out_path = Path(args.out).resolve() if args.out else None
+    dest = build_explorer(cfg, out_path=out_path)
+    print(f"explorer built: {dest} ({dest.stat().st_size:,} bytes)")
+    return 0
+
+
+def cmd_serve(args, cfg) -> int:
+    """Start the localhost-only (127.0.0.1) live dashboard with a fixed command allowlist."""
+    return run_server(cfg, port=args.port)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="factory", description="Click Task Factory")
     parser.add_argument("--config", type=Path, default=None)
@@ -427,6 +443,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-fetch", action="store_true")
     p.add_argument("--reuse-nop-flake", action="store_true")
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("explorer", help="build self-contained static HTML explorer (docs/index.html)")
+    p.add_argument("--out", default=None, help="output HTML path (default: <out-dir>/docs/index.html)")
+    p.set_defaults(func=cmd_explorer)
+
+    p = sub.add_parser("serve", help="start localhost-only (127.0.0.1) dashboard with allowlisted run buttons")
+    p.add_argument("--port", type=int, default=8765)
+    p.set_defaults(func=cmd_serve)
 
     args = parser.parse_args(argv)
     cfg = load_config(args.config, out_dir=args.out_dir)

@@ -92,7 +92,7 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 uv tool install "harbor==0.25.0"
 uv sync --python 3.12 && uv pip install pytest==8.4.1
 
-# Run all 21 offline unit tests
+# Run all 24 offline unit tests
 .venv/bin/python -m pytest -q tests_factory
 
 # Live run (requires GEMINI_API_KEY in env or local .env — never commit .env)
@@ -108,7 +108,24 @@ harbor run -p tasks/click-regex-param-type -a nop    -k 1 -o jobs/check-nop    -
 harbor run -p tasks/click-regex-param-type -a oracle -k 1 -o jobs/check-oracle --no-delete -y
 ```
 
-Open [reports/report.html](reports/report.html) in any browser for the visual funnel, diversity grid, pairwise similarity matrices, repair diff, and 43-item rejection log.
+## Interactive Results Explorer & Local Live Dashboard
+
+### Layer 1: Self-Contained Static Explorer (`docs/index.html`, GitHub Pages + Offline)
+
+Open [docs/index.html](docs/index.html) directly in any browser (works offline via `file://` with zero external scripts, fonts, or images) or enable **GitHub Pages** (`Settings → Pages → Branch: main, Folder: /docs`).
+
+It is generated automatically from `reports/` and `tasks/` at the end of `factory run`, `factory revalidate`, and `factory select` (or on demand with `factory explorer`), so numbers never drift out of sync. It displays recorded evidence across 7 tabs (**Overview**, **Tasks**, **Rejections**, **Repairs**, **Variation**, **Mutants**, **Reproduce**) and executes nothing in the browser.
+
+### Layer 2: Localhost Live Runner (`factory serve`, Optional)
+
+To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output:
+
+```bash
+factory serve --port 8765
+# Open http://127.0.0.1:8765/
+```
+
+Security guarantees: binds strictly to `127.0.0.1` (refuses non-loopback hosts), executes with `shell=False`, and allows **only** a fixed command allowlist (`nop`/`oracle` for the 5 selected tasks, `--quick` offline replay, and `pytest tests_factory`).
 
 ---
 
@@ -121,12 +138,14 @@ Open [reports/report.html](reports/report.html) in any browser for the visual fu
 ├── config.toml                 # Repo & pinned upstream commit, model roles, seed, gate thresholds (NO secrets)
 ├── pyproject.toml              # Package metadata & `factory` CLI entrypoint
 ├── factory/                    # Pipeline source (cli, config, repo_map, generator, blocks, package,
-│                               # harbor, gates, mutation, novelty, audit, spec_check, diversity, similarity, report)
+│                               # harbor, gates, mutation, novelty, audit, spec_check, diversity, similarity,
+│                               # report, explorer, server)
+├── docs/                       # GitHub Pages / offline static results explorer (docs/index.html)
 ├── tasks/                      # Generated Harbor 0.25.x task packages
 ├── candidates/                 # Raw generator proposals, instructions, patches & tests
 ├── cache/llm/                  # Content-addressed normalized LLM response cache for offline replay
 ├── reports/                    # report.html, selection.json, rejections.json, repairs.json, models.json, gates/
-├── tests_factory/              # 21 offline unit tests
+├── tests_factory/              # 24 offline unit tests
 ├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations, development iterations & analysis
 └── README.md                   # This file
 ```

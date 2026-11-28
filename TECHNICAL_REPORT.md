@@ -104,7 +104,10 @@ Cloned the committed repository into an empty temporary directory (`/private/tmp
   - Wall time: **1,506.9s (~25 min 7s)**
   - LLM stats: **`144` cache hits, `0` API calls, `0` retries**
   - Result: `FULL COUNTS MATCH: True`, `FULL SELECTED MATCH: True`, `FULL REJECTIONS MATCH: True (43)`, `FULL SIMILARITY MATCH: True`
-- **Offline Unit Tests:** `21 passed` in `tests_factory/`.
+- **Offline Unit Tests:** `24 passed` in `tests_factory/` (including explorer HTML/JSON validation and localhost-only allowlist security tests).
+- **Interactive Results Explorer & Local Dashboard:**
+  - **Static Explorer (`docs/index.html`, built by `factory/explorer.py`):** Single self-contained offline HTML file (178 KB, zero external scripts/fonts/images, navy & amber theme) generated automatically from `reports/` and `tasks/` at the end of every run. Covers Overview, Tasks, Rejections, Repairs, Variation, Mutants (line-by-line), and Reproduce (copy buttons). Verified via Node.js JS syntax + full 7-panel render check with zero errors.
+  - **Localhost Live Runner (`factory serve`, implemented in `factory/server.py`):** Stdlib `ThreadingHTTPServer` bound strictly to `127.0.0.1`, exposing Server-Sent Events (`/api/run`) restricted to a fixed allowlist (`nop`/`oracle` on the 5 selected tasks, `--quick` replay, and `pytest tests_factory`) with `shell=False`.
 
 ---
 
