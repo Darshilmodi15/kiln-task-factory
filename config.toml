@@ -59,3 +59,11 @@ mutation_max_mutants = 16
 mutation_min_score = 0.70
 max_instruction_repairs = 2
 solver_max_harness_retries = 2
+
+[explorer]
+# Paste your recorded YouTube / Loom / Drive demo URL here and run `factory explorer` to link it live.
+demo_video_url = ""
+github_repo = "https://github.com/Darshilmodi15/kiln-task-factory"
+github_author = "Darshil Modi"
+github_handle = "Darshilmodi15"
+github_profile = "https://github.com/Darshilmodi15"

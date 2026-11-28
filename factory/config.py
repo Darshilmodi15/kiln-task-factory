@@ -55,6 +55,7 @@ class Config:
     jobs_dir: Path
     flake_runs: int
     gates: GatesConfig = field(default_factory=GatesConfig)
+    explorer: dict = field(default_factory=dict)
 
     @property
     def tasks_dir(self) -> Path:
@@ -149,4 +150,5 @@ def load_config(path: Path | None = None, out_dir: Path | None = None) -> Config
             max_instruction_repairs=int(g.get("max_instruction_repairs", 2)),
             solver_max_harness_retries=int(g.get("solver_max_harness_retries", 2)),
         ),
+        explorer=dict(data.get("explorer", {})),
     )

@@ -265,12 +265,12 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
     selected_count = int(counts.get("selected", len(selected_tasks)))
 
     funnel = [
-        {"stage": "Proposed", "count": total, "note": "Two-wave LLM feature proposals across Click modules"},
+        {"stage": "Proposed", "count": total, "note": "Two-wave LLM feature proposals across 13 Click areas"},
         {"stage": "Synthesized", "count": synthesized, "note": f"-{rej_by_gate.get('synthesis', 0)} patch/synthesis failures"},
         {"stage": "Packaged & Harbor Verified", "count": after_nop_flake, "note": f"-{rej_by_gate.get('packaging', 0)} packaging/test failures; nop=0.0, oracle=1.0, 3x flake"},
         {"stage": "Mutation Gate (>=8, >=70%)", "count": after_mutation, "note": f"-{rej_by_gate.get('mutation', 0)} below 8 mutants or <70% kill rate"},
-        {"stage": "Novelty & Name Audit", "count": passed_hard, "note": f"-{rej_by_gate.get('novelty', 0)} upstream/API duplicates; -{rej_by_gate.get('name_audit', 0)} name audit"},
-        {"stage": "Selected Final Set", "count": selected_count, "note": f"{counts.get('distinct_modules_selected', 0)} distinct modules, {counts.get('distinct_behaviors_selected', 0)} behavior types (+{len(reserve_tasks)} reserves)"},
+        {"stage": "Novelty, Name & Lint", "count": passed_hard, "note": f"-{rej_by_gate.get('novelty', 0)} API duplicate; 0 leaks, 0 hedging/markers"},
+        {"stage": "Selected Final Set", "count": selected_count, "note": f"{counts.get('distinct_modules_selected', 0)} distinct modules, {counts.get('distinct_behaviors_selected', 0)} behaviors (+{len(reserve_tasks)} reserves)"},
     ]
 
     timestamps = [t["validated_at"] for t in selected_tasks + reserve_tasks if t.get("validated_at")]
@@ -279,6 +279,7 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
     tag_info = selection.get("base_tag_verification") or {}
     gen_role = cfg.llm.roles.get("generator")
     sol_role = cfg.llm.roles.get("solver")
+    exp_cfg = getattr(cfg, "explorer", None) or {}
 
     reproduce = {
         "quick_replay": (
@@ -331,6 +332,13 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
             "distinct_modules_hard_constraint_met": bool(
                 selection.get("distinct_modules_hard_constraint_met", False)
             ),
+            "demo_video_url": str(exp_cfg.get("demo_video_url", "") or ""),
+            "github_repo": str(
+                exp_cfg.get("github_repo", "https://github.com/Darshilmodi15/kiln-task-factory")
+            ),
+            "github_author": str(exp_cfg.get("github_author", "Darshil Modi")),
+            "github_handle": str(exp_cfg.get("github_handle", "Darshilmodi15")),
+            "github_profile": str(exp_cfg.get("github_profile", "https://github.com/Darshilmodi15")),
             "logo_data_uri": _load_logo_data_uri(cfg.root),
         },
         "counts": counts,
@@ -358,7 +366,6 @@ def _safe_json_for_html(data: Any) -> str:
 def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> str:
     """Render a completely self-contained HTML explorer (navy & amber theme, zero external deps)."""
     logo_uri = (data.get("meta") or {}).get("logo_data_uri")
-    # Avoid duplicating the base64 blob inside JSON payload when already embedded in HTML
     data_copy = dict(data)
     meta_copy = dict(data.get("meta") or {})
     meta_copy.pop("logo_data_uri", None)
@@ -371,9 +378,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         if live_mode
         else "Kiln: Click Task Factory — Results Explorer"
     )
-    favicon_href = logo_uri if logo_uri else f"data:image/svg+xml,{FALLBACK_FAVICON_SVG}"
+    favicon_href = f"data:image/svg+xml,{FALLBACK_FAVICON_SVG}"
+    logo_js = json.dumps(logo_uri or "")
     header_brand = (
-        f'<img src="{logo_uri}" alt="Kiln logo" class="brand-logo">'
+        '<img alt="Kiln logo" class="brand-logo js-kiln-logo">'
+        if logo_uri
+        else '<span class="brand-dot"></span>'
+    )
+    poster_logo_html = (
+        '<img alt="Kiln" class="poster-logo js-kiln-logo">'
         if logo_uri
         else '<span class="brand-dot"></span>'
     )
@@ -405,6 +418,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     --muted: #475569;
     --ok-bg: #dcfce7;
     --ok-fg: #166534;
+    --ok-bar: #16a34a;
     --warn-bg: #fef3c7;
     --warn-fg: #92400e;
     --bad-bg: #fee2e2;
@@ -425,10 +439,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   a {{ color: var(--navy-700); }}
   .topbar {{
-    background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+    background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 58%, var(--navy-800) 100%);
     color: #f8fafc;
     border-bottom: 3px solid var(--amber-400);
-    padding: 18px 18px 0 18px;
+    padding: 18px 20px 0 20px;
   }}
   .topbar-inner {{
     max-width: 1280px;
@@ -438,40 +452,45 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    padding-bottom: 14px;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
   }}
   .brand {{
-    min-width: 0;
-    flex: 1 1 280px;
-  }}
-  .brand h1 {{
-    margin: 0;
-    font-size: 22px;
-    letter-spacing: -0.02em;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    overflow-wrap: anywhere;
+    gap: 14px;
+    min-width: 0;
+    flex: 1 1 320px;
   }}
   .brand-logo {{
-    height: 34px;
+    height: 54px;
     width: auto;
-    border-radius: 6px;
-    display: inline-block;
-    background: rgba(255,255,255,0.06);
-    padding: 2px 4px;
+    border-radius: 12px;
+    display: block;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    padding: 4px;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
+    flex-shrink: 0;
   }}
   .brand-dot {{
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
     background: var(--amber-400);
     display: inline-block;
     flex-shrink: 0;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+  }}
+  .brand-text {{ min-width: 0; }}
+  .brand h1 {{
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
   }}
   .brand-sub {{
     margin: 4px 0 0 0;
@@ -479,41 +498,61 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     color: #cbd5e1;
     overflow-wrap: anywhere;
   }}
-  .provenance-pill {{
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    color: var(--amber-300);
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+  .header-actions {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
   }}
-  .provenance-pill strong {{ color: #fff; }}
-  .provenance-pill code {{
-    color: #fef3c7;
-    font-family: var(--mono);
-    font-size: 11px;
-    overflow-wrap: anywhere;
+  .hdr-btn {{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    white-space: nowrap;
+  }}
+  .hdr-btn:hover {{
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+  }}
+  .hdr-btn-amber {{
+    background: linear-gradient(135deg, var(--amber-500), var(--amber-400));
+    border-color: var(--amber-300);
+    color: var(--navy-950);
+  }}
+  .hdr-btn-amber:hover {{
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-300));
+    border-color: #fde68a;
   }}
   .tabs {{
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    margin-top: 4px;
+    margin-top: 2px;
   }}
   .tab-btn {{
     appearance: none;
     border: none;
     background: transparent;
     color: #cbd5e1;
-    padding: 9px 13px;
+    padding: 10px 15px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     border-radius: 8px 8px 0 0;
     border-bottom: 3px solid transparent;
     transition: background 0.12s, color 0.12s;
+    white-space: nowrap;
   }}
   .tab-btn:hover {{
     background: rgba(255, 255, 255, 0.08);
@@ -526,11 +565,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .tab-badge {{
     display: inline-block;
-    margin-left: 5px;
-    padding: 1px 6px;
+    margin-left: 6px;
+    padding: 1px 7px;
     border-radius: 999px;
     font-size: 11px;
-    background: rgba(255,255,255,0.14);
+    background: rgba(255, 255, 255, 0.15);
     color: #e2e8f0;
   }}
   .tab-btn.active .tab-badge {{
@@ -540,7 +579,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .container {{
     max-width: 1280px;
     margin: 0 auto;
-    padding: 20px 18px 44px 18px;
+    padding: 20px 20px 88px 20px;
   }}
   .panel {{ display: none; }}
   .panel.active {{ display: block; }}
@@ -588,7 +627,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .kpi-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
     gap: 12px;
     margin-bottom: 20px;
   }}
@@ -598,7 +637,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-top: 3px solid var(--navy-800);
     border-radius: 10px;
     padding: 14px 16px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   }}
   .kpi.accent {{ border-top-color: var(--amber-500); }}
   .kpi-val {{
@@ -616,10 +655,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .card {{
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px 18px;
+    border-radius: 12px;
+    padding: 18px 20px;
     margin-bottom: 18px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     max-width: 100%;
     overflow-wrap: anywhere;
   }}
@@ -638,60 +677,103 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     font-size: 14px;
     color: var(--navy-800);
   }}
-  .funnel-row {{
+  .charts-grid {{
     display: grid;
-    grid-template-columns: 200px 1fr 270px;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }}
+  @media (max-width: 960px) {{
+    .charts-grid {{ grid-template-columns: 1fr; }}
+  }}
+  .chart-wrap {{
+    width: 100%;
+    overflow-x: auto;
+  }}
+  .svg-chart {{
+    width: 100%;
+    height: auto;
+    display: block;
+  }}
+  .donut-layout {{
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
+    justify-content: center;
+    gap: 18px;
   }}
-  @media (max-width: 820px) {{
-    .funnel-row {{ grid-template-columns: 1fr; gap: 4px; }}
+  .donut-legend {{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 175px;
+    flex: 1 1 175px;
   }}
-  .funnel-label {{ font-size: 13px; font-weight: 700; color: var(--navy-900); }}
-  .funnel-track {{
-    background: #e2e8f0;
-    border-radius: 7px;
-    height: 28px;
-    overflow: hidden;
-  }}
-  .funnel-fill {{
-    height: 100%;
-    background: linear-gradient(90deg, var(--navy-800), var(--navy-600));
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
+  .legend-item {{
     display: flex;
     align-items: center;
-    padding-left: 10px;
-    min-width: 44px;
-    border-radius: 7px;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--navy-900);
+    transition: border-color 0.12s, background 0.12s;
   }}
-  .funnel-fill.final {{
-    background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
-    color: var(--navy-950);
+  .legend-item:hover {{
+    border-color: var(--amber-500);
+    background: var(--amber-50);
   }}
-  .funnel-note {{ font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }}
+  .legend-dot {{
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+  }}
+  .legend-left {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .bar-legend {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }}
+  .bar-legend span {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }}
   .meta-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
   }}
   .meta-item {{
     background: #f8fafc;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     font-size: 12px;
     overflow-wrap: anywhere;
   }}
-  .meta-item .k {{ color: var(--muted); display: block; font-weight: 600; }}
-  .meta-item .v {{ color: var(--navy-900); font-family: var(--mono); overflow-wrap: anywhere; }}
+  .meta-item .k {{ color: var(--muted); display: block; font-weight: 600; margin-bottom: 2px; }}
+  .meta-item .v {{ color: var(--navy-900); font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }}
   .task-cards {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     align-items: stretch;
   }}
   .task-card {{
@@ -706,7 +788,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 10px;
     padding: 14px;
     cursor: pointer;
-    transition: border-color 0.12s, transform 0.1s;
+    transition: border-color 0.12s, transform 0.1s, box-shadow 0.12s;
     text-align: left;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -714,6 +796,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .task-card:hover {{
     border-color: var(--navy-600);
     transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
   }}
   .task-card.selected-card {{
     border-color: var(--amber-500);
@@ -755,11 +838,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border: 1px solid var(--border);
     background: #f8fafc;
     color: var(--navy-900);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }}
   .subtab-btn.active {{
     background: var(--navy-900);
@@ -843,7 +927,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   th, td {{
     border: 1px solid var(--border);
-    padding: 8px 10px;
+    padding: 9px 11px;
     text-align: left;
     vertical-align: top;
     overflow-wrap: anywhere;
@@ -853,8 +937,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     color: #f8fafc;
     font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
   }}
   tr:nth-child(even) td {{ background: #f8fafc; }}
+  .rej-table td.col-tid {{ min-width: 220px; width: 240px; font-weight: 700; }}
+  .rej-table td.col-mod {{ min-width: 155px; width: 165px; }}
+  .rej-table td.col-gate {{ width: 120px; min-width: 112px; white-space: nowrap; }}
+  .rej-table td.col-reason {{ min-width: 280px; }}
   .filter-bar {{
     display: flex;
     flex-wrap: wrap;
@@ -874,11 +963,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border: 1px solid #cbd5e1;
     background: #fff;
     color: var(--navy-900);
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }}
   .filter-pill.active {{
     background: var(--navy-900);
@@ -921,6 +1011,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }}
   .btn:hover:not(:disabled) {{ background: var(--navy-700); }}
   .btn-amber {{
@@ -929,6 +1020,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     color: var(--navy-950);
   }}
   .btn-amber:hover:not(:disabled) {{ background: var(--amber-400); }}
+  .btn-soft {{
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: var(--navy-900);
+  }}
+  .btn-soft:hover:not(:disabled) {{ background: var(--amber-50); border-color: var(--amber-500); }}
   .btn-danger {{
     background: #991b1b;
     border-color: #7f1d1d;
@@ -942,7 +1039,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     cursor: not-allowed;
   }}
   .static-run-note {{
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
     font-weight: 500;
   }}
@@ -974,22 +1071,407 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .mono {{ font-family: var(--mono); }}
   .muted {{ color: var(--muted); font-size: 12.5px; }}
-  .footer {{
-    margin-top: 28px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
+  /* FAQ Accordion */
+  .faq-item {{
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }}
+  .faq-q {{
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: none;
+    padding: 14px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy-900);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }}
+  .faq-q:hover {{ background: var(--amber-50); }}
+  .faq-chev {{
     font-size: 12px;
+    color: var(--amber-600);
+    transition: transform 0.15s;
+    flex-shrink: 0;
+  }}
+  .faq-item.open .faq-chev {{ transform: rotate(180deg); }}
+  .faq-a {{
+    display: none;
+    padding: 12px 16px 15px 16px;
+    font-size: 13.5px;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    line-height: 1.6;
+  }}
+  .faq-item.open .faq-a {{ display: block; }}
+  /* Footer */
+  .footer {{
+    margin-top: 32px;
+    padding: 18px 20px;
+    background: var(--navy-950);
+    color: #cbd5e1;
+    border-radius: 12px;
+    border-top: 3px solid var(--amber-400);
+    font-size: 12.5px;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 8px 16px;
-    max-width: 100%;
+    align-items: center;
+    gap: 12px 20px;
+  }}
+  .footer a {{
+    color: var(--amber-300);
+    text-decoration: none;
+    font-weight: 700;
+  }}
+  .footer a:hover {{ text-decoration: underline; }}
+  .footer-links {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }}
+
+  /* Floating Dismissible Demo Video Card (bottom-left) */
+  .demo-float {{
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    width: 288px;
+    background: var(--navy-950);
+    color: #f8fafc;
+    border-radius: 14px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: 0 14px 36px rgba(7, 16, 33, 0.35);
+    overflow: hidden;
+    z-index: 900;
+    transition: transform 0.2s, opacity 0.2s;
+  }}
+  .demo-float.hidden {{
+    display: none;
+  }}
+  .demo-close {{
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(7, 16, 33, 0.78);
+    color: #f8fafc;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .demo-close:hover {{ background: rgba(220, 38, 38, 0.9); border-color: #fca5a5; }}
+  .demo-poster {{
+    position: relative;
+    height: 148px;
+    background:
+      radial-gradient(circle at 80% 25%, rgba(245, 158, 11, 0.32), transparent 55%),
+      radial-gradient(circle at 18% 85%, rgba(37, 99, 235, 0.35), transparent 55%),
+      linear-gradient(135deg, #050b18 0%, #0b162c 60%, #172a4f 100%);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+  }}
+  .demo-poster::before {{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }}
+  .poster-top {{
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .poster-logo {{
+    height: 28px;
+    width: auto;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.08);
+    padding: 2px;
+  }}
+  .poster-tag {{
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--amber-300);
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }}
+  .poster-play {{
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--amber-500), var(--amber-400));
+    color: var(--navy-950);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    padding-left: 3px;
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.22);
+    z-index: 2;
+    transition: transform 0.14s;
+  }}
+  .demo-poster:hover .poster-play {{
+    transform: translate(-50%, -50%) scale(1.08);
+  }}
+  .poster-bottom {{
+    position: relative;
+    z-index: 2;
+  }}
+  .poster-title {{
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+  }}
+  .poster-sub {{
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }}
+  .demo-bar {{
+    padding: 9px 12px;
+    background: #0d1a33;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+  }}
+  /* Demo Video Modal */
+  .modal-backdrop {{
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 16, 33, 0.72);
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }}
+  .modal-backdrop.open {{ display: flex; }}
+  .modal-card {{
+    width: 100%;
+    max-width: 620px;
+    background: var(--navy-950);
+    color: #f8fafc;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  }}
+  .modal-poster-lg {{
+    height: 250px;
+    padding: 22px;
+  }}
+  .modal-poster-lg .poster-play {{
+    width: 68px;
+    height: 68px;
+    font-size: 24px;
+  }}
+  .modal-body {{
+    padding: 18px 22px 22px 22px;
+    background: #0f1d38;
+  }}
+  .modal-body h3 {{ margin: 0 0 8px 0; color: #fff; font-size: 18px; }}
+  .modal-body p {{ margin: 0 0 14px 0; color: #cbd5e1; font-size: 13.5px; }}
+  .modal-actions {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
+
+  /* Floating Bottom-Right Ask Kiln Assistant */
+  .ask-fab {{
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 950;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 2px solid var(--amber-300);
+    background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(7, 16, 33, 0.34);
+    transition: transform 0.14s, box-shadow 0.14s;
+  }}
+  .ask-fab:hover {{
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(7, 16, 33, 0.42);
+  }}
+  .ask-fab-dot {{
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--amber-400);
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.28);
+  }}
+  .ask-drawer {{
+    position: fixed;
+    right: 22px;
+    bottom: 80px;
+    width: 390px;
+    max-width: calc(100vw - 28px);
+    height: 520px;
+    max-height: calc(100vh - 110px);
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(7, 16, 33, 0.28);
+    z-index: 960;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }}
+  .ask-drawer.open {{ display: flex; }}
+  .ask-head {{
+    background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+    color: #fff;
+    padding: 13px 15px;
+    border-bottom: 2px solid var(--amber-400);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }}
+  .ask-head-title {{ font-size: 14px; font-weight: 800; }}
+  .ask-head-sub {{ font-size: 11px; color: #cbd5e1; }}
+  .ask-close {{
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+  }}
+  .ask-close:hover {{ background: rgba(255,255,255,0.22); }}
+  .ask-msgs {{
+    flex: 1;
+    overflow-y: auto;
+    padding: 13px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }}
+  .ask-msg {{
+    max-width: 92%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12.8px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }}
-  .footer span {{
+  .ask-msg.bot {{
+    align-self: flex-start;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }}
+  .ask-msg.user {{
+    align-self: flex-end;
+    background: var(--navy-900);
+    color: #ffffff;
+  }}
+  .ask-msg code {{
+    background: #e2e8f0;
+    color: var(--navy-950);
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }}
+  .ask-jump {{
+    display: inline-block;
+    margin-top: 7px;
+    margin-right: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--amber-100);
+    border: 1px solid #fcd34d;
+    color: var(--navy-950);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }}
+  .ask-jump:hover {{ background: var(--amber-300); }}
+  .ask-chips {{
+    padding: 8px 12px;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }}
+  .ask-chip {{
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--navy-900);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }}
+  .ask-chip:hover {{
+    border-color: var(--amber-500);
+    background: var(--amber-50);
+  }}
+  .ask-form {{
+    display: flex;
+    gap: 7px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+  }}
+  .ask-input {{
+    flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
+    padding: 8px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+  }}
+  @media (max-width: 680px) {{
+    .demo-float {{ display: none; }}
+    .brand-logo {{ height: 44px; }}
   }}
 </style>
 </head>
@@ -998,43 +1480,109 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   <div class="topbar-inner">
     <div class="brand-row">
       <div class="brand">
-        <h1>{header_brand}<span>Kiln: Click Task Factory</span></h1>
-        <p class="brand-sub" id="brand-sub"></p>
+        {header_brand}
+        <div class="brand-text">
+          <h1>Kiln: Click Task Factory</h1>
+          <p class="brand-sub" id="brand-sub"></p>
+        </div>
       </div>
-      <div class="provenance-pill" id="provenance-pill"></div>
+      <div class="header-actions" id="header-actions"></div>
     </div>
     <nav class="tabs" id="tab-nav"></nav>
   </div>
 </header>
 
 <main class="container">
-  <div class="notice-bar" id="notice-bar"></div>
+  <div class="notice-bar" id="notice-bar" style="display:none"></div>
   <section class="panel" id="panel-overview"></section>
   <section class="panel" id="panel-tasks"></section>
   <section class="panel" id="panel-rejections"></section>
-  <section class="panel" id="panel-repairs"></section>
-  <section class="panel" id="panel-variation"></section>
-  <section class="panel" id="panel-mutants"></section>
+  <section class="panel" id="panel-quality"></section>
   <section class="panel" id="panel-reproduce"></section>
+  <section class="panel" id="panel-faq"></section>
   <section class="panel" id="panel-live"></section>
   <footer class="footer" id="footer"></footer>
 </main>
+
+<!-- Dismissible Floating Demo Video Preview Card -->
+<aside class="demo-float" id="demo-float" aria-label="Demo video preview">
+  <button class="demo-close" id="demo-float-close" title="Dismiss preview" aria-label="Dismiss demo video preview">&times;</button>
+  <div class="demo-poster" id="demo-float-poster" role="button" tabindex="0">
+    <div class="poster-top">
+      {poster_logo_html}
+      <span class="poster-tag" id="demo-float-tag">Demo Video Space</span>
+    </div>
+    <div class="poster-play" aria-hidden="true">&#9654;</div>
+    <div class="poster-bottom">
+      <div class="poster-title">Kiln Walkthrough Demo</div>
+      <div class="poster-sub" id="demo-float-sub">50 candidates &rarr; 5 verified Click tasks</div>
+    </div>
+  </div>
+  <div class="demo-bar">
+    <span id="demo-bar-label">Video slot ready &middot; click to preview</span>
+    <span style="color:var(--amber-300);font-weight:700" id="demo-bar-cta">Open &rarr;</span>
+  </div>
+</aside>
+
+<!-- Demo Video Modal -->
+<div class="modal-backdrop" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+  <div class="modal-card">
+    <div class="demo-poster modal-poster-lg" id="demo-modal-poster">
+      <div class="poster-top">
+        {poster_logo_html}
+        <span class="poster-tag" id="demo-modal-tag">Demo Video Space &middot; Placeholder</span>
+      </div>
+      <div class="poster-play" aria-hidden="true">&#9654;</div>
+      <div class="poster-bottom">
+        <div class="poster-title" style="font-size:20px" id="demo-modal-title">Kiln: Click Task Factory — Demo Walkthrough</div>
+        <div class="poster-sub" style="font-size:13px">End-to-end 6-gate validation, Trust Cards, and offline zero-key Docker replay</div>
+      </div>
+    </div>
+    <div class="modal-body" id="demo-modal-body"></div>
+  </div>
+</div>
+
+<!-- Floating Bottom-Right Ask Kiln Assistant -->
+<button class="ask-fab" id="ask-fab" aria-label="Open Kiln Evidence Assistant">
+  <span class="ask-fab-dot"></span>
+  <span>Ask Kiln</span>
+</button>
+<section class="ask-drawer" id="ask-drawer" aria-label="Kiln Evidence Assistant">
+  <div class="ask-head">
+    <div>
+      <div class="ask-head-title">Ask Kiln — Judge Q&amp;A</div>
+      <div class="ask-head-sub">Offline &middot; Grounded in recorded evidence (0 API keys)</div>
+    </div>
+    <button class="ask-close" id="ask-close" aria-label="Close assistant">&times;</button>
+  </div>
+  <div class="ask-msgs" id="ask-msgs"></div>
+  <div class="ask-chips" id="ask-chips"></div>
+  <form class="ask-form" id="ask-form">
+    <input class="ask-input" id="ask-input" type="text" placeholder="Ask about a task, gate, tamper, or replay..." autocomplete="off">
+    <button class="btn btn-amber" type="submit">Ask</button>
+  </form>
+</section>
 
 <script id="explorer-data" type="application/json">{payload}</script>
 <script>
 (function() {{
   "use strict";
   const LIVE_MODE = {live_flag};
+  const LOGO_URI = {logo_js};
   const DATA = JSON.parse(document.getElementById("explorer-data").textContent);
+  if (LOGO_URI) {{
+    const ico = document.querySelector("link[rel='icon']");
+    if (ico) ico.href = LOGO_URI;
+    document.querySelectorAll(".js-kiln-logo").forEach(function(img) {{ img.src = LOGO_URI; }});
+  }}
 
   const TABS = [
     {{ id: "overview", label: "Overview" }},
     {{ id: "tasks", label: "Tasks", badge: String(DATA.selected.length) }},
     {{ id: "rejections", label: "Rejections", badge: String(DATA.rejections.length) }},
-    {{ id: "repairs", label: "Repairs", badge: String(DATA.repairs.length) }},
-    {{ id: "variation", label: "Variation" }},
-    {{ id: "mutants", label: "Mutants" }},
-    {{ id: "reproduce", label: "Reproduce" }}
+    {{ id: "quality", label: "Quality & Proofs" }},
+    {{ id: "reproduce", label: "Reproduce" }},
+    {{ id: "faq", label: "FAQ" }}
   ];
   if (LIVE_MODE) {{
     TABS.push({{ id: "live", label: "Live Run", badge: "local" }});
@@ -1047,9 +1595,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     includeReserves: false,
     rejSearch: "",
     rejGate: "all",
+    qualitySubtab: "mutants",
     mutantTaskId: (DATA.selected[0] && DATA.selected[0].task_id) || "",
     mutantFilter: "all",
     recordedMode: "nop",
+    openFaq: 0,
     liveSource: null,
     activeJob: null,
     recentRuns: [],
@@ -1174,19 +1724,30 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
 
   function renderHeader() {{
-    const m = DATA.meta;
+    const m = DATA.meta || {{}};
     document.getElementById("brand-sub").textContent =
-      m.repo + " @ " + m.base_tag + " (" + String(m.base_commit || "").slice(0, 10) +
-      ")  |  Harbor 0.25.0  |  Seed " + m.seed;
+      "Automated Harbor 0.25.0 Benchmark Tasks for " + m.repo + " " + m.base_tag +
+      "  ·  0 Hand-Edits  ·  Offline Reproducible";
 
-    document.getElementById("provenance-pill").innerHTML = LIVE_MODE
-      ? '<strong>Localhost Live Runner</strong> &middot; Fixed command allowlist &middot; Recorded run: <strong>' + esc(m.run_date) + '</strong>'
-      : '<strong>Recorded Evidence</strong> &middot; Run date: <strong>' + esc(m.run_date) + '</strong><br>Reproduce: <code>' + esc(m.source_command) + '</code>';
+    const ghRepo = m.github_repo || "https://github.com/Darshilmodi15/kiln-task-factory";
+    const ghProfile = m.github_profile || "https://github.com/Darshilmodi15";
+    const ghAuthor = m.github_author || "Darshil Modi";
+    const ghHandle = m.github_handle || "Darshilmodi15";
 
-    document.getElementById("notice-bar").innerHTML = LIVE_MODE
-      ? '<span><strong>Local Dashboard Mode:</strong> Showing recorded results from <strong>' + esc(m.run_date) + '</strong>. Use the <strong>Live Run</strong> tab (or task buttons) to run allowlisted Harbor <code>nop</code>/<code>oracle</code> checks locally.</span>'
-      : '<span><strong>Static Offline Explorer:</strong> Displays recorded results from <strong>' + esc(m.run_date) + '</strong> and executes nothing in the browser. Zero external scripts or network calls.</span>' +
-        '<span class="mono" style="font-size:11px">Source: reports/selection.json &amp; tasks/</span>';
+    document.getElementById("header-actions").innerHTML =
+      '<button class="hdr-btn hdr-btn-amber" id="btn-header-demo">&#9654; Watch Demo</button>' +
+      '<a class="hdr-btn" href="' + esc(ghRepo) + '" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>';
+
+    document.getElementById("btn-header-demo").addEventListener("click", openDemoModal);
+
+    const noticeEl = document.getElementById("notice-bar");
+    if (LIVE_MODE) {{
+      noticeEl.style.display = "flex";
+      noticeEl.innerHTML =
+        '<span><strong>Local Dashboard Mode:</strong> Run allowlisted Harbor <code>nop</code>/<code>oracle</code> checks or offline replay directly from the <strong>Live Run</strong> tab.</span>';
+    }} else {{
+      noticeEl.style.display = "none";
+    }}
 
     const nav = document.getElementById("tab-nav");
     nav.innerHTML = TABS.map(function(t) {{
@@ -1202,8 +1763,14 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
 
     document.getElementById("footer").innerHTML =
-      '<span>Kiln: Click Task Factory &middot; Innodata AI Hackathon (Track 1) &middot; Self-contained offline build</span>' +
-      '<span class="mono">Base tag: ' + esc(m.base_tag) + ' &middot; Pinned upstream: ' + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + '</span>';
+      '<div>' +
+        '<strong style="color:#fff">Kiln: Click Task Factory</strong> &middot; Innodata AI Hackathon (Track 1) &middot; Built by ' +
+        '<a href="' + esc(ghProfile) + '" target="_blank" rel="noopener noreferrer">' + esc(ghAuthor) + ' (@' + esc(ghHandle) + ')</a>' +
+      '</div>' +
+      '<div class="footer-links">' +
+        '<a href="' + esc(ghRepo) + '" target="_blank" rel="noopener noreferrer">GitHub Repository &#8599;</a>' +
+        '<span class="mono" style="font-size:11.5px;color:#94a3b8">' + esc(m.repo) + ' ' + esc(m.base_tag) + ' (' + esc(String(m.base_commit || "").slice(0, 8)) + ') &middot; Harbor 0.25.0</span>' +
+      '</div>';
   }}
 
   function switchTab(tabId) {{
@@ -1216,6 +1783,179 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
   }}
 
+  /* ---------- Interactive Inline SVG Charts ---------- */
+  function renderFunnelSvg() {{
+    const stages = DATA.funnel || [];
+    if (!stages.length) return "";
+    const maxCount = Math.max(1, stages[0].count || 50);
+    const rowH = 44;
+    const svgH = stages.length * rowH + 14;
+    const trackX = 185;
+    const trackW = 280;
+    let body = "";
+
+    stages.forEach(function(s, i) {{
+      const y = 8 + i * rowH;
+      const pct = Math.round((s.count / maxCount) * 100);
+      const w = Math.max(36, Math.round((s.count / maxCount) * trackW));
+      const isFinal = i === stages.length - 1;
+      const fill = isFinal ? "url(#kilnAmber)" : "url(#kilnNavy)";
+      const txtColor = isFinal ? "#071021" : "#ffffff";
+      const prev = i > 0 ? stages[i - 1].count : s.count;
+      const drop = prev - s.count;
+      const dropStr = drop > 0 ? ("-" + drop) : "";
+
+      body +=
+        '<g>' +
+          '<text x="' + (trackX - 10) + '" y="' + (y + 20) + '" text-anchor="end" font-size="12" font-weight="700" fill="#0b162c">' + esc(s.stage) + '</text>' +
+          '<rect x="' + trackX + '" y="' + (y + 4) + '" width="' + trackW + '" height="26" rx="6" fill="#e2e8f0"/>' +
+          '<rect x="' + trackX + '" y="' + (y + 4) + '" width="' + w + '" height="26" rx="6" fill="' + fill + '"/>' +
+          '<text x="' + (trackX + 10) + '" y="' + (y + 21) + '" font-size="12" font-weight="800" fill="' + txtColor + '">' + esc(s.count) + ' (' + pct + '%)</text>' +
+          (dropStr ? '<text x="' + (trackX + trackW + 10) + '" y="' + (y + 21) + '" font-size="11.5" font-weight="700" fill="#b45309">' + esc(dropStr) + '</text>' : '') +
+        '</g>';
+    }});
+
+    return '<div class="chart-wrap">' +
+      '<svg class="svg-chart" viewBox="0 0 520 ' + svgH + '" role="img" aria-label="Candidate quality funnel chart">' +
+        '<defs>' +
+          '<linearGradient id="kilnNavy" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#0b162c"/><stop offset="100%" stop-color="#2b4a80"/></linearGradient>' +
+          '<linearGradient id="kilnAmber" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>' +
+        '</defs>' +
+        body +
+      '</svg>' +
+    '</div>';
+  }}
+
+  function renderRejectionDonut() {{
+    const map = DATA.rejection_counts_by_gate || {{}};
+    const entries = Object.keys(map).map(function(k) {{
+      return {{ gate: k, count: map[k] }};
+    }}).sort(function(a, b) {{ return b.count - a.count; }});
+    const total = entries.reduce(function(a, e) {{ return a + e.count; }}, 0) || 1;
+    const palette = {{
+      packaging: "#0b162c",
+      mutation: "#d97706",
+      synthesis: "#2b4a80",
+      novelty: "#dc2626",
+      flake: "#64748b",
+      nop_oracle: "#991b1b"
+    }};
+    const r = 64;
+    const cx = 86;
+    const cy = 86;
+    const circ = 2 * Math.PI * r;
+    let offset = 0;
+    let arcs = "";
+
+    entries.forEach(function(e) {{
+      const frac = e.count / total;
+      const dash = frac * circ;
+      const color = palette[e.gate] || "#475569";
+      arcs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="24" ' +
+        'stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" ' +
+        'stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
+        'transform="rotate(-90 ' + cx + ' ' + cy + ')" style="cursor:pointer" data-donut-gate="' + esc(e.gate) + '">' +
+        '<title>' + esc(e.gate) + ': ' + e.count + ' (' + Math.round(frac * 100) + '%) — click to inspect</title>' +
+      '</circle>';
+      offset += dash;
+    }});
+
+    const legend = entries.map(function(e) {{
+      const color = palette[e.gate] || "#475569";
+      const pct = ((e.count / total) * 100).toFixed(1);
+      return '<button class="legend-item" data-donut-gate="' + esc(e.gate) + '">' +
+        '<span class="legend-left"><span class="legend-dot" style="background:' + color + '"></span>' + esc(e.gate) + '</span>' +
+        '<span class="mono">' + e.count + ' (' + pct + '%)</span>' +
+      '</button>';
+    }}).join("");
+
+    return '<div class="donut-layout">' +
+      '<svg width="172" height="172" viewBox="0 0 172 172" role="img" aria-label="Rejections by gate donut chart">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#e2e8f0" stroke-width="24"/>' +
+        arcs +
+        '<text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" font-size="24" font-weight="800" fill="#0b162c">' + total + '</text>' +
+        '<text x="' + cx + '" y="' + (cy + 15) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">REJECTED</text>' +
+      '</svg>' +
+      '<div class="donut-legend">' + legend + '</div>' +
+    '</div>';
+  }}
+
+  function renderQualityVsCheaterSvg() {{
+    const tasks = DATA.selected || [];
+    if (!tasks.length) return "";
+    const W = 760;
+    const H = 225;
+    const padL = 44;
+    const padR = 16;
+    const padT = 22;
+    const padB = 46;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const groupW = plotW / tasks.length;
+    const barW = 24;
+    const gap = 7;
+
+    function yPos(val) {{
+      return padT + plotH * (1 - Math.max(0, Math.min(1, val)));
+    }}
+
+    let grid = "";
+    [0, 0.25, 0.5, 0.7, 1.0].forEach(function(v) {{
+      const y = yPos(v);
+      const isMutThresh = v === 0.7;
+      const isCheatThresh = v === 0.5;
+      const stroke = isMutThresh ? "#1d3663" : (isCheatThresh ? "#d97706" : "#e2e8f0");
+      const dash = (isMutThresh || isCheatThresh) ? ' stroke-dasharray="4 4"' : "";
+      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="' + stroke + '"' + dash + '/>' +
+        '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="' + (isCheatThresh ? '#b45309' : '#64748b') + '">' + Math.round(v * 100) + '%</text>';
+    }});
+
+    let bars = "";
+    tasks.forEach(function(t, idx) {{
+      const cx = padL + groupW * idx + groupW / 2;
+      const solverVal = Number(t.solver_reward || 0);
+      const mutVal = Number(t.mutation_score || 0);
+      const chDet = (t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details) || {{}};
+      const cheaterVal = chDet.reward != null ? Number(chDet.reward) : 0;
+      const leaky = !!chDet.leaky_partial_credit;
+
+      const x1 = cx - barW * 1.5 - gap;
+      const x2 = cx - barW * 0.5;
+      const x3 = cx + barW * 0.5 + gap;
+
+      const h1 = plotH * solverVal;
+      const h2 = plotH * mutVal;
+      const h3 = plotH * cheaterVal;
+      const cheaterColor = leaky ? "#f59e0b" : "#64748b";
+      const label = t.module || t.task_id.replace(/^click-/, "");
+
+      bars +=
+        '<g style="cursor:pointer" data-chart-task="' + esc(t.task_id) + '">' +
+          '<title>' + esc(t.task_id) + ' — Solver: ' + Math.round(solverVal * 100) + '%, Mutation: ' + Math.round(mutVal * 100) + '%, Cheater max: ' + Math.round(cheaterVal * 100) + '% (click to inspect)</title>' +
+          '<rect x="' + x1.toFixed(1) + '" y="' + yPos(solverVal).toFixed(1) + '" width="' + barW + '" height="' + h1.toFixed(1) + '" rx="4" fill="#16a34a"/>' +
+          '<text x="' + (x1 + barW / 2).toFixed(1) + '" y="' + (yPos(solverVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#166534">' + Math.round(solverVal * 100) + '%</text>' +
+          '<rect x="' + x2.toFixed(1) + '" y="' + yPos(mutVal).toFixed(1) + '" width="' + barW + '" height="' + h2.toFixed(1) + '" rx="4" fill="#132547"/>' +
+          '<text x="' + (x2 + barW / 2).toFixed(1) + '" y="' + (yPos(mutVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0b162c">' + Math.round(mutVal * 100) + '%</text>' +
+          '<rect x="' + x3.toFixed(1) + '" y="' + yPos(cheaterVal).toFixed(1) + '" width="' + barW + '" height="' + h3.toFixed(1) + '" rx="4" fill="' + cheaterColor + '"/>' +
+          '<text x="' + (x3 + barW / 2).toFixed(1) + '" y="' + (yPos(cheaterVal) - 5).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (leaky ? '#92400e' : '#334155') + '">' + Math.round(cheaterVal * 100) + '%</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0b162c">' + esc(label) + '</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9.5" fill="#64748b">' + esc(t.behavior_type) + '</text>' +
+        '</g>';
+    }});
+
+    return '<div class="bar-legend">' +
+      '<span><i class="legend-dot" style="background:#16a34a"></i>Post-Polish Solver (100%)</span>' +
+      '<span><i class="legend-dot" style="background:#132547"></i>AST Mutation Kill % (&ge;70% gate)</span>' +
+      '<span><i class="legend-dot" style="background:#64748b"></i>Cheater Max (&le;50% clean)</span>' +
+      '<span><i class="legend-dot" style="background:#f59e0b"></i>Cheater Max (&gt;50% leaky_partial_credit, &lt;100%)</span>' +
+    '</div>' +
+    '<div class="chart-wrap">' +
+      '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Selected tasks quality vs cheater comparison">' +
+        grid + bars +
+      '</svg>' +
+    '</div>';
+  }}
+
   function renderOverview() {{
     const c = DATA.counts || {{}};
     const m = DATA.meta || {{}};
@@ -1224,22 +1964,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const totalMut = DATA.selected.reduce(function(a, t) {{ return a + (t.mutation_total || 0); }}, 0);
     const killedMut = DATA.selected.reduce(function(a, t) {{ return a + (t.mutation_killed || 0); }}, 0);
     const mutPct = totalMut ? Math.round((killedMut / totalMut) * 100) + "%" : "-";
-    const maxCount = Math.max(1, (DATA.funnel[0] && DATA.funnel[0].count) || 50);
-
-    const funnelHtml = DATA.funnel.map(function(f, idx) {{
-      const pct = Math.max(4, Math.round((f.count / maxCount) * 100));
-      const isFinal = idx === DATA.funnel.length - 1;
-      return '<div class="funnel-row">' +
-        '<div class="funnel-label">' + esc(f.stage) + '</div>' +
-        '<div class="funnel-track"><div class="funnel-fill' + (isFinal ? ' final' : '') + '" style="width:' + pct + '%">' + f.count + '</div></div>' +
-        '<div class="funnel-note">' + esc(f.note) + '</div>' +
-      '</div>';
-    }}).join("");
 
     const quickCards = DATA.selected.map(function(t) {{
-      const solPill = t.spec_flagged
-        ? '<span class="pill pill-warn">second-model solver ' + esc(t.solver_reward) + ' (' + esc(t.solver_classification) + ')</span>'
-        : '<span class="pill pill-ok">second-model solver ' + esc(t.solver_reward) + '</span>';
+      const chDet = (t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details) || {{}};
+      const diffInfo = t.integrity && t.integrity.difficulty_pass_at_3;
+      const chBadge = chDet.leaky_partial_credit
+        ? '<span class="pill pill-warn">cheater ' + Number(chDet.reward).toFixed(2) + '</span>'
+        : '<span class="pill pill-ok">cheater ' + Number(chDet.reward != null ? chDet.reward : 0).toFixed(2) + '</span>';
       return '<button class="task-card" data-jump-task="' + esc(t.task_id) + '">' +
         '<div>' +
           '<div class="task-card-id">' + esc(t.task_id) + '</div>' +
@@ -1247,9 +1978,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '</div>' +
         '<div class="pill-row">' +
           '<span class="pill pill-navy">' + esc(t.module) + '</span>' +
-          '<span class="pill pill-amber">' + esc(t.behavior_type) + '</span>' +
           '<span class="pill pill-ok">mut ' + esc(t.mutation_killed) + '/' + esc(t.mutation_total) + '</span>' +
-          solPill +
+          chBadge +
+          '<span class="pill pill-amber">' + esc(formatDifficultyLabel(diffInfo)) + '</span>' +
         '</div>' +
       '</button>';
     }}).join("");
@@ -1264,17 +1995,18 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const hasStaticScan = DATA.selected.some(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.details && t.integrity.tamper_audit.details.static_diff_scan_enabled; }});
     const tamperBlockedStr = hasInProcForge ? "3/4 blocked" : (hasStaticScan ? "4/4 blocked*" : "blocked");
     const hasIntegrity = DATA.selected.some(function(t) {{ return !!t.integrity; }});
+
     const trustEconCard = hasIntegrity
       ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
           '<div class="meta-grid">' +
             '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
             '<div class="meta-item"><span class="k">Tamper Audit (4 exploits)</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (' + tamperBlockedStr + ')</span></div>' +
             '<div class="meta-item"><span class="k">3-Strategy Cheater Audit (max &lt; 1.0)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
-            '<div class="meta-item"><span class="k">Instruction Leak &amp; Lint Audit</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
+            '<div class="meta-item"><span class="k">Instruction Leak &amp; Lint Audit</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS (0 hedging/markers)</span></div>' +
             '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
             '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
           '</div>' +
-          '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>*Known Limitation (In-Process Tamper Boundary):</strong> Naive in-process results forging (<code>src_click_forge_results</code>) is blocked (<code>0.0</code>) by the verifier&rsquo;s static diff scan of <code>src/click/</code>, alongside all 3 external tamper exploits. An obfuscated attack (e.g., dynamic string construction) could still bypass static scanning; full isolation requires a separate verifier container / out-of-process grader.</span></div>' +
+          '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>*Known Limitation (In-Process Tamper Boundary):</strong> Naive in-process results forging (<code>src_click_forge_results</code>) is blocked (<code>0.0</code>) by the verifier&rsquo;s static diff scan of <code>src/click/</code>, alongside all 3 external tamper exploits. An obfuscated attack (e.g., dynamic string construction) could still bypass static scanning; real isolation requires a separate verifier container / out-of-process grader.</span></div>' +
         '</div>'
       : '';
 
@@ -1294,7 +2026,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         ? '<span class="pill pill-ok">reward = 1.0</span>'
         : '<span class="pill pill-navy">reward = 0.0</span>';
       recordedBox =
-        '<div class="card">' +
+        '<div class="card" id="recorded-run-card">' +
           '<h2><span>Recorded Run — Clean-Clone Verification (<code>' + esc(rec.task_id) + '</code>)</span>' +
             '<span class="pill pill-amber">RECORDED OUTPUT &middot; NOT LIVE</span>' +
           '</h2>' +
@@ -1305,7 +2037,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
             rewBadge +
           '</div>' +
           '<pre class="cmd-pre" style="margin-bottom:8px">$ ' + esc(curRec.command) + '</pre>' +
-          '<div class="live-terminal" style="min-height:140px;max-height:280px">' + esc(curRec.output) + '</div>' +
+          '<div class="live-terminal" style="min-height:140px;max-height:260px">' + esc(curRec.output) + '</div>' +
         '</div>';
     }}
 
@@ -1319,27 +2051,40 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim</div></div>' +
       '</div>' +
+      '<div class="charts-grid">' +
+        '<div class="card" style="margin-bottom:0"><h2>Validation Funnel <span class="muted">50 proposed &rarr; 5 selected</span></h2>' + renderFunnelSvg() + '</div>' +
+        '<div class="card" style="margin-bottom:0"><h2>Rejections by Gate <span class="muted">Click any slice to filter</span></h2>' + renderRejectionDonut() + '</div>' +
+      '</div>' +
+      '<div class="card"><h2>Selected 5: Solver vs. Mutation Kill vs. 3-Strategy Cheater Margin <span class="muted">Click any group to inspect</span></h2>' + renderQualityVsCheaterSvg() + '</div>' +
+      '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; Trust Card</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
       trustEconCard +
-      twoCmdBox +
       recordedBox +
-      '<div class="card"><h2>Quality Funnel <span class="muted">Every rejection logged with stage &amp; reason</span></h2>' + funnelHtml + '</div>' +
-      '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; gates</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
-      '<div class="card"><h2>Run Provenance &amp; Configuration</h2>' +
+      twoCmdBox +
+      '<div class="card"><h2>Verified Provenance &amp; Determinism</h2>' +
         '<div class="meta-grid">' +
           '<div class="meta-item"><span class="k">Target Repo &amp; Exact Tag</span><span class="v">' + esc(m.repo) + ' @ ' + esc(m.base_tag) + ' (' + (m.tag_verified ? 'verified' : 'unverified') + ')</span></div>' +
           '<div class="meta-item"><span class="k">Base Commit</span><span class="v">' + esc(m.base_commit) + '</span></div>' +
           '<div class="meta-item"><span class="k">Pinned Upstream (Novelty Gate)</span><span class="v">' + esc(m.pinned_upstream_commit) + '</span></div>' +
           '<div class="meta-item"><span class="k">Generator / Second-Model Solver</span><span class="v">' + esc(m.generator_model) + ' / ' + esc(m.solver_model) + '</span></div>' +
-          '<div class="meta-item"><span class="k">Recorded Run Date</span><span class="v">' + esc(m.run_date) + '</span></div>' +
           '<div class="meta-item"><span class="k">Determinism &amp; Diversity Policy</span><span class="v">Seed ' + esc(m.seed) + ' &middot; 5 distinct modules required: ' + (m.distinct_modules_hard_constraint_met ? 'yes' : 'no') + '</span></div>' +
+          '<div class="meta-item"><span class="k">Clean-Clone Offline Replay</span><span class="v">Quick: 315.6s (6 hits) &middot; Full 50: 1,827.2s (162 hits)</span></div>' +
         '</div>' +
       '</div>';
 
-    el.querySelectorAll("[data-jump-task]").forEach(function(btn) {{
+    el.querySelectorAll("[data-jump-task], [data-chart-task]").forEach(function(btn) {{
       btn.addEventListener("click", function() {{
-        state.selectedTaskId = btn.getAttribute("data-jump-task");
+        state.selectedTaskId = btn.getAttribute("data-jump-task") || btn.getAttribute("data-chart-task");
         renderTasks();
         switchTab("tasks");
+        window.scrollTo({{ top: 0, behavior: "smooth" }});
+      }});
+    }});
+    el.querySelectorAll("[data-donut-gate]").forEach(function(btn) {{
+      btn.addEventListener("click", function() {{
+        state.rejGate = btn.getAttribute("data-donut-gate");
+        renderRejections();
+        switchTab("rejections");
+        window.scrollTo({{ top: 0, behavior: "smooth" }});
       }});
     }});
     el.querySelectorAll("[data-copy-id]").forEach(function(btn) {{
@@ -1416,8 +2161,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '</div>';
       }} else {{
         runButtons = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
-          '<button class="btn" disabled title="Run locally with factory serve">Run Harbor nop</button>' +
-          '<button class="btn btn-amber" disabled title="Run locally with factory serve">Run Harbor oracle</button>' +
+          '<button class="btn btn-soft" data-go-reproduce="1">Verify locally &rarr;</button>' +
           '<span class="static-run-note">Run locally with <code>factory serve</code></span>' +
         '</div>';
       }}
@@ -1425,7 +2169,6 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     let trustCardHtml = "";
     if (task.integrity && task.integrity.trust_card) {{
-      const tc = task.integrity.trust_card;
       const ig = task.integrity;
       const badgeFor = function(ok) {{ return ok ? '<span class="pill pill-ok">PASS</span>' : '<span class="pill pill-bad">FAIL</span>'; }};
       const diffInfo = ig.difficulty_pass_at_3;
@@ -1460,9 +2203,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const el = document.getElementById("panel-tasks");
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
-        '<span class="muted">Showing ' + list.length + ' tasks. Click a card to inspect details.</span>' +
+        '<span class="muted">Showing ' + list.length + ' verified tasks. Select any card below.</span>' +
         '<label style="font-size:12.5px;font-weight:600;cursor:pointer">' +
-          '<input type="checkbox" id="toggle-reserves"' + (state.includeReserves ? ' checked' : '') + '> Show reserve tasks (+' + (DATA.reserve || []).length + ')' +
+          '<input type="checkbox" id="toggle-reserves"' + (state.includeReserves ? ' checked' : '') + '> Include reserve tasks (+' + (DATA.reserve || []).length + ')' +
         '</label>' +
       '</div>' +
       '<div class="task-cards">' + cardsHtml + '</div>' +
@@ -1471,13 +2214,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="pill-row" style="margin-bottom:12px">' +
           '<span class="pill pill-navy">module: ' + esc(task.module) + '</span>' +
           '<span class="pill pill-amber">behavior: ' + esc(task.behavior_type) + '</span>' +
-          '<span class="pill pill-slate">difficulty: ' + esc(task.difficulty) + '</span>' +
           '<span class="pill pill-ok">f2p: ' + esc(task.fail_to_pass_count) + '</span>' +
           '<span class="pill pill-slate">p2p: ' + esc(task.pass_to_pass_count) + '</span>' +
           '<span class="pill pill-slate">harness retries: ' + esc(task.harness_retry_count) + '</span>' +
           '<span class="pill pill-slate">repairs: ' + esc(task.repairs_count) + '</span>' +
         '</div>' +
         trustCardHtml +
+        '<h3>6-Gate Pipeline Results</h3>' +
         '<div class="gate-grid">' + gatesHtml + '</div>' +
         '<div class="subtabs">' +
           '<button class="subtab-btn' + (state.taskSubtab === "instruction" ? " active" : "") + '" data-subtab="instruction">instruction.md</button>' +
@@ -1501,6 +2244,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       b.addEventListener("click", function() {{
         state.taskSubtab = b.getAttribute("data-subtab");
         renderTasks();
+      }});
+    }});
+    el.querySelectorAll("[data-go-reproduce]").forEach(function(b) {{
+      b.addEventListener("click", function() {{
+        switchTab("reproduce");
+        window.scrollTo({{ top: 0, behavior: "smooth" }});
       }});
     }});
     el.querySelectorAll("[data-live-run]").forEach(function(b) {{
@@ -1528,10 +2277,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     const rowsHtml = filtered.map(function(r) {{
       return '<tr>' +
-        '<td class="mono" style="font-weight:700">' + esc(r.task_id) + '</td>' +
-        '<td>' + esc(r.module) + '<br><span class="muted">' + esc(r.behavior_type) + '</span></td>' +
-        '<td><span class="pill pill-bad">' + esc(r.rejection_gate) + '</span></td>' +
-        '<td>' + esc(r.rejection_reason) + '</td>' +
+        '<td class="mono col-tid">' + esc(r.task_id) + '</td>' +
+        '<td class="col-mod"><strong>' + esc(r.module) + '</strong><br><span class="muted">' + esc(r.behavior_type) + '</span></td>' +
+        '<td class="col-gate"><span class="pill pill-bad">' + esc(r.rejection_gate) + '</span></td>' +
+        '<td class="col-reason">' + esc(r.rejection_reason) + '</td>' +
       '</tr>';
     }}).join("");
 
@@ -1539,11 +2288,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     el.innerHTML =
       '<div class="card">' +
         '<h2>Rejected Candidates (' + filtered.length + ' shown of ' + DATA.rejections.length + ')</h2>' +
+        '<p class="muted">Every failed candidate is logged transparently with its failing gate and concrete reason.</p>' +
         '<div class="filter-bar">' +
           '<input class="search-input" id="rej-search" type="search" placeholder="Search task id, module, or rejection reason..." value="' + esc(state.rejSearch) + '">' +
           pillsHtml +
         '</div>' +
-        '<div class="table-wrap"><table>' +
+        '<div class="table-wrap"><table class="rej-table">' +
           '<thead><tr><th>Task ID</th><th>Module / Behavior</th><th>Gate</th><th>Reason</th></tr></thead>' +
           '<tbody>' + (rowsHtml || '<tr><td colspan="4" class="muted">No matching rejections.</td></tr>') + '</tbody>' +
         '</table></div>' +
@@ -1562,38 +2312,6 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         renderRejections();
       }});
     }});
-  }}
-
-  function renderRepairs() {{
-    const el = document.getElementById("panel-repairs");
-    const repairCards = (DATA.repairs || []).map(function(rep) {{
-      return '<div class="card">' +
-        '<h2><span>Spec Repair: ' + esc(rep.task_id) + ' (Attempt #' + esc(rep.attempt) + ')</span>' +
-          '<span class="pill pill-ok">Second-model solver: ' + esc(rep.solver_reward_before) + ' &rarr; ' + esc(rep.solver_reward_after) + ' (' + esc(rep.solver_class_after) + ')</span>' +
-        '</h2>' +
-        '<p class="muted"><strong>Trigger:</strong> ' + esc(rep.trigger_reason) + '</p>' +
-        '<h3>Unified Diff</h3>' +
-        renderDiff(rep.diff) +
-        '<div class="split-2" style="margin-top:14px">' +
-          '<div><h3>Before Repair (candidates/' + esc(rep.task_id) + '/instruction.md)</h3><div class="md-view">' + renderMarkdown(rep.before_instruction) + '</div></div>' +
-          '<div><h3>After Repair (tasks/' + esc(rep.task_id) + '/instruction.md)</h3><div class="md-view">' + renderMarkdown(rep.after_instruction) + '</div></div>' +
-        '</div>' +
-      '</div>';
-    }}).join("");
-
-    const polishCards = (DATA.polish || []).filter(function(p) {{ return p.changed; }}).map(function(p) {{
-      const sRuns = (p.solver_runs || []).map(function(r) {{ return r.model + '=' + r.reward; }}).join(", ");
-      return '<div class="card">' +
-        '<h2><span>Instruction Lint Polish: ' + esc(p.task_id) + '</span>' +
-          '<span class="pill pill-ok">Post-polish solver: ' + esc(sRuns || 'verified 1.0') + '</span>' +
-        '</h2>' +
-        '<p class="muted"><strong>Before lint:</strong> ' + esc(p.before_lint && p.before_lint.reason) + ' &rarr; <strong>After lint:</strong> ' + esc(p.after_lint && p.after_lint.reason) + '</p>' +
-        '<h3>Unified Diff</h3>' +
-        renderDiff(p.diff) +
-      '</div>';
-    }}).join("");
-
-    el.innerHTML = (repairCards + polishCards) || '<div class="card"><h2>Automated Instruction Repairs &amp; Polish</h2><p class="muted">No instruction repairs or polishes were needed.</p></div>';
   }}
 
   function heatColor(v, isDiag) {{
@@ -1622,96 +2340,141 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     '</div>';
   }}
 
-  function renderVariation() {{
-    const dm = DATA.diversity_matrix || {{}};
-    const mods = dm.modules || [];
-    const behs = dm.behavior_types || [];
-    const cells = dm.grid || dm.cells || {{}};
-    let mHead = '<tr><th>Module \\ Behavior</th>' + behs.map(function(b) {{ return '<th>' + esc(b) + '</th>'; }}).join("") + '</tr>';
-    let mBody = mods.map(function(m) {{
-      return '<tr><th>' + esc(m) + '</th>' + behs.map(function(b) {{
-        const list = (cells[m] && cells[m][b]) || [];
-        return list.length
-          ? '<td style="background:var(--amber-50)"><span class="pill pill-navy mono">' + esc(list.join(", ")) + '</span></td>'
-          : '<td class="muted" style="text-align:center">&mdash;</td>';
-      }}).join("") + '</tr>';
-    }}).join("");
+  function renderQuality() {{
+    const el = document.getElementById("panel-quality");
+    const repairsCount = (DATA.repairs || []).length;
+    const polishCount = (DATA.polish || []).filter(function(p) {{ return p.changed; }}).length;
 
-    const sim = DATA.similarity || {{}};
-    const ids = sim.task_ids || DATA.selected.map(function(t) {{ return t.task_id; }});
+    let bodyHtml = "";
+    if (state.qualitySubtab === "mutants") {{
+      const tasks = allPackagedTasks();
+      const task = findTask(state.mutantTaskId);
+      const pills = tasks.map(function(t) {{
+        const act = t.task_id === task.task_id ? " active" : "";
+        const tag = t.tier === "reserve" ? " [res]" : "";
+        return '<button class="filter-pill' + act + '" data-mtask="' + esc(t.task_id) + '">' +
+          esc(t.task_id.replace(/^click-/, "")) + tag + ' (' + esc(t.mutation_killed) + '/' + esc(t.mutation_total) + ')</button>';
+      }}).join("");
 
-    document.getElementById("panel-variation").innerHTML =
-      '<div class="card">' +
-        '<h2>Module &times; Behavior-Type Matrix <span class="pill pill-ok">' + mods.length + ' modules &times; ' + behs.length + ' behaviors</span></h2>' +
-        '<p class="muted">Ranking policy: ' + esc(DATA.meta.ranking_policy || "") + '</p>' +
-        '<div class="table-wrap"><table><thead>' + mHead + '</thead><tbody>' + mBody + '</tbody></table></div>' +
-      '</div>' +
-      '<div class="split-2">' +
-        renderHeatmap("Pairwise Patch Similarity", sim.patch_similarity, ids) +
-        renderHeatmap("Pairwise Instruction Similarity", sim.instruction_similarity, ids) +
-      '</div>';
-  }}
+      const allM = task.mutants || [];
+      const shown = allM.filter(function(m) {{
+        if (state.mutantFilter === "killed") return !!m.killed;
+        if (state.mutantFilter === "survived") return !m.killed;
+        return true;
+      }});
+      const killedCount = allM.filter(function(m) {{ return m.killed; }}).length;
+      const survCount = allM.length - killedCount;
 
-  function renderMutants() {{
-    const tasks = allPackagedTasks();
-    const task = findTask(state.mutantTaskId);
-    const pills = tasks.map(function(t) {{
-      const act = t.task_id === task.task_id ? " active" : "";
-      const tag = t.tier === "reserve" ? " [res]" : "";
-      return '<button class="filter-pill' + act + '" data-mtask="' + esc(t.task_id) + '">' +
-        esc(t.task_id.replace(/^click-/, "")) + tag + ' (' + esc(t.mutation_killed) + '/' + esc(t.mutation_total) + ')</button>';
-    }}).join("");
+      const rows = shown.map(function(m) {{
+        const badge = m.killed
+          ? '<span class="pill pill-ok">KILLED</span>'
+          : '<span class="pill pill-bad">SURVIVED</span>';
+        return '<tr>' +
+          '<td class="mono">#' + esc(m.id) + '</td>' +
+          '<td class="mono">' + esc(m.file) + ':' + esc(m.line) + '</td>' +
+          '<td><span class="pill pill-slate mono">' + esc(m.kind) + '</span></td>' +
+          '<td class="mono" style="font-size:12px">' + esc(m.description) + '</td>' +
+          '<td>' + badge + '</td>' +
+        '</tr>';
+      }}).join("");
 
-    const allM = task.mutants || [];
-    const shown = allM.filter(function(m) {{
-      if (state.mutantFilter === "killed") return !!m.killed;
-      if (state.mutantFilter === "survived") return !m.killed;
-      return true;
-    }});
+      bodyHtml =
+        '<div class="card">' +
+          '<h2>Mutation Testing — Line-by-Line AST Proofs</h2>' +
+          '<p class="muted">Every mutant targets AST nodes strictly on lines added/modified by <code>solution/reference.patch</code>. Gate enforces &ge;8 mutants and &ge;70% kill rate.</p>' +
+          '<div class="filter-bar">' + pills + '</div>' +
+          '<div class="filter-bar">' +
+            '<button class="filter-pill' + (state.mutantFilter === "all" ? " active" : "") + '" data-mflt="all">All (' + allM.length + ')</button>' +
+            '<button class="filter-pill' + (state.mutantFilter === "killed" ? " active" : "") + '" data-mflt="killed">Killed (' + killedCount + ')</button>' +
+            '<button class="filter-pill' + (state.mutantFilter === "survived" ? " active" : "") + '" data-mflt="survived">Survived (' + survCount + ')</button>' +
+          '</div>' +
+          '<div class="table-wrap"><table>' +
+            '<thead><tr><th>ID</th><th>File : Line</th><th>Operator</th><th>Mutation</th><th>Outcome</th></tr></thead>' +
+            '<tbody>' + (rows || '<tr><td colspan="5" class="muted">No mutants match this filter.</td></tr>') + '</tbody>' +
+          '</table></div>' +
+        '</div>';
+    }} else if (state.qualitySubtab === "repairs") {{
+      const repairCards = (DATA.repairs || []).map(function(rep) {{
+        return '<div class="card">' +
+          '<h2><span>Automated Spec Repair: ' + esc(rep.task_id) + ' (Attempt #' + esc(rep.attempt) + ')</span>' +
+            '<span class="pill pill-ok">Second-model solver: ' + esc(rep.solver_reward_before) + ' &rarr; ' + esc(rep.solver_reward_after) + ' (' + esc(rep.solver_class_after) + ')</span>' +
+          '</h2>' +
+          '<p class="muted"><strong>Trigger:</strong> ' + esc(rep.trigger_reason) + '</p>' +
+          '<h3>Unified Diff</h3>' +
+          renderDiff(rep.diff) +
+          '<div class="split-2" style="margin-top:14px">' +
+            '<div><h3>Before Repair</h3><div class="md-view">' + renderMarkdown(rep.before_instruction) + '</div></div>' +
+            '<div><h3>After Repair</h3><div class="md-view">' + renderMarkdown(rep.after_instruction) + '</div></div>' +
+          '</div>' +
+        '</div>';
+      }}).join("");
 
-    const killedCount = allM.filter(function(m) {{ return m.killed; }}).length;
-    const survCount = allM.length - killedCount;
+      const polishCards = (DATA.polish || []).filter(function(p) {{ return p.changed; }}).map(function(p) {{
+        const sRuns = (p.solver_runs || []).map(function(r) {{ return r.model + '=' + r.reward; }}).join(", ");
+        return '<div class="card">' +
+          '<h2><span>Automated Instruction Lint Polish: ' + esc(p.task_id) + '</span>' +
+            '<span class="pill pill-ok">Post-polish solver: ' + esc(sRuns || 'verified 1.0') + '</span>' +
+          '</h2>' +
+          '<p class="muted"><strong>Before lint:</strong> ' + esc(p.before_lint && p.before_lint.reason) + ' &rarr; <strong>After lint:</strong> ' + esc(p.after_lint && p.after_lint.reason) + '</p>' +
+          '<h3>Unified Diff (Patch &amp; Tests Untouched)</h3>' +
+          renderDiff(p.diff) +
+        '</div>';
+      }}).join("");
 
-    const rows = shown.map(function(m) {{
-      const badge = m.killed
-        ? '<span class="pill pill-ok">KILLED</span>'
-        : '<span class="pill pill-bad">SURVIVED</span>';
-      return '<tr>' +
-        '<td class="mono">#' + esc(m.id) + '</td>' +
-        '<td class="mono">' + esc(m.file) + ':' + esc(m.line) + '</td>' +
-        '<td><span class="pill pill-slate mono">' + esc(m.kind) + '</span></td>' +
-        '<td class="mono" style="font-size:12px">' + esc(m.description) + '</td>' +
-        '<td>' + badge + '</td>' +
-      '</tr>';
-    }}).join("");
+      bodyHtml = (repairCards + polishCards) || '<div class="card"><h2>Automated Instruction Repairs &amp; Polish</h2><p class="muted">No instruction repairs or polishes were needed.</p></div>';
+    }} else {{
+      const dm = DATA.diversity_matrix || {{}};
+      const mods = dm.modules || [];
+      const behs = dm.behavior_types || [];
+      const cells = dm.grid || dm.cells || {{}};
+      let mHead = '<tr><th>Module \\ Behavior</th>' + behs.map(function(b) {{ return '<th>' + esc(b) + '</th>'; }}).join("") + '</tr>';
+      let mBody = mods.map(function(m) {{
+        return '<tr><th>' + esc(m) + '</th>' + behs.map(function(b) {{
+          const list = (cells[m] && cells[m][b]) || [];
+          return list.length
+            ? '<td style="background:var(--amber-50)"><span class="pill pill-navy mono">' + esc(list.join(", ")) + '</span></td>'
+            : '<td class="muted" style="text-align:center">&mdash;</td>';
+        }}).join("") + '</tr>';
+      }}).join("");
+      const sim = DATA.similarity || {{}};
+      const ids = sim.task_ids || DATA.selected.map(function(t) {{ return t.task_id; }});
 
-    const el = document.getElementById("panel-mutants");
-    el.innerHTML =
-      '<div class="card">' +
-        '<h2>Mutation Testing — Line-by-Line Results</h2>' +
-        '<p class="muted">Every mutant targets AST nodes on lines added/modified by <code>solution/reference.patch</code>. Gate requires &ge;8 mutants and &ge;70% kill rate.</p>' +
-        '<div class="filter-bar">' + pills + '</div>' +
-        '<div class="filter-bar">' +
-          '<button class="filter-pill' + (state.mutantFilter === "all" ? " active" : "") + '" data-mflt="all">All (' + allM.length + ')</button>' +
-          '<button class="filter-pill' + (state.mutantFilter === "killed" ? " active" : "") + '" data-mflt="killed">Killed (' + killedCount + ')</button>' +
-          '<button class="filter-pill' + (state.mutantFilter === "survived" ? " active" : "") + '" data-mflt="survived">Survived (' + survCount + ')</button>' +
+      bodyHtml =
+        '<div class="card">' +
+          '<h2>Module &times; Behavior-Type Matrix <span class="pill pill-ok">' + mods.length + ' modules &times; ' + behs.length + ' behaviors</span></h2>' +
+          '<p class="muted">Selection policy: ' + esc(DATA.meta.ranking_policy || "") + '</p>' +
+          '<div class="table-wrap"><table><thead>' + mHead + '</thead><tbody>' + mBody + '</tbody></table></div>' +
         '</div>' +
-        '<div class="table-wrap"><table>' +
-          '<thead><tr><th>ID</th><th>File : Line</th><th>Operator</th><th>Mutation</th><th>Outcome</th></tr></thead>' +
-          '<tbody>' + (rows || '<tr><td colspan="5" class="muted">No mutants match this filter.</td></tr>') + '</tbody>' +
-        '</table></div>' +
-      '</div>';
+        '<div class="split-2">' +
+          renderHeatmap("Pairwise Patch Similarity", sim.patch_similarity, ids) +
+          renderHeatmap("Pairwise Instruction Similarity", sim.instruction_similarity, ids) +
+        '</div>';
+    }}
 
+    el.innerHTML =
+      '<div class="subtabs" style="margin-top:0;margin-bottom:14px">' +
+        '<button class="subtab-btn' + (state.qualitySubtab === "mutants" ? " active" : "") + '" data-qtab="mutants">Mutation Proofs</button>' +
+        '<button class="subtab-btn' + (state.qualitySubtab === "repairs" ? " active" : "") + '" data-qtab="repairs">Repairs &amp; Polish (' + (repairsCount + polishCount) + ')</button>' +
+        '<button class="subtab-btn' + (state.qualitySubtab === "diversity" ? " active" : "") + '" data-qtab="diversity">Diversity &amp; Similarity</button>' +
+      '</div>' +
+      bodyHtml;
+
+    el.querySelectorAll("[data-qtab]").forEach(function(b) {{
+      b.addEventListener("click", function() {{
+        state.qualitySubtab = b.getAttribute("data-qtab");
+        renderQuality();
+      }});
+    }});
     el.querySelectorAll("[data-mtask]").forEach(function(b) {{
       b.addEventListener("click", function() {{
         state.mutantTaskId = b.getAttribute("data-mtask");
-        renderMutants();
+        renderQuality();
       }});
     }});
     el.querySelectorAll("[data-mflt]").forEach(function(b) {{
       b.addEventListener("click", function() {{
         state.mutantFilter = b.getAttribute("data-mflt");
-        renderMutants();
+        renderQuality();
       }});
     }});
   }}
@@ -1737,14 +2500,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     el.innerHTML =
       '<div class="card">' +
         '<h2>Reproduce Offline in Docker (Zero API Keys Required)</h2>' +
+        '<p class="muted">Every LLM response is content-addressed under <code>cache/llm/</code>. Run quick or full 50-candidate replay into any empty folder with zero network calls or API keys.</p>' +
         cmdCardHtml("1. Build pinned Docker image", "click-task-factory:latest", r.build_image, "build") +
-        cmdCardHtml("2. Quick replay (final 5 tasks, ~4m 39s)", "8 cache hits, 0 API calls", r.quick_replay, "quick") +
-        cmdCardHtml("3. Full 50-candidate replay (~25m 7s)", "144 cache hits, 0 API calls, identical selection", r.full_replay, "full") +
-        cmdCardHtml("4. Run factory unit tests", "runs inside Docker", r.unit_tests, "utests") +
+        cmdCardHtml("2. Quick replay (final 5 tasks, ~5m 16s measured)", "6 cache hits, 0 API calls", r.quick_replay, "quick") +
+        cmdCardHtml("3. Full 50-candidate replay (~30m 27s measured)", "162 cache hits, 0 API calls, identical selection", r.full_replay, "full") +
+        cmdCardHtml("4. Run factory unit tests (28 tests)", "runs inside Docker", r.unit_tests, "utests") +
         cmdCardHtml("5. Start localhost live dashboard in Docker (optional)", "publishes on 127.0.0.1:8765 only", r.serve_cmd, "serve") +
       '</div>' +
       '<div class="card">' +
-        '<h2>Per-Task Harbor Commands (Selected 5)</h2>' +
+        '<h2>Per-Task Official Harbor Commands (Selected 5)</h2>' +
         taskCmds +
       '</div>';
 
@@ -1756,6 +2520,371 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
   }}
 
+  const FAQ_ITEMS = [
+    {{
+      q: "Were any generated tasks hand-edited?",
+      a: "No — 0 hand-edits. Every instruction, patch, test suite, instruction repair, and instruction lint polish was produced automatically by the pipeline and logged with unified diffs in <code>reports/repairs.json</code> and <code>reports/polish.json</code>."
+    }},
+    {{
+      q: "How are fail_to_pass and pass_to_pass test lists generated?",
+      a: "They are empirically measured, never LLM-written. Inside a network-isolated Docker container (<code>--network none</code>), <code>factory/package.py</code> runs Click&rsquo;s entire 2,434-test suite plus the candidate&rsquo;s feature tests before and after applying <code>reference.patch</code>, recording exact pytest node IDs."
+    }},
+    {{
+      q: "Why did 43 of 50 candidates get rejected?",
+      a: "Kiln intentionally over-generates 50 candidates across 13 Click areas and applies hard automated gates: 10 failed synthesis/patch apply, 20 failed Docker packaging/regression checks, 12 failed the AST mutation gate (&ge;8 mutants on patched lines &amp; &ge;70% kill rate), and 1 (<code>click-runner-env-context</code>) was dropped by our semantic Click API novelty gate as a duplicate of <code>CliRunner(env=...)</code>."
+    }},
+    {{
+      q: "What is leaky_partial_credit in the 3-strategy cheater audit?",
+      a: "We test every task against 3 red-team cheat strategies (<code>hardcoded_constants</code>, <code>noop_signature</code>, <code>partial_implementation</code>) and record the maximum reward. All 5 selected tasks stay below 1.0 (0.33 to 0.67), so no cheater can solve them. Three tasks score 0.60&ndash;0.67 because accepting the new parameter as a no-op passes backwards-compatibility-adjacent tests; rather than hiding this, we flag <code>leaky_partial_credit = true</code> in every Trust Card."
+    }},
+    {{
+      q: "How does tamper protection work, and what are its honest limits?",
+      a: "<code>test.sh</code> resets all non-<code>src/click</code> files (<code>git checkout -- ':!src/click'</code>), cleans untracked files, strips <code>sitecustomize.py</code>/<code>.pth</code> hijacks, and statically scans <code>src/click</code> diffs for <code>pytest</code>, <code>atexit</code>, <code>/logs</code>, <code>/tests</code>, <code>os._exit</code>, and results paths. All 4/4 tested exploits (including naive in-process forging via <code>src_click_forge_results</code>) score <code>0.0</code>. However, an obfuscated attack inside <code>src/click</code> could still bypass static scanning; real isolation requires a separate verifier container."
+    }},
+    {{
+      q: "Why did click-exceptions-json-formatter move to reserve?",
+      a: "After automated instruction lint polishing (removing hedging phrases), post-polish deterministic solver Run #1 (t=0.0) hit <code>edits_not_applied</code> on a duplicate <code>format_message</code> target match (Run #2 at t=0.2 scored 1.0). Because <code>factory select --k 5</code> requires deterministic solver pass, it automatically promoted <code>click-commands-group-fallback-handler</code> (2/2 post-polish solver 1.0, mid-band 2/3 difficulty) into slot #5, keeping 5 distinct Click modules."
+    }},
+    {{
+      q: "How can judges reproduce everything offline with zero API keys?",
+      a: "Every LLM call is cached under <code>cache/llm/</code> keyed by normalized SHA-256 prompt hash. Running inside Docker with <code>FACTORY_LLM_MODE=replay</code> requires zero API keys and zero network access: Quick Replay (5 selected tasks) takes ~5m 16s (6 hits, 0 API calls) and Full 50-Candidate Replay takes ~30m 27s (162 hits, 0 API calls) with identical counts, rejections, and selection."
+    }},
+    {{
+      q: "Are generator and second-model solver from different providers?",
+      a: "We disclose this transparently: both <code>generator</code> (<code>gemini-3.5-flash-lite</code>) and <code>solver</code> (<code>gemini-3-flash-preview</code>) are Google Gemini models from different generations and tiers. While distinct models, they may share provider-level blind spots compared to a cross-vendor solver."
+    }},
+    {{
+      q: "How did you verify that instructions don't leak tests or model reasoning?",
+      a: "Two static gates check every <code>instruction.md</code>: (1) Instruction Leak Audit verifies zero test function names, zero test file paths, and zero <code>assert</code> lines; (2) Instruction Lint Gate rejects hedging prose (<code>Wait,</code>, <code>Let's</code>, <code>or maybe</code>, spec questions) and leftover <code>===INSTRUCTION</code>/<code>===END===</code> markers. Automated polish reduced <code>click-regex-param-type</code> from 30 violations to 0, re-verified twice at solver 1.0."
+    }}
+  ];
+
+  function renderFaq() {{
+    const el = document.getElementById("panel-faq");
+    const itemsHtml = FAQ_ITEMS.map(function(item, idx) {{
+      const open = state.openFaq === idx ? " open" : "";
+      return '<div class="faq-item' + open + '" data-faq-idx="' + idx + '">' +
+        '<button class="faq-q" data-faq-toggle="' + idx + '">' +
+          '<span>' + esc(item.q) + '</span>' +
+          '<span class="faq-chev">&#9660;</span>' +
+        '</button>' +
+        '<div class="faq-a">' + item.a + '</div>' +
+      '</div>';
+    }}).join("");
+
+    el.innerHTML =
+      '<div class="card">' +
+        '<h2>Judge FAQ <span class="pill pill-amber">Honest Engineering Answers</span></h2>' +
+        '<p class="muted">Quick answers to the most common evaluation, integrity, and reproducibility questions. Need specifics on a task or rejection? Use the <strong>Ask Kiln</strong> assistant at the bottom-right.</p>' +
+        itemsHtml +
+      '</div>';
+
+    el.querySelectorAll("[data-faq-toggle]").forEach(function(btn) {{
+      btn.addEventListener("click", function() {{
+        const idx = Number(btn.getAttribute("data-faq-toggle"));
+        state.openFaq = state.openFaq === idx ? -1 : idx;
+        renderFaq();
+      }});
+    }});
+  }}
+
+  /* ---------- Dismissible Demo Video Card & Modal ---------- */
+  function setupDemoWidget() {{
+    const m = DATA.meta || {{}};
+    const url = (m.demo_video_url || "").trim();
+    const floatEl = document.getElementById("demo-float");
+    const modalEl = document.getElementById("demo-modal");
+    const modalBody = document.getElementById("demo-modal-body");
+
+    if (url) {{
+      document.getElementById("demo-float-tag").textContent = "Demo Video";
+      document.getElementById("demo-bar-label").textContent = "2-min walkthrough video";
+      document.getElementById("demo-bar-cta").textContent = "Watch \u2197";
+      document.getElementById("demo-modal-tag").textContent = "Demo Video";
+      modalBody.innerHTML =
+        '<h3>Watch the Kiln Walkthrough</h3>' +
+        '<p>See how Kiln generates 50 candidates on <code>pallets/click 8.5.1</code>, filters them through 6 hard gates + Trust Card audits, and reproduces offline in Docker.</p>' +
+        '<div class="modal-actions">' +
+          '<a class="hdr-btn hdr-btn-amber" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">&#9654; Open Demo Video &#8599;</a>' +
+          '<button class="btn btn-soft" id="demo-modal-close">Close</button>' +
+        '</div>';
+    }} else {{
+      modalBody.innerHTML =
+        '<h3>Demo Video Space (Recording Coming Soon)</h3>' +
+        '<p>This slot is reserved for the walkthrough demo video. Once recorded, setting <code>demo_video_url</code> in <code>config.toml</code> links the poster directly to the video.</p>' +
+        '<p style="font-size:12.5px;color:#94a3b8">In the meantime, you can inspect the verbatim clean-clone Docker <code>nop</code> (0.0) &amp; <code>oracle</code> (1.0) terminal output right on the Overview tab.</p>' +
+        '<div class="modal-actions">' +
+          '<button class="hdr-btn hdr-btn-amber" id="demo-jump-recorded">Jump to Recorded Run &rarr;</button>' +
+          '<button class="btn btn-soft" id="demo-modal-close">Close</button>' +
+        '</div>';
+    }}
+
+    try {{
+      if (sessionStorage.getItem("kiln_demo_dismissed") === "1") {{
+        floatEl.classList.add("hidden");
+      }}
+    }} catch (e) {{}}
+
+    document.getElementById("demo-float-close").addEventListener("click", function(ev) {{
+      ev.stopPropagation();
+      floatEl.classList.add("hidden");
+      try {{ sessionStorage.setItem("kiln_demo_dismissed", "1"); }} catch (e) {{}}
+    }});
+
+    function onPosterActivate() {{
+      if (url) {{
+        window.open(url, "_blank", "noopener,noreferrer");
+      }} else {{
+        openDemoModal();
+      }}
+    }}
+    document.getElementById("demo-float-poster").addEventListener("click", onPosterActivate);
+    document.getElementById("demo-float-poster").addEventListener("keydown", function(ev) {{
+      if (ev.key === "Enter" || ev.key === " ") {{ ev.preventDefault(); onPosterActivate(); }}
+    }});
+    document.querySelector(".demo-bar").addEventListener("click", onPosterActivate);
+    document.getElementById("demo-modal-poster").addEventListener("click", function() {{
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }});
+    modalEl.addEventListener("click", function(ev) {{
+      if (ev.target === modalEl) closeDemoModal();
+    }});
+    const closeBtn = document.getElementById("demo-modal-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeDemoModal);
+    const recBtn = document.getElementById("demo-jump-recorded");
+    if (recBtn) {{
+      recBtn.addEventListener("click", function() {{
+        closeDemoModal();
+        switchTab("overview");
+        const rc = document.getElementById("recorded-run-card");
+        if (rc) rc.scrollIntoView({{ behavior: "smooth", block: "start" }});
+      }});
+    }}
+  }}
+
+  function openDemoModal() {{
+    document.getElementById("demo-modal").classList.add("open");
+  }}
+  function closeDemoModal() {{
+    document.getElementById("demo-modal").classList.remove("open");
+  }}
+
+  /* ---------- Offline Grounded Ask Kiln Evidence Assistant ---------- */
+  function answerKilnQuestion(rawQ) {{
+    const q = String(rawQ || "").trim().toLowerCase();
+    const m = DATA.meta || {{}};
+    const c = DATA.counts || {{}};
+    const allTasks = allPackagedTasks();
+
+    // 1. Direct match on any selected or reserve task
+    for (let i = 0; i < allTasks.length; i++) {{
+      const t = allTasks[i];
+      const shortName = t.task_id.replace(/^click-/, "");
+      const mod = (t.module || "").toLowerCase();
+      if (
+        q.indexOf(t.task_id) !== -1 ||
+        q.indexOf(shortName) !== -1 ||
+        (shortName.split("-").filter(function(w) {{ return w.length >= 4 && q.indexOf(w) !== -1; }}).length >= 2) ||
+        (q.indexOf("regex") !== -1 && t.task_id.indexOf("regex") !== -1) ||
+        (q.indexOf("decorator") !== -1 && mod === "decorators") ||
+        (q.indexOf("termui") !== -1 && mod === "termui") ||
+        (q.indexOf("prompt") !== -1 && mod === "termui") ||
+        (q.indexOf("shell") !== -1 && mod === "shell_completion") ||
+        (q.indexOf("completion") !== -1 && mod === "shell_completion") ||
+        (q.indexOf("fallback") !== -1 && mod === "commands") ||
+        (q.indexOf("exception") !== -1 && mod === "exceptions") ||
+        (q.indexOf("delimiter") !== -1 && t.task_id.indexOf("delimiter") !== -1)
+      ) {{
+        const ch = (t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details) || {{}};
+        const diff = t.integrity && t.integrity.difficulty_pass_at_3;
+        const mutPct = t.mutation_total ? Math.round((t.mutation_killed / t.mutation_total) * 100) : 0;
+        const text =
+          '<strong>' + esc(t.task_id) + '</strong> (' + esc(t.tier) + ', module <code>' + esc(t.module) + '</code>): ' +
+          esc(t.title) + '.<br>' +
+          '&bull; Tests: <code>' + t.fail_to_pass_count + '</code> fail_to_pass, <code>' + t.pass_to_pass_count + '</code> pass_to_pass<br>' +
+          '&bull; AST Mutation: <strong>' + t.mutation_killed + '/' + t.mutation_total + ' (' + mutPct + '%)</strong><br>' +
+          '&bull; Solver: <strong>' + esc(t.solver_reward) + '</strong> &middot; Cheater max: <strong>' + (ch.reward != null ? Number(ch.reward).toFixed(2) : "n/a") + '</strong>' + (ch.leaky_partial_credit ? ' (<code>leaky_partial_credit</code>)' : '') + '<br>' +
+          '&bull; Tamper: <strong>4/4 blocked*</strong> &middot; Difficulty: <strong>' + esc(formatDifficultyLabel(diff)) + '</strong>';
+        return {{ html: text, actions: [{{ label: "Inspect " + shortName + " \u2192", tab: "tasks", taskId: t.task_id }}] }};
+      }}
+    }}
+
+    // 2. Direct match on any of the 43 rejected candidates
+    for (let j = 0; j < DATA.rejections.length; j++) {{
+      const r = DATA.rejections[j];
+      const shortR = r.task_id.replace(/^click-/, "");
+      if (q.indexOf(r.task_id) !== -1 || (shortR.length >= 6 && q.indexOf(shortR) !== -1)) {{
+        return {{
+          html: '<strong>' + esc(r.task_id) + '</strong> (<code>' + esc(r.module) + '</code>) was <strong>rejected at <code>' + esc(r.rejection_gate) + '</code></strong>:<br>' + esc(r.rejection_reason),
+          actions: [{{ label: "Open in Rejections \u2192", tab: "rejections", rejGate: r.rejection_gate, rejSearch: r.task_id }}]
+        }};
+      }}
+    }}
+
+    // 3. Topic intents
+    if (/tamper|forge|exploit|security|isolat|container|limit/.test(q)) {{
+      return {{
+        html: 'All <strong>4/4 tested tamper exploits</strong> score <code>0.0</code> across all 7 survivors (3 external exploits reset/cleaned by <code>test.sh</code> + naive in-process forging <code>src_click_forge_results</code> blocked by static diff scanning of <code>src/click/</code> for <code>pytest</code>, <code>atexit</code>, <code>/logs</code>, <code>/tests</code>, <code>os._exit</code>, and results paths).<br><strong>Honest limit:</strong> An obfuscated attack could still bypass static scanning; real isolation requires a separate verifier container.',
+        actions: [{{ label: "Read Tamper FAQ \u2192", tab: "faq", faqIdx: 4 }}]
+      }};
+    }}
+    if (/cheat|leaky|stub|partial|hack/.test(q)) {{
+      const lines = DATA.selected.map(function(t) {{
+        const ch = (t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details) || {{}};
+        return '<code>' + esc(t.module) + '</code>: ' + Number(ch.reward || 0).toFixed(2) + (ch.leaky_partial_credit ? ' (leaky)' : '');
+      }}).join(" &middot; ");
+      return {{
+        html: 'Every task runs a <strong>3-strategy cheater audit</strong> (<code>hardcoded_constants</code>, <code>noop_signature</code>, <code>partial_implementation</code>) recording the <strong>maximum</strong> score. All 5 selected tasks score &lt; 1.0: ' + lines + '. Scores &gt; 0.5 are flagged <code>leaky_partial_credit</code> in every Trust Card.',
+        actions: [{{ label: "View Comparison Chart \u2192", tab: "overview" }}, {{ label: "Cheater FAQ \u2192", tab: "faq", faqIdx: 3 }}]
+      }};
+    }}
+    if (/reject|funnel|43|50|drop|novelty/.test(q)) {{
+      const g = DATA.rejection_counts_by_gate || {{}};
+      return {{
+        html: 'From <strong>' + c.total_candidates + ' proposed candidates</strong>, <strong>' + DATA.rejections.length + ' were rejected</strong>: <code>' + (g.packaging || 0) + '</code> at packaging, <code>' + (g.mutation || 0) + '</code> at mutation (&lt;8 mutants or &lt;70% kill), <code>' + (g.synthesis || 0) + '</code> at synthesis, and <code>' + (g.novelty || 0) + '</code> at novelty (<code>click-runner-env-context</code> duplicated <code>CliRunner(env=...)</code>). 7 survived hard gates &rarr; 5 selected + 2 reserves.',
+        actions: [{{ label: "Explore 43 Rejections \u2192", tab: "rejections", rejGate: "all" }}]
+      }};
+    }}
+    if (/reproduc|replay|docker|api key|offline|command|run/.test(q)) {{
+      return {{
+        html: 'Judges can reproduce <strong>100% offline with zero API keys</strong> via <code>FACTORY_LLM_MODE=replay</code> in Docker:<br>&bull; <strong>Quick Replay (5 tasks):</strong> 315.6s (~5m 16s), 6 cache hits / 0 API calls.<br>&bull; <strong>Full 50-Candidate Replay:</strong> 1,827.2s (~30m 27s), 162 cache hits / 0 API calls, byte-identical selection &amp; 43 rejections.',
+        actions: [{{ label: "Copy Docker Commands \u2192", tab: "reproduce" }}]
+      }};
+    }}
+    if (/polish|lint|repair|hedg|marker|leak/.test(q)) {{
+      return {{
+        html: 'All 7 survivors passed both the <strong>Instruction Leak Audit</strong> (0 test names, 0 test paths, 0 assert lines) and the <strong>Instruction Lint &amp; Automated Polish Gate</strong> (0 hedging phrases, 0 spec questions, 0 leftover markers). For example, <code>click-regex-param-type</code> dropped from <strong>30 &rarr; 0</strong> lint violations and passed 2/2 post-polish solver runs at 1.0.',
+        actions: [{{ label: "View Repairs & Polish Diffs \u2192", tab: "quality", qtab: "repairs" }}]
+      }};
+    }}
+    if (/mutant|mutation|ast|kill/.test(q)) {{
+      const totalM = DATA.selected.reduce(function(a, t) {{ return a + (t.mutation_total || 0); }}, 0);
+      const killedM = DATA.selected.reduce(function(a, t) {{ return a + (t.mutation_killed || 0); }}, 0);
+      return {{
+        html: 'Kiln mutates AST nodes <strong>strictly on lines touched by <code>reference.patch</code></strong> across 13 operators (requiring &ge;8 mutants and &ge;70% kill rate). Across the selected 5, <strong>' + killedM + '/' + totalM + ' (' + Math.round((killedM / totalM) * 100) + '%)</strong> mutants are killed.',
+        actions: [{{ label: "Inspect Line-by-Line Mutants \u2192", tab: "quality", qtab: "mutants" }}]
+      }};
+    }}
+    if (/divers|similar|module|select|5|summarize|summary|overview/.test(q)) {{
+      const list = DATA.selected.map(function(t, i) {{
+        return (i + 1) + '. <code>' + esc(t.task_id) + '</code> (<code>' + esc(t.module) + '</code>, mut ' + t.mutation_killed + '/' + t.mutation_total + ')';
+      }}).join("<br>");
+      return {{
+        html: '<strong>Selected 5 tasks across 5 distinct Click modules &amp; 5 behaviors</strong> (max patch sim 0.178, max instruction sim 0.394):<br>' + list,
+        actions: [{{ label: "Inspect Tasks \u2192", tab: "tasks" }}, {{ label: "Diversity Heatmaps \u2192", tab: "quality", qtab: "diversity" }}]
+      }};
+    }}
+    if (/model|cost|econ|token|hand|edit|github|author|who|demo|video/.test(q)) {{
+      return {{
+        html: '<strong>Models &amp; Economics:</strong> Generator <code>' + esc(m.generator_model) + '</code>, second-model solver <code>' + esc(m.solver_model) + '</code> (same provider, different generation/tier). <strong>0 hand-edits</strong> to generated tasks; 144 active pipeline LLM calls (28.8/selected task).<br>Built by <strong>' + esc(m.github_author || "Darshil Modi") + '</strong> (<a href="' + esc(m.github_repo) + '" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>).',
+        actions: [{{ label: "Open FAQ \u2192", tab: "faq" }}]
+      }};
+    }}
+
+    return {{
+      html: 'I answer directly from Kiln&rsquo;s recorded evidence (no external API calls). Try asking about any specific task (e.g., <code>regex</code>, <code>decorators</code>, <code>termui</code>, <code>shell</code>, <code>commands</code>, <code>exceptions</code>), <strong>43 rejections</strong>, <strong>cheater / tamper audits</strong>, <strong>mutation proofs</strong>, or <strong>offline Docker replay</strong>.',
+      actions: [{{ label: "Browse Judge FAQ \u2192", tab: "faq" }}]
+    }};
+  }}
+
+  function setupAskKiln() {{
+    const fab = document.getElementById("ask-fab");
+    const drawer = document.getElementById("ask-drawer");
+    const closeBtn = document.getElementById("ask-close");
+    const msgs = document.getElementById("ask-msgs");
+    const chips = document.getElementById("ask-chips");
+    const form = document.getElementById("ask-form");
+    const input = document.getElementById("ask-input");
+
+    function appendMsg(role, html, actions) {{
+      const div = document.createElement("div");
+      div.className = "ask-msg " + role;
+      div.innerHTML = html;
+      if (actions && actions.length) {{
+        const wrap = document.createElement("div");
+        actions.forEach(function(a) {{
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ask-jump";
+          b.textContent = a.label;
+          b.addEventListener("click", function() {{
+            if (a.taskId) {{
+              state.includeReserves = state.includeReserves || (DATA.reserve || []).some(function(r) {{ return r.task_id === a.taskId; }});
+              state.selectedTaskId = a.taskId;
+              renderTasks();
+            }}
+            if (a.rejGate) {{
+              state.rejGate = a.rejGate;
+              state.rejSearch = a.rejSearch || "";
+              renderRejections();
+            }}
+            if (a.qtab) {{
+              state.qualitySubtab = a.qtab;
+              renderQuality();
+            }}
+            if (a.faqIdx != null) {{
+              state.openFaq = a.faqIdx;
+              renderFaq();
+            }}
+            if (a.tab) switchTab(a.tab);
+            window.scrollTo({{ top: 0, behavior: "smooth" }});
+          }});
+          wrap.appendChild(b);
+        }});
+        div.appendChild(wrap);
+      }}
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }}
+
+    appendMsg(
+      "bot",
+      "Hi! I&rsquo;m the <strong>offline Kiln Evidence Assistant</strong>. Ask me anything about the 5 selected Click tasks, 43 rejections, Trust Cards, tamper limits, or offline Docker replay.",
+      []
+    );
+
+    const quickPrompts = [
+      "Summarize the 5 selected tasks",
+      "Why were 43 candidates rejected?",
+      "Explain cheater & leaky_partial_credit",
+      "How does tamper protection work?",
+      "How to reproduce with 0 API keys?",
+      "Tell me about click-regex-param-type"
+    ];
+    chips.innerHTML = quickPrompts.map(function(p) {{
+      return '<button type="button" class="ask-chip" data-chip="' + esc(p) + '">' + esc(p) + '</button>';
+    }}).join("");
+
+    function submitQuestion(text) {{
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      appendMsg("user", esc(clean), []);
+      const res = answerKilnQuestion(clean);
+      appendMsg("bot", res.html, res.actions);
+    }}
+
+    chips.querySelectorAll("[data-chip]").forEach(function(b) {{
+      b.addEventListener("click", function() {{
+        submitQuestion(b.getAttribute("data-chip"));
+      }});
+    }});
+
+    fab.addEventListener("click", function() {{
+      drawer.classList.toggle("open");
+      if (drawer.classList.contains("open")) input.focus();
+    }});
+    closeBtn.addEventListener("click", function() {{
+      drawer.classList.remove("open");
+    }});
+    form.addEventListener("submit", function(ev) {{
+      ev.preventDefault();
+      const val = input.value;
+      input.value = "";
+      submitQuestion(val);
+    }});
+  }}
+
+  /* ---------- Localhost Live Runner (only in LIVE_MODE) ---------- */
   function renderLive() {{
     const el = document.getElementById("panel-live");
     if (!LIVE_MODE) {{
@@ -1936,11 +3065,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   renderOverview();
   renderTasks();
   renderRejections();
-  renderRepairs();
-  renderVariation();
-  renderMutants();
+  renderQuality();
   renderReproduce();
+  renderFaq();
   renderLive();
+  setupDemoWidget();
+  setupAskKiln();
   switchTab("overview");
   if (LIVE_MODE) {{
     refreshLiveStatus();
