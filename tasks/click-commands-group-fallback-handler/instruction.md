@@ -2,7 +2,10 @@ Implement a fallback command handler for unknown subcommands in `click.Group`.
 
 ### Requirements
 
-1. **API Signature**:
+1. **File Modification**:
+   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.
+
+2. **API Signature**:
    Update `click.Group.__init__` to accept an optional parameter `fallback_command`:
    ```python
    def __init__(
@@ -12,27 +15,19 @@ Implement a fallback command handler for unknown subcommands in `click.Group`.
        **kwargs: t.Any,
    ) -> None:
    ```
-   Store it on the instance as `self.fallback_command`.
+   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.
 
-2. **Behavior**:
-   - When an unrecognized subcommand is invoked on a `Group`, instead of immediately raising `NoSuchCommand`, check if `self.fallback_command` is set.
-   - If `fallback_command` is provided, `resolve_command` should return a special tuple or handle the fallback invocation. Specifically, when `cmd` is not found, rather than raising `NoSuchCommand`, `resolve_command` (or its caller in `invoke`) should delegate to `fallback_command`.
-   - Let's specify the exact integration point in `Group`:
-     - In `resolve_command`, when `cmd is None` and not `ctx.resilient_parsing`, if `_split_opt(cmd_name)[0]` is true, options like `--help` still trigger normal option parsing.
-     - Otherwise, if `self.fallback_command` is set, `resolve_command` can return `(cmd_name, None, args)` or handle it appropriately so `invoke` executes `fallback_command`.
-     - Specifically, if `fallback_command` is set, `resolve_command` can treat the unrecognized command name and its remaining arguments as positional tokens passed to the fallback handler.
-     - When `fallback_command` is invoked during `Group.invoke(ctx)`:
-       - The fallback function receives the context (`ctx`) and the list of unrecognized tokens (starting with `cmd_name` and followed by any remaining args). That is: `fallback_command(ctx, [cmd_name, *args])` or called via `ctx.invoke(self.fallback_command, [cmd_name, *args])`.
-       - Standard help output, registered subcommands, options, and shell completions must remain fully intact and unaffected.
-       - If `fallback_command` returns a value, `invoke` should process it through `_process_result` just like regular group/subcommand returns.
-
-3. **Concrete Usage Example**:
-   ```python
-   @click.group(fallback_command=lambda ctx, args: click.echo(f"Unknown command tokens: {args}"))
-   def cli():
-       pass
-
-   @cli.command()
-   def hello():
-       click.echo("Hello!")
-   ```
+3. **Behavior**:
+   - In `Group.resolve_command(ctx, args)`:
+     - When `cmd is None` and `not ctx.resilient_parsing`:
+       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.
+       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.
+       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.
+   - In `Group.invoke(ctx)`:
+     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.
+     - If `cmd is None` and `self.fallback_command is not None`:
+       - Set `ctx.invoked_subcommand = cmd_name`.
+       - Call `super().invoke(ctx)`.
+       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.
+     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.
+   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.

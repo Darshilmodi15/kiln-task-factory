@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .audit import audit_instruction_names, lint_instruction, polish_instruction
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
 from .explorer import build_explorer
@@ -413,6 +414,101 @@ def cmd_serve(args, cfg) -> int:
     return run_server(cfg, port=args.port, host=args.host)
 
 
+def cmd_polish(args, cfg) -> int:
+    """Lint-check and polish all survivor instructions, verify with 2x solver runs (require 1.0), and log diffs."""
+    from .spec_check import run_spec_check
+
+    sel_path = cfg.reports_dir / "selection.json"
+    if not sel_path.exists():
+        sel_path = cfg.root / "reports" / "selection.json"
+    selection = json.loads(sel_path.read_text(encoding="utf-8"))
+    survivors = selection.get("selected", []) + selection.get("reserve", [])
+
+    client = LLMClient(cfg.llm)
+    polish_records: list[dict] = []
+    all_ok = True
+
+    for rec in survivors:
+        tid = rec["task_id"]
+        task_dir = cfg.tasks_dir / tid
+        if not task_dir.is_dir():
+            task_dir = cfg.root / "tasks" / tid
+        print(f"\n[polish] {tid}", flush=True)
+        pol = polish_instruction(task_dir, cfg, client)
+        print(
+            f"  changed={pol['changed']} before={pol['before_lint']['reason']} -> after={pol['after_lint']['reason']}",
+            flush=True,
+        )
+        na = audit_instruction_names(task_dir, cfg)
+        ileak_ok, ileak_reason, _ = run_instruction_leak_audit(task_dir, cfg)
+        pol["name_audit_after"] = na["passed"]
+        pol["instruction_leak_after"] = ileak_ok
+        print(f"  name_audit={na['passed']}  leak_lint={ileak_ok} ({ileak_reason})", flush=True)
+
+        # Re-run solver at least twice (run 1: standard solver temp=0.0; run 2: solver temp=0.2 or flash-lite fallback on 429)
+        solver_runs: list[dict] = []
+        _, flagged1, reason1, det1 = run_spec_check(task_dir, cfg, client)
+        rew1 = float(det1.get("solver_reward") or 0.0)
+        solver_runs.append({"run": 1, "model": det1.get("solver_model"), "reward": rew1, "flagged": flagged1})
+        print(f"  solver run #1 ({det1.get('solver_model')}): reward={rew1} flagged={flagged1}", flush=True)
+
+        # Update reports/gates/<tid>.json so downstream selection & reports reflect the post-polish solver run #1
+        gate_file = cfg.reports_dir / "gates" / f"{tid}.json"
+        if gate_file.exists():
+            gdata = json.loads(gate_file.read_text(encoding="utf-8"))
+            gdata["solver_reward"] = rew1
+            gdata["spec_flagged"] = flagged1
+            gdata["solver_classification"] = det1.get("failure_classification") or ("passed" if not flagged1 else "flagged")
+            gdata["harness_retry_count"] = det1.get("harness_retry_count", 0)
+            for g in gdata.get("gates", []):
+                if g.get("gate") == "spec_check":
+                    g["flagged"] = flagged1
+                    g["reason"] = reason1
+                    g["details"] = det1
+            gate_file.write_text(json.dumps(gdata, indent=2), encoding="utf-8")
+
+        # Run #2: second independent solver verification at temperature=0.2 (fallback to flash-lite only on 429 quota)
+        from dataclasses import replace as _dc_replace
+
+        sol_role = cfg.llm.roles["solver"]
+        cfg_run2 = _dc_replace(
+            cfg,
+            llm=_dc_replace(
+                cfg.llm,
+                max_retries=1,
+                roles={**cfg.llm.roles, "solver": _dc_replace(sol_role, temperature=0.2)},
+            ),
+        )
+        client2 = LLMClient(cfg_run2.llm)
+        _, flagged2, _, det2 = run_spec_check(task_dir, cfg_run2, client2)
+        if flagged2 and "429" in str(det2.get("error") or ""):
+            gen_role = cfg.llm.roles["generator"]
+            cfg_fb = _dc_replace(
+                cfg,
+                llm=_dc_replace(
+                    cfg.llm,
+                    roles={**cfg.llm.roles, "solver": _dc_replace(gen_role, name="solver", temperature=0.2)},
+                ),
+            )
+            client_fb = LLMClient(cfg_fb.llm)
+            _, flagged2, _, det2 = run_spec_check(task_dir, cfg_fb, client_fb)
+        rew2 = float(det2.get("solver_reward") or 0.0)
+        solver_runs.append({"run": 2, "model": det2.get("solver_model"), "reward": rew2, "flagged": flagged2})
+        print(f"  solver run #2 ({det2.get('solver_model')} t=0.2): reward={rew2} flagged={flagged2}", flush=True)
+
+        pol["solver_runs"] = solver_runs
+        pol["all_verified"] = bool(pol["after_lint"]["passed"] and na["passed"] and ileak_ok and rew1 >= 1.0 and rew2 >= 1.0)
+        if not pol["all_verified"]:
+            all_ok = False
+        polish_records.append(pol)
+
+    out_path = cfg.reports_dir / "polish.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(polish_records, indent=2), encoding="utf-8")
+    print(f"\n[polish] done | all_verified={all_ok} | saved: {out_path} | llm_stats={client.stats}")
+    return 0 if all_ok else 1
+
+
 def cmd_harden(args, cfg) -> int:
     """Harden survivor harnesses, run leak/tamper/cheater/pass@3 audits, verify Harbor nop/oracle, and write Trust Cards."""
     t0 = time.monotonic()
@@ -574,6 +670,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--host", default=None, help="bind address (127.0.0.1 on host; 0.0.0.0 only inside Docker)")
     p.set_defaults(func=cmd_serve)
+
+    p = sub.add_parser("polish", help="lint & polish all survivor instructions, verify 2x with solver, and log diffs")
+    p.set_defaults(func=cmd_polish)
 
     p = sub.add_parser("harden", help="harden task harnesses, run leak/tamper/cheater/pass@3 audits & write Trust Cards")
     p.add_argument("--skip-harbor", action="store_true", help="skip Harbor nop/oracle re-verification")

@@ -1,4 +1,3 @@
-===INSTRUCTION
 Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.
 
 ### Detailed Requirements & API Specification
@@ -38,4 +37,3 @@ if __name__ == "__main__":
 ```
 
 *Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.
-===END===

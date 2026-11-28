@@ -1,4 +1,3 @@
-===INSTRUCTION
 Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.
 
 ### Specifications
@@ -33,4 +32,3 @@ value = click.prompt("Enter value", type=int, max_attempts=3)
 ```
 
 *(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*
-===END===

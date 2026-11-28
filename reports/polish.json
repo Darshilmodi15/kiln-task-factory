@@ -1,0 +1,309 @@
+[
+  {
+    "task_id": "click-regex-param-type",
+    "polished_at": "2026-11-28T10:05:04.890154+00:00",
+    "changed": true,
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: hedging_wait(8), hedging_lets(10), hedging_uncertain(4), question_in_spec(8)",
+      "violations": [
+        {
+          "rule": "hedging_wait",
+          "count": "8",
+          "sample": "Wait,"
+        },
+        {
+          "rule": "hedging_lets",
+          "count": "10",
+          "sample": "Let's"
+        },
+        {
+          "rule": "hedging_uncertain",
+          "count": "4",
+          "sample": "or similar"
+        },
+        {
+          "rule": "question_in_spec",
+          "count": "8",
+          "sample": "?"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-regex-param-type/instruction.md (before polish)\n+++ click-regex-param-type/instruction.md (after polish)\n@@ -1,43 +1,33 @@\n-Implement the `Regexp` parameter type in `src/click/types.py` for string input validation against a regular expression.\n+Implement the `Regexp` parameter type in `src/click/types.py` for validating string input against a regular expression.\n \n ### Requirements\n \n-1. **Class Definition**:\n-   - Add `class Regexp(ParamType[str]):` in `src/click/types.py`.\n-   - Its name attribute should be `\"regexp\"`.\n+1. **Class Definition & Attributes**:\n+   - Define `class Regexp(ParamType[str]):` in `src/click/types.py`.\n+   - Set the class attribute `name = \"regexp\"`.\n+   - Declare instance attributes `pattern: t.Pattern[str]` and `message: str | None`.\n+   - **Important**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where they are used.\n \n 2. **Constructor (`__init__`)**:\n-   - `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n-   - Accepts either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n-   - If a string pattern is provided, compile it using `re.compile(match)`.\n-   - Accepts an optional custom error message `message`. If `message` is not provided, use a sensible default error message, such as:\n-     `_(\"{value!r} is not a valid value.\")` or format it appropriately. Specifically, if `message` is provided, it must support formatting with `{value}` (or `{value!r}` etc., or standard string formatting supporting `{value}` for the invalid value). If `message` is not provided, the default failure message should be:\n-     `_(\"{value!r} is not a valid value.\")` or `_(\"{value!r} does not match the regular expression.\")`. Let's use `_(\"{value!r} is not a valid value.\")` or support `{value}` and `{value!r}` when formatting the custom or default message.\n-     More precisely:\n-     ```python\n-     if self.message is None:\n-         message = _(\"{value!r} is not a valid value.\")\n-     else:\n-         message = self.message\n-     self.fail(message.format(value=value), param, ctx)\n-     ```\n+   - Signature: `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n+   - Accept either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n+   - If `match` is a `str`, compile it using `re.compile(match)` and assign it to `self.pattern`. Otherwise, assign `match` directly to `self.pattern`.\n+   - Store the custom error message parameter in `self.message`.\n \n 3. **Conversion (`convert`)**:\n-   - Validates the input value against the compiled regex using `.search()` or `.match()`? Wait, standard regex validation for parameter types typically checks if the pattern matches or searches. Let's use `pattern.search(value)` or `pattern.match(value)`? Standard regex parameter types (like in click-contrib or similar patterns, or click extensions) use `.search()` or `.match()`. Wait, let's check standard convention: usually `pattern.search(value)` or `pattern.match(value)`. Let's support full match or search? Wait, usually a regex validation parameter checks if the input matches (often via `pattern.search(value)` or `pattern.match(value)`, or checking if it matches the pattern). Let's use `pattern.search(value)` or `pattern.match(value)`? Wait, `re.search` checks anywhere in the string, whereas `re.match` checks from the start. To be flexible and robust, regex parameters usually use `pattern.search(value)` or require the whole string to match or search. Wait! Let's check typical usage: if someone passes `r\"^\\d+$\"`, both work. But what if they pass `r\"\\d+\"`? `pattern.search(value)` matches if the pattern appears anywhere, or should we use `pattern.search(value)`? Wait, let's check if `pattern.search(value)` is standard. Yes, `pattern.search(value)` or `pattern.match(value)` - actually, let's use `pattern.search(value)` (or `pattern.match(value)` if anchored, but `pattern.search(value)` is very standard for validation types). Wait, let's check if `pattern.search(value)` is used. Let's implement:\n-     ```python\n-     if not self.pattern.search(value):\n-         ...\n-     ```\n-     Wait, what if `value` is not a string? Convert `value` to string or check `isinstance(value, str)`? Since `ParamType` receives values, if `value` is already the converted type or string, convert via `str(value)` or ensure it's handled.\n+   - Signature: `def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str:`\n+   - Convert the input `value` to a string via `str_value = str(value)`.\n+   - Validate `str_value` against `self.pattern` using `self.pattern.search(str_value)`.\n+   - If the search fails:\n+     - If `self.message` is `None`, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n+     - Otherwise, use `self.message`.\n+     - Format the message using `.format(value=value)` and invoke `self.fail(message.format(value=value), param, ctx)`.\n+   - Return `str_value` upon successful validation.\n \n-4. **Info Dict & Repr**:\n-   - `to_info_dict()` should return `{\"match\": self.pattern.pattern, **super().to_info_dict()}` (or similar).\n-   - `__repr__` should return something like `f\"<Regexp {self.pattern.pattern!r}>\"`.\n+4. **Info Dictionary (`to_info_dict`)**:\n+   - Signature: `def to_info_dict(self) -> RegexpInfoDict:`\n+   - Return a dictionary containing `\"match\": self.pattern.pattern` merged with `**super().to_info_dict()`.\n \n-5. **Shell Completion**:\n-   - Inherits default `shell_complete` returning `[]` (or custom if applicable, but default `ParamType` returns `[]`).\n-\n-### Edge Cases\n-- **Compiled vs String Pattern**: Passing `re.compile(r\"...\")` vs `\"...\"`. Both must be correctly handled and stored as a compiled pattern.\n-- **Custom Error Message**: When `message` is provided (e.g. `\"Value {value} is invalid\"` or `\"{value!r} must be alphanumeric\"`), it should format correctly with `value`.\n-- **Imports**: Remember the critical click rule: **NEVER add new top-level stdlib imports** (like `import re`) to `src/click/types.py`. Import `re` **lazily** inside `__init__` or methods where it is used.\n+5. **Representation (`__repr__`)**:\n+   - Signature: `def __repr__(self) -> str:`\n+   - Return the string representation formatted as `f\"<Regexp {self.pattern.pattern!r}>\"`.\n",
+    "before_instruction": "Implement the `Regexp` parameter type in `src/click/types.py` for string input validation against a regular expression.\n\n### Requirements\n\n1. **Class Definition**:\n   - Add `class Regexp(ParamType[str]):` in `src/click/types.py`.\n   - Its name attribute should be `\"regexp\"`.\n\n2. **Constructor (`__init__`)**:\n   - `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n   - Accepts either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n   - If a string pattern is provided, compile it using `re.compile(match)`.\n   - Accepts an optional custom error message `message`. If `message` is not provided, use a sensible default error message, such as:\n     `_(\"{value!r} is not a valid value.\")` or format it appropriately. Specifically, if `message` is provided, it must support formatting with `{value}` (or `{value!r}` etc., or standard string formatting supporting `{value}` for the invalid value). If `message` is not provided, the default failure message should be:\n     `_(\"{value!r} is not a valid value.\")` or `_(\"{value!r} does not match the regular expression.\")`. Let's use `_(\"{value!r} is not a valid value.\")` or support `{value}` and `{value!r}` when formatting the custom or default message.\n     More precisely:\n     ```python\n     if self.message is None:\n         message = _(\"{value!r} is not a valid value.\")\n     else:\n         message = self.message\n     self.fail(message.format(value=value), param, ctx)\n     ```\n\n3. **Conversion (`convert`)**:\n   - Validates the input value against the compiled regex using `.search()` or `.match()`? Wait, standard regex validation for parameter types typically checks if the pattern matches or searches. Let's use `pattern.search(value)` or `pattern.match(value)`? Standard regex parameter types (like in click-contrib or similar patterns, or click extensions) use `.search()` or `.match()`. Wait, let's check standard convention: usually `pattern.search(value)` or `pattern.match(value)`. Let's support full match or search? Wait, usually a regex validation parameter checks if the input matches (often via `pattern.search(value)` or `pattern.match(value)`, or checking if it matches the pattern). Let's use `pattern.search(value)` or `pattern.match(value)`? Wait, `re.search` checks anywhere in the string, whereas `re.match` checks from the start. To be flexible and robust, regex parameters usually use `pattern.search(value)` or require the whole string to match or search. Wait! Let's check typical usage: if someone passes `r\"^\\d+$\"`, both work. But what if they pass `r\"\\d+\"`? `pattern.search(value)` matches if the pattern appears anywhere, or should we use `pattern.search(value)`? Wait, let's check if `pattern.search(value)` is standard. Yes, `pattern.search(value)` or `pattern.match(value)` - actually, let's use `pattern.search(value)` (or `pattern.match(value)` if anchored, but `pattern.search(value)` is very standard for validation types). Wait, let's check if `pattern.search(value)` is used. Let's implement:\n     ```python\n     if not self.pattern.search(value):\n         ...\n     ```\n     Wait, what if `value` is not a string? Convert `value` to string or check `isinstance(value, str)`? Since `ParamType` receives values, if `value` is already the converted type or string, convert via `str(value)` or ensure it's handled.\n\n4. **Info Dict & Repr**:\n   - `to_info_dict()` should return `{\"match\": self.pattern.pattern, **super().to_info_dict()}` (or similar).\n   - `__repr__` should return something like `f\"<Regexp {self.pattern.pattern!r}>\"`.\n\n5. **Shell Completion**:\n   - Inherits default `shell_complete` returning `[]` (or custom if applicable, but default `ParamType` returns `[]`).\n\n### Edge Cases\n- **Compiled vs String Pattern**: Passing `re.compile(r\"...\")` vs `\"...\"`. Both must be correctly handled and stored as a compiled pattern.\n- **Custom Error Message**: When `message` is provided (e.g. `\"Value {value} is invalid\"` or `\"{value!r} must be alphanumeric\"`), it should format correctly with `value`.\n- **Imports**: Remember the critical click rule: **NEVER add new top-level stdlib imports** (like `import re`) to `src/click/types.py`. Import `re` **lazily** inside `__init__` or methods where it is used.\n",
+    "after_instruction": "Implement the `Regexp` parameter type in `src/click/types.py` for validating string input against a regular expression.\n\n### Requirements\n\n1. **Class Definition & Attributes**:\n   - Define `class Regexp(ParamType[str]):` in `src/click/types.py`.\n   - Set the class attribute `name = \"regexp\"`.\n   - Declare instance attributes `pattern: t.Pattern[str]` and `message: str | None`.\n   - **Important**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where they are used.\n\n2. **Constructor (`__init__`)**:\n   - Signature: `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n   - Accept either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n   - If `match` is a `str`, compile it using `re.compile(match)` and assign it to `self.pattern`. Otherwise, assign `match` directly to `self.pattern`.\n   - Store the custom error message parameter in `self.message`.\n\n3. **Conversion (`convert`)**:\n   - Signature: `def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str:`\n   - Convert the input `value` to a string via `str_value = str(value)`.\n   - Validate `str_value` against `self.pattern` using `self.pattern.search(str_value)`.\n   - If the search fails:\n     - If `self.message` is `None`, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n     - Otherwise, use `self.message`.\n     - Format the message using `.format(value=value)` and invoke `self.fail(message.format(value=value), param, ctx)`.\n   - Return `str_value` upon successful validation.\n\n4. **Info Dictionary (`to_info_dict`)**:\n   - Signature: `def to_info_dict(self) -> RegexpInfoDict:`\n   - Return a dictionary containing `\"match\": self.pattern.pattern` merged with `**super().to_info_dict()`.\n\n5. **Representation (`__repr__`)**:\n   - Signature: `def __repr__(self) -> str:`\n   - Return the string representation formatted as `f\"<Regexp {self.pattern.pattern!r}>\"`.\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  },
+  {
+    "task_id": "click-exceptions-json-formatter",
+    "polished_at": "2026-11-28T10:05:34.924022+00:00",
+    "changed": true,
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: hedging_lets(2), hedging_uncertain(1)",
+      "violations": [
+        {
+          "rule": "hedging_lets",
+          "count": "2",
+          "sample": "Let's"
+        },
+        {
+          "rule": "hedging_uncertain",
+          "count": "1",
+          "sample": "or similar"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-exceptions-json-formatter/instruction.md (before polish)\n+++ click-exceptions-json-formatter/instruction.md (after polish)\n@@ -16,17 +16,23 @@\n \n 3. Override `to_json(self) -> str` in subclass `BadParameter`:\n    - Extends `UsageError` JSON structure.\n-   - Includes `\"param_hint\": param_hint` where `param_hint` is the raw string/sequence or resolved hint without extra quote wrapping from `_join_param_hints` if passed as a string or matching how `format_message` uses it (specifically, returning the unquoted string if `param_hint` was passed directly as a string, or `_join_param_hints` representation). Let's be precise: `param_hint` in `BadParameter.to_json()` should be `self.param_hint` if it's a string, or `self.param.name` / `self.param.get_error_hint(self.ctx)` / `_join_param_hints(...)`. To align with standard expectations where `param_hint=\"my-param\"` yields `\"my-param\"`, `param_hint` value should be `self.param_hint if isinstance(self.param_hint, str) else _join_param_hints(param_hint)` or similar. Let's make sure `param_hint` in JSON correctly returns the unquoted string when given as a plain string, e.g., `\"my-param\"`.\n+   - Determines `param_hint` by checking `self.param_hint` if not None, falling back to `self.param.get_error_hint(self.ctx)` if `self.param` is not None, or `None` otherwise.\n+   - Computes `hint_val` as `param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)`.\n+   - Includes `\"param_hint\": hint_val`.\n \n 4. Override `to_json(self) -> str` in subclass `MissingParameter`:\n    - Extends `BadParameter` JSON structure.\n+   - Determines `param_type` by checking `self.param_type`, falling back to `self.param.param_type_name` if `self.param` is not None.\n    - Includes `\"param_type\": param_type`.\n \n 5. Override `to_json(self) -> str` in subclass `NoSuchOption`:\n+   - Extends `UsageError` JSON structure.\n    - Includes `\"option_name\": self.option_name` and `\"possibilities\": self.possibilities`.\n \n 6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:\n+   - Extends `UsageError` JSON structure.\n    - Includes `\"command_name\": self.command_name` and `\"possibilities\": self.possibilities`.\n \n 7. Override `to_json(self) -> str` in subclass `FileError`:\n+   - Extends `ClickException` JSON structure (`error`, `exit_code`, `message`).\n    - Includes `\"filename\": self.filename` and `\"ui_filename\": self.ui_filename`.\n",
+    "before_instruction": "Implement a structured JSON error formatting mode on Click exceptions for machine-readable CLI integrations in `src/click/exceptions.py`.\n\n### Requirements\n\n1. Add `to_json(self) -> str` to `ClickException`:\n   - Returns a valid, single-line JSON string representing the error.\n   - Must be implemented without adding top-level stdlib imports to `src/click/exceptions.py` (import `json` lazily inside `to_json`).\n   - Base `ClickException.to_json()` returns a JSON object containing keys:\n     - `\"error\": True` (boolean)\n     - `\"exit_code\": self.exit_code` (integer)\n     - `\"message\": self.format_message()` (string)\n\n2. Override `to_json(self) -> str` in subclass `UsageError`:\n   - Inherits base fields (`error`, `exit_code`, `message`).\n   - Includes `\"command_path\": self.ctx.command_path` if `self.ctx` is not None (otherwise `None`).\n\n3. Override `to_json(self) -> str` in subclass `BadParameter`:\n   - Extends `UsageError` JSON structure.\n   - Includes `\"param_hint\": param_hint` where `param_hint` is the raw string/sequence or resolved hint without extra quote wrapping from `_join_param_hints` if passed as a string or matching how `format_message` uses it (specifically, returning the unquoted string if `param_hint` was passed directly as a string, or `_join_param_hints` representation). Let's be precise: `param_hint` in `BadParameter.to_json()` should be `self.param_hint` if it's a string, or `self.param.name` / `self.param.get_error_hint(self.ctx)` / `_join_param_hints(...)`. To align with standard expectations where `param_hint=\"my-param\"` yields `\"my-param\"`, `param_hint` value should be `self.param_hint if isinstance(self.param_hint, str) else _join_param_hints(param_hint)` or similar. Let's make sure `param_hint` in JSON correctly returns the unquoted string when given as a plain string, e.g., `\"my-param\"`.\n\n4. Override `to_json(self) -> str` in subclass `MissingParameter`:\n   - Extends `BadParameter` JSON structure.\n   - Includes `\"param_type\": param_type`.\n\n5. Override `to_json(self) -> str` in subclass `NoSuchOption`:\n   - Includes `\"option_name\": self.option_name` and `\"possibilities\": self.possibilities`.\n\n6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:\n   - Includes `\"command_name\": self.command_name` and `\"possibilities\": self.possibilities`.\n\n7. Override `to_json(self) -> str` in subclass `FileError`:\n   - Includes `\"filename\": self.filename` and `\"ui_filename\": self.ui_filename`.\n",
+    "after_instruction": "Implement a structured JSON error formatting mode on Click exceptions for machine-readable CLI integrations in `src/click/exceptions.py`.\n\n### Requirements\n\n1. Add `to_json(self) -> str` to `ClickException`:\n   - Returns a valid, single-line JSON string representing the error.\n   - Must be implemented without adding top-level stdlib imports to `src/click/exceptions.py` (import `json` lazily inside `to_json`).\n   - Base `ClickException.to_json()` returns a JSON object containing keys:\n     - `\"error\": True` (boolean)\n     - `\"exit_code\": self.exit_code` (integer)\n     - `\"message\": self.format_message()` (string)\n\n2. Override `to_json(self) -> str` in subclass `UsageError`:\n   - Inherits base fields (`error`, `exit_code`, `message`).\n   - Includes `\"command_path\": self.ctx.command_path` if `self.ctx` is not None (otherwise `None`).\n\n3. Override `to_json(self) -> str` in subclass `BadParameter`:\n   - Extends `UsageError` JSON structure.\n   - Determines `param_hint` by checking `self.param_hint` if not None, falling back to `self.param.get_error_hint(self.ctx)` if `self.param` is not None, or `None` otherwise.\n   - Computes `hint_val` as `param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)`.\n   - Includes `\"param_hint\": hint_val`.\n\n4. Override `to_json(self) -> str` in subclass `MissingParameter`:\n   - Extends `BadParameter` JSON structure.\n   - Determines `param_type` by checking `self.param_type`, falling back to `self.param.param_type_name` if `self.param` is not None.\n   - Includes `\"param_type\": param_type`.\n\n5. Override `to_json(self) -> str` in subclass `NoSuchOption`:\n   - Extends `UsageError` JSON structure.\n   - Includes `\"option_name\": self.option_name` and `\"possibilities\": self.possibilities`.\n\n6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:\n   - Extends `UsageError` JSON structure.\n   - Includes `\"command_name\": self.command_name` and `\"possibilities\": self.possibilities`.\n\n7. Override `to_json(self) -> str` in subclass `FileError`:\n   - Extends `ClickException` JSON structure (`error`, `exit_code`, `message`).\n   - Includes `\"filename\": self.filename` and `\"ui_filename\": self.ui_filename`.\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 0.0,
+        "flagged": true
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": false
+  },
+  {
+    "task_id": "click-decorators-group-callback-order",
+    "polished_at": "2026-11-28T10:06:00.883013+00:00",
+    "changed": true,
+    "mode": "marker_strip",
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: leftover_marker(2)",
+      "violations": [
+        {
+          "rule": "leftover_marker",
+          "count": "2",
+          "sample": "===INSTRUCTION"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-decorators-group-callback-order/instruction.md (before polish)\n+++ click-decorators-group-callback-order/instruction.md (after polish)\n@@ -1,4 +1,3 @@\n-===INSTRUCTION\n Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n \n ### Detailed Requirements & API Specification\n@@ -38,4 +37,3 @@\n ```\n \n *Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n-===END===\n",
+    "before_instruction": "===INSTRUCTION\nImplement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n\n### Detailed Requirements & API Specification\n\n1. **`click.Group.__init__`** (`src/click/core.py`):\n   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` method signature.\n   - Validate that `invoke_without_command_order` is either `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`). If an invalid value is provided, raise a `ValueError` (with message `\"invoke_without_command_order must be 'before' or 'after'.\"`).\n   - Store the value on `self.invoke_without_command_order`.\n\n2. **`click.group` Decorator** (`src/click/core.py`):\n   - Ensure the `group` decorator (which accepts class/constructor kwargs or uses `cls=Group`) passes `invoke_without_command_order` through via `**attrs` to the `Group` constructor.\n\n3. **Execution Flow and Ordering (`Group.invoke`)**:\n   - **Non-chain mode (`chain=False`) with a subcommand**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and a subcommand is invoked, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed and returned is the subcommand's return value.\n     - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n   - **Chain mode (`chain=True`)**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first within the context block, and then the group callback (`super().invoke(ctx)`) runs *after* the chain of subcommands completes.\n     - Otherwise, the group callback runs before the chain of subcommands.\n\n### Examples\n\n```python\nimport click\n\n@click.group(invoke_without_command=True, invoke_without_command_order=\"after\")\n@click.pass_context\ndef cli(ctx):\n    click.echo(\"Group callback\")\n\n@cli.command()\ndef sub():\n    click.echo(\"Subcommand\")\n\nif __name__ == \"__main__\":\n    cli()\n```\n\n*Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n===END===\n",
+    "after_instruction": "Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n\n### Detailed Requirements & API Specification\n\n1. **`click.Group.__init__`** (`src/click/core.py`):\n   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` method signature.\n   - Validate that `invoke_without_command_order` is either `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`). If an invalid value is provided, raise a `ValueError` (with message `\"invoke_without_command_order must be 'before' or 'after'.\"`).\n   - Store the value on `self.invoke_without_command_order`.\n\n2. **`click.group` Decorator** (`src/click/core.py`):\n   - Ensure the `group` decorator (which accepts class/constructor kwargs or uses `cls=Group`) passes `invoke_without_command_order` through via `**attrs` to the `Group` constructor.\n\n3. **Execution Flow and Ordering (`Group.invoke`)**:\n   - **Non-chain mode (`chain=False`) with a subcommand**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and a subcommand is invoked, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed and returned is the subcommand's return value.\n     - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n   - **Chain mode (`chain=True`)**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first within the context block, and then the group callback (`super().invoke(ctx)`) runs *after* the chain of subcommands completes.\n     - Otherwise, the group callback runs before the chain of subcommands.\n\n### Examples\n\n```python\nimport click\n\n@click.group(invoke_without_command=True, invoke_without_command_order=\"after\")\n@click.pass_context\ndef cli(ctx):\n    click.echo(\"Group callback\")\n\n@cli.command()\ndef sub():\n    click.echo(\"Subcommand\")\n\nif __name__ == \"__main__\":\n    cli()\n```\n\n*Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  },
+  {
+    "task_id": "click-termui-input-validator-retry",
+    "polished_at": "2026-11-28T10:06:22.035316+00:00",
+    "changed": true,
+    "mode": "marker_strip",
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: leftover_marker(2)",
+      "violations": [
+        {
+          "rule": "leftover_marker",
+          "count": "2",
+          "sample": "===INSTRUCTION"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-termui-input-validator-retry/instruction.md (before polish)\n+++ click-termui-input-validator-retry/instruction.md (after polish)\n@@ -1,4 +1,3 @@\n-===INSTRUCTION\n Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n \n ### Specifications\n@@ -33,4 +32,3 @@\n ```\n \n *(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n-===END===\n",
+    "before_instruction": "===INSTRUCTION\nImplement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n\n### Specifications\n\n1. **API Signature Update**:\n   Update `click.prompt` in `src/click/termui.py` to accept an optional keyword parameter `max_attempts: int | None = None`.\n   Update both `@t.overload` definitions and the main function implementation signature:\n   ```python\n   max_attempts: int | None = None\n   ```\n\n2. **Behavior & Error Handling**:\n   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n   - **Attempt Tracking**: \n     - Track the number of failed validation attempts (`attempts = 0`).\n     - A validation failure occurs when:\n       1. `value_proc` (or type conversion) raises a `UsageError`.\n       2. Confirmation prompt values do not match (`value == value2` is false).\n     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).\n     - Once `attempts >= max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.\n   - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n\n### Example Usage\n\n```python\nimport click\n\n# Raises BadParameter immediately if max_attempts is <= 0\n# Prompts up to 3 times on invalid input, then raises BadParameter(\"Maximum attempts exceeded.\")\nvalue = click.prompt(\"Enter value\", type=int, max_attempts=3)\n```\n\n*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n===END===\n",
+    "after_instruction": "Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n\n### Specifications\n\n1. **API Signature Update**:\n   Update `click.prompt` in `src/click/termui.py` to accept an optional keyword parameter `max_attempts: int | None = None`.\n   Update both `@t.overload` definitions and the main function implementation signature:\n   ```python\n   max_attempts: int | None = None\n   ```\n\n2. **Behavior & Error Handling**:\n   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n   - **Attempt Tracking**: \n     - Track the number of failed validation attempts (`attempts = 0`).\n     - A validation failure occurs when:\n       1. `value_proc` (or type conversion) raises a `UsageError`.\n       2. Confirmation prompt values do not match (`value == value2` is false).\n     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).\n     - Once `attempts >= max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.\n   - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n\n### Example Usage\n\n```python\nimport click\n\n# Raises BadParameter immediately if max_attempts is <= 0\n# Prompts up to 3 times on invalid input, then raises BadParameter(\"Maximum attempts exceeded.\")\nvalue = click.prompt(\"Enter value\", type=int, max_attempts=3)\n```\n\n*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  },
+  {
+    "task_id": "click-shell-completion-max-items",
+    "changed": false,
+    "before_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "",
+    "before_instruction": "Implement `max_completions` support in Click's shell completion system (`src/click/shell_completion.py`) to limit completion item counts and optionally append a truncation indicator item when completions exceed the limit.\n\n### Requirements\n\n1. **API Signature / Parameter Addition**:\n   - Update `ShellComplete.get_completions(self, args: list[str], incomplete: str, max_completions: int | None = None) -> list[CompletionItem[str]]`.\n   - Update `ShellComplete.complete(self, max_completions: int | None = None) -> str`.\n\n2. **Truncation Behavior (`max_completions`)**:\n   - If `max_completions` is provided and is a positive integer (`> 0`), limit the returned list of completion items to at most `max_completions`.\n   - If the total number of completion items exceeds `max_completions`, truncate the list and append a special truncation completion item to the end of the returned list:\n     - Value: `\"...\"`\n     - Type: `\"plain\"`\n     - Help: `\"Results have been truncated...\"`\n     - Specifically, if `max_completions` is `N`, and there are more than `N` items, return `N - 1` regular completion items followed by 1 truncation completion item (`CompletionItem(\"...\", type=\"plain\", help=\"Results have been truncated...\")`), resulting in exactly `max_completions` total items.\n     - If `max_completions` is less than or equal to `0` or `None`, do not apply any item limit or truncation.\n     - If the number of completion items is less than or equal to `max_completions`, return all items without adding a truncation item.\n\n3. **Constraints & Rules**:\n   - Preserve 100% backwards compatibility with existing behavior when `max_completions` is `None`.\n   - Do NOT add new top-level stdlib imports to `src/click/shell_completion.py`.\n   - Do not touch `click.edit` or `Editor`.\n\n### Usage Example\n\n```python\nfrom click.shell_completion import BashComplete\n\ncomp = BashComplete(cli, {}, \"prog\", \"_PROG_COMPLETE\")\ncompletions = comp.get_completions([\"sub\", \"\"], \"\", max_completions=5)\n```\n",
+    "after_instruction": "Implement `max_completions` support in Click's shell completion system (`src/click/shell_completion.py`) to limit completion item counts and optionally append a truncation indicator item when completions exceed the limit.\n\n### Requirements\n\n1. **API Signature / Parameter Addition**:\n   - Update `ShellComplete.get_completions(self, args: list[str], incomplete: str, max_completions: int | None = None) -> list[CompletionItem[str]]`.\n   - Update `ShellComplete.complete(self, max_completions: int | None = None) -> str`.\n\n2. **Truncation Behavior (`max_completions`)**:\n   - If `max_completions` is provided and is a positive integer (`> 0`), limit the returned list of completion items to at most `max_completions`.\n   - If the total number of completion items exceeds `max_completions`, truncate the list and append a special truncation completion item to the end of the returned list:\n     - Value: `\"...\"`\n     - Type: `\"plain\"`\n     - Help: `\"Results have been truncated...\"`\n     - Specifically, if `max_completions` is `N`, and there are more than `N` items, return `N - 1` regular completion items followed by 1 truncation completion item (`CompletionItem(\"...\", type=\"plain\", help=\"Results have been truncated...\")`), resulting in exactly `max_completions` total items.\n     - If `max_completions` is less than or equal to `0` or `None`, do not apply any item limit or truncation.\n     - If the number of completion items is less than or equal to `max_completions`, return all items without adding a truncation item.\n\n3. **Constraints & Rules**:\n   - Preserve 100% backwards compatibility with existing behavior when `max_completions` is `None`.\n   - Do NOT add new top-level stdlib imports to `src/click/shell_completion.py`.\n   - Do not touch `click.edit` or `Editor`.\n\n### Usage Example\n\n```python\nfrom click.shell_completion import BashComplete\n\ncomp = BashComplete(cli, {}, \"prog\", \"_PROG_COMPLETE\")\ncompletions = comp.get_completions([\"sub\", \"\"], \"\", max_completions=5)\n```\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  },
+  {
+    "task_id": "click-commands-group-fallback-handler",
+    "polished_at": "2026-11-28T10:07:06.695495+00:00",
+    "changed": true,
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: hedging_lets(1)",
+      "violations": [
+        {
+          "rule": "hedging_lets",
+          "count": "1",
+          "sample": "Let's"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-commands-group-fallback-handler/instruction.md (before polish)\n+++ click-commands-group-fallback-handler/instruction.md (after polish)\n@@ -2,7 +2,10 @@\n \n ### Requirements\n \n-1. **API Signature**:\n+1. **File Modification**:\n+   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n+\n+2. **API Signature**:\n    Update `click.Group.__init__` to accept an optional parameter `fallback_command`:\n    ```python\n    def __init__(\n@@ -12,27 +15,19 @@\n        **kwargs: t.Any,\n    ) -> None:\n    ```\n-   Store it on the instance as `self.fallback_command`.\n+   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n \n-2. **Behavior**:\n-   - When an unrecognized subcommand is invoked on a `Group`, instead of immediately raising `NoSuchCommand`, check if `self.fallback_command` is set.\n-   - If `fallback_command` is provided, `resolve_command` should return a special tuple or handle the fallback invocation. Specifically, when `cmd` is not found, rather than raising `NoSuchCommand`, `resolve_command` (or its caller in `invoke`) should delegate to `fallback_command`.\n-   - Let's specify the exact integration point in `Group`:\n-     - In `resolve_command`, when `cmd is None` and not `ctx.resilient_parsing`, if `_split_opt(cmd_name)[0]` is true, options like `--help` still trigger normal option parsing.\n-     - Otherwise, if `self.fallback_command` is set, `resolve_command` can return `(cmd_name, None, args)` or handle it appropriately so `invoke` executes `fallback_command`.\n-     - Specifically, if `fallback_command` is set, `resolve_command` can treat the unrecognized command name and its remaining arguments as positional tokens passed to the fallback handler.\n-     - When `fallback_command` is invoked during `Group.invoke(ctx)`:\n-       - The fallback function receives the context (`ctx`) and the list of unrecognized tokens (starting with `cmd_name` and followed by any remaining args). That is: `fallback_command(ctx, [cmd_name, *args])` or called via `ctx.invoke(self.fallback_command, [cmd_name, *args])`.\n-       - Standard help output, registered subcommands, options, and shell completions must remain fully intact and unaffected.\n-       - If `fallback_command` returns a value, `invoke` should process it through `_process_result` just like regular group/subcommand returns.\n-\n-3. **Concrete Usage Example**:\n-   ```python\n-   @click.group(fallback_command=lambda ctx, args: click.echo(f\"Unknown command tokens: {args}\"))\n-   def cli():\n-       pass\n-\n-   @cli.command()\n-   def hello():\n-       click.echo(\"Hello!\")\n-   ```\n+3. **Behavior**:\n+   - In `Group.resolve_command(ctx, args)`:\n+     - When `cmd is None` and `not ctx.resilient_parsing`:\n+       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.\n+       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.\n+       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.\n+   - In `Group.invoke(ctx)`:\n+     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.\n+     - If `cmd is None` and `self.fallback_command is not None`:\n+       - Set `ctx.invoked_subcommand = cmd_name`.\n+       - Call `super().invoke(ctx)`.\n+       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.\n+     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.\n+   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.\n",
+    "before_instruction": "Implement a fallback command handler for unknown subcommands in `click.Group`.\n\n### Requirements\n\n1. **API Signature**:\n   Update `click.Group.__init__` to accept an optional parameter `fallback_command`:\n   ```python\n   def __init__(\n       self,\n       *args: t.Any,\n       fallback_command: t.Callable[..., t.Any] | None = None,\n       **kwargs: t.Any,\n   ) -> None:\n   ```\n   Store it on the instance as `self.fallback_command`.\n\n2. **Behavior**:\n   - When an unrecognized subcommand is invoked on a `Group`, instead of immediately raising `NoSuchCommand`, check if `self.fallback_command` is set.\n   - If `fallback_command` is provided, `resolve_command` should return a special tuple or handle the fallback invocation. Specifically, when `cmd` is not found, rather than raising `NoSuchCommand`, `resolve_command` (or its caller in `invoke`) should delegate to `fallback_command`.\n   - Let's specify the exact integration point in `Group`:\n     - In `resolve_command`, when `cmd is None` and not `ctx.resilient_parsing`, if `_split_opt(cmd_name)[0]` is true, options like `--help` still trigger normal option parsing.\n     - Otherwise, if `self.fallback_command` is set, `resolve_command` can return `(cmd_name, None, args)` or handle it appropriately so `invoke` executes `fallback_command`.\n     - Specifically, if `fallback_command` is set, `resolve_command` can treat the unrecognized command name and its remaining arguments as positional tokens passed to the fallback handler.\n     - When `fallback_command` is invoked during `Group.invoke(ctx)`:\n       - The fallback function receives the context (`ctx`) and the list of unrecognized tokens (starting with `cmd_name` and followed by any remaining args). That is: `fallback_command(ctx, [cmd_name, *args])` or called via `ctx.invoke(self.fallback_command, [cmd_name, *args])`.\n       - Standard help output, registered subcommands, options, and shell completions must remain fully intact and unaffected.\n       - If `fallback_command` returns a value, `invoke` should process it through `_process_result` just like regular group/subcommand returns.\n\n3. **Concrete Usage Example**:\n   ```python\n   @click.group(fallback_command=lambda ctx, args: click.echo(f\"Unknown command tokens: {args}\"))\n   def cli():\n       pass\n\n   @cli.command()\n   def hello():\n       click.echo(\"Hello!\")\n   ```\n",
+    "after_instruction": "Implement a fallback command handler for unknown subcommands in `click.Group`.\n\n### Requirements\n\n1. **File Modification**:\n   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n\n2. **API Signature**:\n   Update `click.Group.__init__` to accept an optional parameter `fallback_command`:\n   ```python\n   def __init__(\n       self,\n       *args: t.Any,\n       fallback_command: t.Callable[..., t.Any] | None = None,\n       **kwargs: t.Any,\n   ) -> None:\n   ```\n   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n\n3. **Behavior**:\n   - In `Group.resolve_command(ctx, args)`:\n     - When `cmd is None` and `not ctx.resilient_parsing`:\n       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.\n       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.\n       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.\n   - In `Group.invoke(ctx)`:\n     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.\n     - If `cmd is None` and `self.fallback_command is not None`:\n       - Set `ctx.invoked_subcommand = cmd_name`.\n       - Call `super().invoke(ctx)`.\n       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.\n     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.\n   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  },
+  {
+    "task_id": "click-type-custom-delimiter",
+    "polished_at": "2026-11-28T10:07:33.298731+00:00",
+    "changed": true,
+    "before_lint": {
+      "passed": false,
+      "reason": "lint failed: hedging_wait(1), hedging_lets(3)",
+      "violations": [
+        {
+          "rule": "hedging_wait",
+          "count": "1",
+          "sample": "Wait,"
+        },
+        {
+          "rule": "hedging_lets",
+          "count": "3",
+          "sample": "let's"
+        }
+      ]
+    },
+    "after_lint": {
+      "passed": true,
+      "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+      "violations": []
+    },
+    "diff": "--- click-type-custom-delimiter/instruction.md (before polish)\n+++ click-type-custom-delimiter/instruction.md (after polish)\n@@ -1,27 +1,17 @@\n-Add custom delimiter support to `Tuple` parameter type in `src/click/types.py`.\n+Add custom delimiter support to the `Tuple` parameter type in `src/click/types.py`.\n \n ### Requirements\n \n 1. **`Tuple` Delimiter Support**:\n-   - By default in Click, an option or argument using a `Tuple` with `nargs=1` (or fixed `nargs`) receives multiple tokens from the command line if `nargs > 1`, but when a tuple is used as a single parameter type where `nargs` is not explicitly set or equals the tuple arity, the parser passes separate tokens or a single string depending on how it's invoked. Specifically, when `--point 10,20` is passed, Click's parser treats `\"10,20\"` as a single string argument token to the option unless `nargs` matches the tuple length or custom parsing splits it.\n-   - To support custom delimiters cleanly and robustly for both options and arguments (where users pass a single combined string like `10,20`), when `Tuple.__init__(self, types, delimiter=None)` receives a `delimiter`, we must set `self.delimiter = delimiter`.\n-   - Furthermore, because Click options with a tuple type default to `nargs = len(types)` if `nargs` is not specified, when someone specifies an option like `@click.option(\"--point\", type=click.Tuple([int, int], delimiter=\",\"))`, Click's parser expects 2 separate command-line tokens by default unless `nargs=1` is explicitly passed or unless `Tuple` handles incoming sequences/strings appropriately. To allow users to pass either `--point 10 20` (standard multi-value) OR `--point 10,20` (single token split by delimiter), or when `nargs` is configured such that a single string or sequence of tokens is received:\n-     - Update `Tuple.arity`: if `delimiter` is provided, `arity` should be `1` (so the parser consumes 1 token as a string and lets `Tuple.convert` split it via `delimiter`), UNLESS `nargs` or arity handling requires otherwise. Wait, let's look at Click's `Parameter` and `Tuple`: Click options with a tuple type set `nargs = len(types)` by default. If we want `--point 10,20` (1 token) to work when `nargs` defaults to `len(types)`, Click's command parser checks `parameter.nargs`. If `nargs` is `2`, Click requires 2 separate CLI arguments (`--point 10 20`). If the user specifies `delimiter=\",\"`, they want to pass 1 token (`--point 10,20`). Therefore, if `delimiter` is set, `Tuple.arity` should return `1` (or `self.arity` should be `1` when `delimiter` is not None, or `len(self.types)` otherwise). Let's check: if `arity` is `1` when `delimiter` is set, then the parser consumes 1 token (e.g. `\"10,20\"`), and `convert` receives that single string and splits it into `len(self.types)` items using `delimiter`! If `delimiter` is `None`, `arity` is `len(self.types)`.\n-     - Let's verify `Tuple.arity`:\n-       ```python\n-       @property\n-       def arity(self) -> int:\n-           if self.delimiter is not None:\n-               return 1\n-           return len(self.types)\n-       ```\n-     - In `Tuple.convert(self, value, param, ctx)`:\n-       - If `self.delimiter is not None` and `isinstance(value, str)`:\n-         `value = value.split(self.delimiter)`\n-       - Also handle cases where `value` might be passed as a sequence or single item.\n-   - Update `Tuple.to_info_dict()` to include `\"delimiter\": self.delimiter` when `self.delimiter is not None`.\n+   - Update `Tuple.__init__(self, types, delimiter=None)` to accept an optional `delimiter: str | None = None` parameter and store it as `self.delimiter`.\n+   - Update the `Tuple.arity` property:\n+     - If `self.delimiter is not None`, `arity` returns `1` so the parser consumes a single combined string token.\n+     - If `self.delimiter is None`, `arity` returns `len(self.types)` to preserve default multi-value behavior.\n+   - Update `Tuple.convert(self, value, param, ctx)`:\n+     - If `isinstance(value, str)` and `self.delimiter is not None`, split the value using `value.split(self.delimiter)` before performing the standard tuple item conversion and length checks.\n+   - Update `Tuple.to_info_dict()`:\n+     - Include `\"delimiter\": self.delimiter` in the returned dictionary only when `self.delimiter is not None`.\n \n-2. **Backwards Compatibility & Click Conventions**:\n-   - Preserve existing behavior when `delimiter=None` (`arity` is `len(self.types)`).\n-   - Ensure all existing click tests pass without modification.\n-   - Do NOT add any new top-level stdlib imports to `src/click/types.py`.\n+2. **Constraints & Conventions**:\n+   - Preserve complete backwards compatibility when `delimiter=None`.\n+   - Do NOT add any new top-level standard library imports to `src/click/types.py`. Import any additional modules lazily inside methods if needed.\n",
+    "before_instruction": "Add custom delimiter support to `Tuple` parameter type in `src/click/types.py`.\n\n### Requirements\n\n1. **`Tuple` Delimiter Support**:\n   - By default in Click, an option or argument using a `Tuple` with `nargs=1` (or fixed `nargs`) receives multiple tokens from the command line if `nargs > 1`, but when a tuple is used as a single parameter type where `nargs` is not explicitly set or equals the tuple arity, the parser passes separate tokens or a single string depending on how it's invoked. Specifically, when `--point 10,20` is passed, Click's parser treats `\"10,20\"` as a single string argument token to the option unless `nargs` matches the tuple length or custom parsing splits it.\n   - To support custom delimiters cleanly and robustly for both options and arguments (where users pass a single combined string like `10,20`), when `Tuple.__init__(self, types, delimiter=None)` receives a `delimiter`, we must set `self.delimiter = delimiter`.\n   - Furthermore, because Click options with a tuple type default to `nargs = len(types)` if `nargs` is not specified, when someone specifies an option like `@click.option(\"--point\", type=click.Tuple([int, int], delimiter=\",\"))`, Click's parser expects 2 separate command-line tokens by default unless `nargs=1` is explicitly passed or unless `Tuple` handles incoming sequences/strings appropriately. To allow users to pass either `--point 10 20` (standard multi-value) OR `--point 10,20` (single token split by delimiter), or when `nargs` is configured such that a single string or sequence of tokens is received:\n     - Update `Tuple.arity`: if `delimiter` is provided, `arity` should be `1` (so the parser consumes 1 token as a string and lets `Tuple.convert` split it via `delimiter`), UNLESS `nargs` or arity handling requires otherwise. Wait, let's look at Click's `Parameter` and `Tuple`: Click options with a tuple type set `nargs = len(types)` by default. If we want `--point 10,20` (1 token) to work when `nargs` defaults to `len(types)`, Click's command parser checks `parameter.nargs`. If `nargs` is `2`, Click requires 2 separate CLI arguments (`--point 10 20`). If the user specifies `delimiter=\",\"`, they want to pass 1 token (`--point 10,20`). Therefore, if `delimiter` is set, `Tuple.arity` should return `1` (or `self.arity` should be `1` when `delimiter` is not None, or `len(self.types)` otherwise). Let's check: if `arity` is `1` when `delimiter` is set, then the parser consumes 1 token (e.g. `\"10,20\"`), and `convert` receives that single string and splits it into `len(self.types)` items using `delimiter`! If `delimiter` is `None`, `arity` is `len(self.types)`.\n     - Let's verify `Tuple.arity`:\n       ```python\n       @property\n       def arity(self) -> int:\n           if self.delimiter is not None:\n               return 1\n           return len(self.types)\n       ```\n     - In `Tuple.convert(self, value, param, ctx)`:\n       - If `self.delimiter is not None` and `isinstance(value, str)`:\n         `value = value.split(self.delimiter)`\n       - Also handle cases where `value` might be passed as a sequence or single item.\n   - Update `Tuple.to_info_dict()` to include `\"delimiter\": self.delimiter` when `self.delimiter is not None`.\n\n2. **Backwards Compatibility & Click Conventions**:\n   - Preserve existing behavior when `delimiter=None` (`arity` is `len(self.types)`).\n   - Ensure all existing click tests pass without modification.\n   - Do NOT add any new top-level stdlib imports to `src/click/types.py`.\n",
+    "after_instruction": "Add custom delimiter support to the `Tuple` parameter type in `src/click/types.py`.\n\n### Requirements\n\n1. **`Tuple` Delimiter Support**:\n   - Update `Tuple.__init__(self, types, delimiter=None)` to accept an optional `delimiter: str | None = None` parameter and store it as `self.delimiter`.\n   - Update the `Tuple.arity` property:\n     - If `self.delimiter is not None`, `arity` returns `1` so the parser consumes a single combined string token.\n     - If `self.delimiter is None`, `arity` returns `len(self.types)` to preserve default multi-value behavior.\n   - Update `Tuple.convert(self, value, param, ctx)`:\n     - If `isinstance(value, str)` and `self.delimiter is not None`, split the value using `value.split(self.delimiter)` before performing the standard tuple item conversion and length checks.\n   - Update `Tuple.to_info_dict()`:\n     - Include `\"delimiter\": self.delimiter` in the returned dictionary only when `self.delimiter is not None`.\n\n2. **Constraints & Conventions**:\n   - Preserve complete backwards compatibility when `delimiter=None`.\n   - Do NOT add any new top-level standard library imports to `src/click/types.py`. Import any additional modules lazily inside methods if needed.\n",
+    "name_audit_after": true,
+    "instruction_leak_after": true,
+    "solver_runs": [
+      {
+        "run": 1,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      },
+      {
+        "run": 2,
+        "model": "gemini-3-flash-preview",
+        "reward": 1.0,
+        "flagged": false
+      }
+    ],
+    "all_verified": true
+  }
+]

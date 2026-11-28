@@ -348,8 +348,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented `max_attempts` support in `click.prompt`.\n- Updated `click.prompt` signature and overloads to include `max_attempts: int | None = None`.\n- Added a pre-check to raise `BadParameter` if `max_attempts <= 0`.\n- Implemented attempt tracking that increments on `UsageError` (validation failure)",
-        "repairs_applied": 1
+        "solver_notes": "Implemented `max_attempts` support in `click.prompt`. \n- Updated `click.prompt` signature and overloads to include `max_attempts: int | None = None`.\n- Added a pre-check to raise `BadParameter` if `max_attempts <= 0`.\n- Implemented attempt tracking for validation failures (type conversion errors and"
       }
     }
   ]

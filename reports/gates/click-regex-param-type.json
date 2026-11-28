@@ -19,7 +19,7 @@
   "spec_flagged": false,
   "solver_reward": 1.0,
   "solver_classification": "passed",
-  "harness_retry_count": 0,
+  "harness_retry_count": 1,
   "validated_at": "2026-11-28T05:53:07.300859+00:00",
   "gates": [
     {
@@ -354,7 +354,7 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)",
       "flagged": false,
       "details": {
         "solver_provider": "gemini",
@@ -365,8 +365,13 @@
         "solver_reward": 1.0,
         "flagged": false,
         "failure_classification": "passed",
-        "harness_retry_count": 0,
-        "harness_retries": [],
+        "harness_retry_count": 1,
+        "harness_retries": [
+          {
+            "retry": 1,
+            "error": "solver edits failed to apply: edit #2 target not found verbatim in src/click/types.py"
+          }
+        ],
         "grade": {
           "reward": 1.0,
           "fail_to_pass": {
@@ -379,8 +384,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py`.\n- Added `Regexp` class inheriting from `ParamType[str]`.\n- Implemented `__init__` with lazy `re` import to handle both string patterns and pre-compiled regex objects.\n- Implemented `convert` using `pattern.search()` for validation, wit",
-        "repairs_applied": 0
+        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py`. This includes the `Regexp` class with support for both string patterns and pre-compiled regex objects, custom error messages, and integration with Click's info dictionary and representation systems. Standard library `re` is imported la"
       }
     }
   ]

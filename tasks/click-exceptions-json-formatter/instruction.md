@@ -16,17 +16,23 @@ Implement a structured JSON error formatting mode on Click exceptions for machin
 
 3. Override `to_json(self) -> str` in subclass `BadParameter`:
    - Extends `UsageError` JSON structure.
-   - Includes `"param_hint": param_hint` where `param_hint` is the raw string/sequence or resolved hint without extra quote wrapping from `_join_param_hints` if passed as a string or matching how `format_message` uses it (specifically, returning the unquoted string if `param_hint` was passed directly as a string, or `_join_param_hints` representation). Let's be precise: `param_hint` in `BadParameter.to_json()` should be `self.param_hint` if it's a string, or `self.param.name` / `self.param.get_error_hint(self.ctx)` / `_join_param_hints(...)`. To align with standard expectations where `param_hint="my-param"` yields `"my-param"`, `param_hint` value should be `self.param_hint if isinstance(self.param_hint, str) else _join_param_hints(param_hint)` or similar. Let's make sure `param_hint` in JSON correctly returns the unquoted string when given as a plain string, e.g., `"my-param"`.
+   - Determines `param_hint` by checking `self.param_hint` if not None, falling back to `self.param.get_error_hint(self.ctx)` if `self.param` is not None, or `None` otherwise.
+   - Computes `hint_val` as `param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)`.
+   - Includes `"param_hint": hint_val`.
 
 4. Override `to_json(self) -> str` in subclass `MissingParameter`:
    - Extends `BadParameter` JSON structure.
+   - Determines `param_type` by checking `self.param_type`, falling back to `self.param.param_type_name` if `self.param` is not None.
    - Includes `"param_type": param_type`.
 
 5. Override `to_json(self) -> str` in subclass `NoSuchOption`:
+   - Extends `UsageError` JSON structure.
    - Includes `"option_name": self.option_name` and `"possibilities": self.possibilities`.
 
 6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:
+   - Extends `UsageError` JSON structure.
    - Includes `"command_name": self.command_name` and `"possibilities": self.possibilities`.
 
 7. Override `to_json(self) -> str` in subclass `FileError`:
+   - Extends `ClickException` JSON structure (`error`, `exit_code`, `message`).
    - Includes `"filename": self.filename` and `"ui_filename": self.ui_filename`.

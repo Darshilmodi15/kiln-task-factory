@@ -320,8 +320,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented custom delimiter support for the `Tuple` parameter type. \n- Added a `delimiter` parameter to `Tuple.__init__`.\n- Updated `Tuple.arity` to return `1` if a delimiter is specified, allowing the parser to consume a single token (e.g., `--point 10,20`) instead of multiple tokens.\n- Updated `T",
-        "repairs_applied": 0
+        "solver_notes": "Implemented custom delimiter support for the `Tuple` parameter type in `src/click/types.py`.\n- Updated `Tuple.__init__` to accept an optional `delimiter` parameter.\n- Updated `Tuple.arity` to return `1` if a delimiter is set, allowing the parser to consume a single string token.\n- Updated `Tuple.con"
       }
     }
   ]

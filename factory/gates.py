@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import harbor
-from .audit import audit_instruction_names, repair_instruction
+from .audit import audit_instruction_names, lint_instruction, polish_instruction, repair_instruction
 from .config import Config
 from .llm import CacheMiss, LLMClient
 from .mutation import run_mutation_test
@@ -271,6 +271,25 @@ def validate_task(
                     rejection_gate = "name_audit"
                     rejection_reason = na.reason
                     break
+
+            # Automated instruction lint & polish gate: eliminate hedging, spec questions & leftover markers
+            if rejection_gate is None:
+                cur_inst = (task_dir / "instruction.md").read_text(encoding="utf-8")
+                cur_lint = lint_instruction(cur_inst)
+                if not cur_lint["passed"]:
+                    log(f"  [instruction polish] {cur_lint['reason']} -> polishing instruction.md ...")
+                    try:
+                        pol = polish_instruction(task_dir, cfg, c)
+                        log(f"  [instruction polish] after={pol['after_lint']['reason']}")
+                        if pol["changed"]:
+                            sc = spec_check_gate(task_dir, cfg, c)
+                            log(
+                                f"  gate spec_check (post-polish): {'FLAGGED' if sc.flagged else 'PASS'} "
+                                f"[class={sc.details.get('failure_classification')}, "
+                                f"harness_retries={sc.details.get('harness_retry_count', 0)}] - {sc.reason}"
+                            )
+                    except CacheMiss as e:
+                        log(f"  [instruction polish] UNREPRODUCED (replay cache miss): {e}")
 
             sc.details["repairs_applied"] = len(repairs)
             results.append(sc)

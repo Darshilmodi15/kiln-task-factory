@@ -24,9 +24,9 @@ Build the pinned factory image (`docker:27.5.1-cli`, `python:3.12.16-slim`, `har
 docker build -t click-task-factory:latest .
 ```
 
-### Option A: Quick Replay — Final 5 Selected Tasks (~4.6 min measured)
+### Option A: Quick Replay — Final 5 Selected Tasks (~5.3 min measured)
 
-Revalidates only the 5 selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, and independent solver check) into an empty folder with **zero API keys**:
+Revalidates only the 5 selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, and independent solver check) into an empty folder with **zero API keys**:
 
 ```bash
 rm -rf replay_quick && mkdir -p replay_quick
@@ -38,9 +38,9 @@ docker run --rm \
   factory --out-dir "$PWD/replay_quick" --seed 42 run --quick
 ```
 
-### Option B: Full Replay — All 50 Candidates from an Empty Folder (~25.1 min measured)
+### Option B: Full Replay — All 50 Candidates from an Empty Folder (~30.5 min measured)
 
-Reproduces the entire 50-candidate generation, Docker `f2p`/`p2p` measurement, all 6 quality gates across all 20 packaged tasks, automated instruction repair, 43 logged rejections, and identical 5-task selection into an empty folder with **zero API keys**:
+Reproduces the entire 50-candidate generation, Docker `f2p`/`p2p` measurement, all 6 quality gates across all 20 packaged tasks, automated instruction repair & polish, 43 logged rejections, and identical 5-task selection into an empty folder with **zero API keys**:
 
 ```bash
 rm -rf replay_full && mkdir -p replay_full
@@ -56,8 +56,8 @@ docker run --rm \
 
 | Mode | Command | Measured Wall Time | LLM Cache Hits / API Calls | Verification Result |
 |---|---|---:|---:|---|
-| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **287.8s (~4 min 48s)** | `6` hits / `0` API calls | Identical 5 selected hardened tasks, `5/5` solver `1.0`, zero regressions |
-| **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,506.9s (~25 min 7s)** | `144` hits / `0` API calls | Identical counts (`50→20→7→5`), 5 tasks, 1 repair, 43 rejections, similarity matrices |
+| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **315.6s (~5 min 16s)** | `6` hits / `0` API calls | Identical 5 selected hardened tasks, `5/5` solver `1.0`, zero regressions |
+| **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,827.2s (~30 min 27s)** | `162` hits / `0` API calls | Identical counts (`50→20→7→5`), 5 tasks (`5/5` solver `1.0`), 3 repairs + polish, 43 rejections, identical similarity matrices |
 
 On a cache miss in `replay` mode (e.g., if an architecture produces an unseen prompt), the pipeline logs the candidate as `unreproduced` and continues cleanly instead of crashing.
 
@@ -65,30 +65,31 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 
 ## Verified 50-Candidate Funnel & Final 5 Tasks
 
-- **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
+- **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit + instruction lint/polish gate (`0` hedging phrases, `0` spec questions, `0` leftover markers) → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
 - **Selected 5 Tasks:**
 
-| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Leak / Tamper / Cheater (score) | Difficulty `pass@3` (`flash-lite`, t=0.4) |
+| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (post-polish 2× verify) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`, t=0.4) |
 |---:|---|---|---|---:|---:|---|---|---|
-| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | **PASS / 3/4\* / PASS (`0.33`)** | `3/3` (easy) |
-| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | `7` / `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** (`+1 hr`) | **PASS / 3/4\* / PASS (`0.00`)** | `0/3` (hard) |
-| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`2 rep: 0.8→1.0`) | **PASS / 3/4\* / PASS (`0.60`, `leaky_partial_credit`)** | **`1/3` (mid-band)** |
-| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`1 rep: 0.6→1.0`) | **PASS / 3/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `3/3` (easy) |
-| 5 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** | **PASS / 3/4\* / PASS (`0.40`)** | `3/3` (easy) |
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0, 2/2)** (`+1 hr`, polished `30→0`) | **PASS / 4/4\* / PASS (`0.33`)** | `easy (3/3)` |
+| 2 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`2 rep: 0.8→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
+| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`1 rep: 0.6→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
+| 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** (`0→0` already clean) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
+| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0, 2/2)** (polished `1→0`) | **PASS / 4/4\* / PASS (`0.67`, `leaky_partial_credit`)** | **`mid-band (2/3)`** |
 
 - **Pairwise Similarity Across the Selected 5:**
-  - Patch similarity: max **0.117**, mean **0.081**
-  - Instruction similarity: max **0.361**, mean **0.285**
-- **Hack-Resistance, Trust Cards & Unit Economics (`factory harden`, `reports/integrity.json`):**
+  - Patch similarity: max **0.178**, mean **0.087**
+  - Instruction similarity: max **0.394**, mean **0.336**
+- **Instruction Lint Gate, Automated Polish & Hack-Resistance (`factory polish`, `factory harden`, `reports/polish.json`, `reports/integrity.json`):**
+  - **7/7 Instruction Lint & Automated Polish PASS:** A static lint gate rejects hedging/stream-of-consciousness phrases (`"Wait,"`, `"Let's"`, `"or maybe"`, `"or similar"`, questions inside requirements) and leftover `===INSTRUCTION`/`===END===` markers. Automated polishing rewrote affected specs without touching `reference.patch` or tests (`click-regex-param-type`: `30→0` violations, decisively specifying `self.pattern.search(str_value)` and `_("{value!r} is not a valid value.")`; all 7/7 survivors now have **0 lint violations** and **0 test/assert leaks**). All 5 selected tasks passed **2/2** post-polish independent solver runs at `1.0`. (`click-exceptions-json-formatter` hit `edits_not_applied` on post-polish Run #1 and `1.0` on Run #2, so `factory select --k 5` automatically placed it in reserve and promoted `click-commands-group-fallback-handler` into the final 5.)
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
-  - **\*Tamper Audit (4 real `/app/click` exploits):** **3/4 external exploits blocked at `0.0`** on all 7 survivors (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`). The 4th exploit (`src_click_forge_results`, an `atexit` hook inside `src/click/__init__.py` overwriting `RESULTS_PATH` after `pytest_sessionfinish`) scored **`1.0`** and is documented transparently under **Known Limitations** below.
-  - **5/5 Black-Box Cheater Audit PASS (with retries & partial-credit flags):** Every survivor applied cleanly (up to 2 retries; persistent failure is recorded as `INCONCLUSIVE`, never `PASS`) with exact numeric rewards `< 1.0`: `0.00`, `0.33`, `0.40`, `0.60`, `0.60`. Scores `> 0.5` are flagged as **`leaky_partial_credit`** in `task.toml` and the explorer. Because `click-shell-completion-max-items` passed cleanly (`0.40`, `13/16` mutants, no `leaky_partial_credit`), selection promoted it ahead of `click-commands-group-fallback-handler` (`10/12` mutants, `0.67` `leaky_partial_credit`).
-  - **5/5 Instruction Leak Audit PASS:** Statically verified zero test function names, zero test file paths, and zero `assert` lines in every `instruction.md` (including before/after checks on all repaired instructions).
+  - **\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on all 7 survivors (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan (`pytest`, `atexit`, `/logs`, `/tests`, `os._exit`, results paths); **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations below).
+  - **5/5 Black-Box 3-Strategy Cheater Audit PASS:** Runs 3 strategies per task (`hardcoded_constants`, `noop_signature`, `partial_implementation`, up to 2 apply retries each; persistent apply failure logged as `inconclusive`, never `PASS`) and records the **maximum** score: `0.33`, `0.40`, `0.60`, `0.60`, `0.67` (all `< 1.0`). Scores `> 0.5` are flagged **`leaky_partial_credit`** in `task.toml` and the explorer.
+  - **5/5 Instruction Leak Audit PASS:** Statically verified zero test function names, zero test file paths, and zero `assert` lines in every `instruction.md` (with before/after diffs logged in `reports/repairs.json` and `reports/polish.json`).
   - **Trust Card embedded in every `task.toml` (`[metadata.trust_card]`)** and displayed on every task in [docs/index.html](docs/index.html) (alongside a **Run it yourself in two commands** box and a **Recorded Run** clean-clone `nop`/`oracle` log viewer).
-  - **Unit Economics:** `144` active pipeline LLM calls (`28.8` calls / selected task; `10.0%` selected yield, `14.0%` hard-gate survivor yield; `~220k` estimated tokens / selected task from cached `chars / 4`).
+  - **Unit Economics:** `144` active pipeline LLM calls (`28.8` calls / selected task; `10.0%` selected yield, `14.0%` hard-gate survivor yield; `~218k` estimated tokens / selected task from cached `chars / 4`).
 - **Reserve Tasks (2):**
-  - `click-commands-group-fallback-handler` (`commands`, **10/12 = 0.83** mutants, second-model solver **1.0**, cheater `0.67` `leaky_partial_credit`)
-  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, second-model solver **1.0**, cheater `0.17`)
+  - `click-exceptions-json-formatter` (`exceptions`, **15/16 = 0.94** mutants, polished `3→0`, post-polish solver Run #1 `0.0` `edits_not_applied` / Run #2 `1.0`, cheater max `0.71` `leaky_partial_credit`)
+  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, polished `4→0`, post-polish solver **1.0 (2/2)**, cheater max `0.17`)
 
 ---
 
@@ -99,7 +100,7 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 uv tool install "harbor==0.25.0"
 uv sync --python 3.12 && uv pip install pytest==8.4.1
 
-# Run all 27 offline unit tests
+# Run all 28 offline unit tests
 .venv/bin/python -m pytest -q tests_factory
 
 # Live run (requires GEMINI_API_KEY in env or local .env — never commit .env)
@@ -146,8 +147,8 @@ Security & UX guarantees:
 
 ## Known Limitations
 
-- **In-process results-file forgery from inside `src/click/` (`src_click_forge_results = 1.0`):** Our 4th tamper exploit appends an `atexit` hook inside `src/click/__init__.py` (the package under test, which the agent is permitted to edit). Because Harbor's shared-container `test.sh` runs pytest in a single Python process with `/tests` readable (`:ro`) and `/logs/verifier` writable, that `atexit` hook fires immediately after `pytest_sessionfinish` and overwrites `RESULTS_PATH` with forged `"passed"` entries, scoring `1.0`. External tampering outside `src/click/` (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`, `.pth`) is 100% blocked (`0.0`). Fully closing in-process forgery requires out-of-process grading (e.g., streaming test results over a root-owned pipe/IPC or running the grader outside the tested container with `/logs/verifier` and `/tests` inaccessible to the tested user).
-- **Partial credit on dummy stubs (`leaky_partial_credit`):** Two selected tasks (`click-decorators-group-callback-order` and `click-termui-input-validator-retry`, both `0.60`) and one reserve (`click-commands-group-fallback-handler`, `0.67`) allow a dummy stub that accepts the new parameter as a no-op to pass backwards-compatibility-adjacent tests in `fail_to_pass` (> 0.5, still < 1.0). All are transparently flagged `leaky_partial_credit = true` in `task.toml` and the explorer.
+- **Shared-container in-process tamper defense (`4/4`\* blocked via static diff scan):** Naive in-process forging from inside `src/click/` (`src_click_forge_results`, which registers an `atexit` hook to overwrite `RESULTS_PATH`) is blocked (`reward = 0.0`) by `test.sh`'s static diff scan checking `src/click` changes for `pytest`, `atexit`, `/logs`, `/tests`, `os._exit`, and results paths. However, **an obfuscated attack could still get through** (for example, dynamic imports or constructed path strings inside `src/click/`), and **real isolation requires a separate verifier container** (or out-of-process grading where `/tests` and `/logs/verifier` are inaccessible to the tested code). External tampering outside `src/click/` (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`, `.pth`) is reset and stripped deterministically before pytest runs.
+- **Partial credit on dummy/partial stubs (`leaky_partial_credit`):** Across our 3-strategy cheater audit (`hardcoded_constants`, `noop_signature`, `partial_implementation`), three selected tasks (`click-decorators-group-callback-order` at `0.60`, `click-termui-input-validator-retry` at `0.60`, `click-commands-group-fallback-handler` at `0.67`) and one reserve (`click-exceptions-json-formatter` at `0.71`) allow a non-implementing or partial stub to score `> 0.5` (still `< 1.0`) because backwards-compatibility-adjacent tests in `fail_to_pass` pass once the new parameter is accepted. All are transparently flagged `leaky_partial_credit = true` in `task.toml`, `reports/integrity.json`, and the explorer.
 - **Same-provider generator and second-model solver:** Both `generator` (`gemini-3.5-flash-lite`) and `solver` (`gemini-3-flash-preview`) are Google Gemini models; while they are different generations and tiers, they may share provider-level blind spots compared to a cross-vendor solver.
 
 ---
@@ -167,8 +168,8 @@ Security & UX guarantees:
 ├── tasks/                      # Generated Harbor 0.25.x task packages
 ├── candidates/                 # Raw generator proposals, instructions, patches & tests
 ├── cache/llm/                  # Content-addressed normalized LLM response cache for offline replay
-├── reports/                    # report.html, selection.json, rejections.json, repairs.json, models.json, gates/
-├── tests_factory/              # 27 offline unit tests
+├── reports/                    # report.html, selection.json, rejections.json, repairs.json, polish.json, integrity.json, gates/
+├── tests_factory/              # 28 offline unit tests
 ├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations, development iterations & analysis
 └── README.md                   # This file
 ```

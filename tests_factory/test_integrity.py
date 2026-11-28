@@ -4,6 +4,7 @@ import json
 import tomllib
 from pathlib import Path
 
+from factory.audit import lint_instruction
 from factory.config import load_config
 from factory.integrity import (
     build_trust_card,
@@ -26,21 +27,23 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
         assert t_integ["leak_audit"]["passed"] is True
         assert t_integ["tamper_audit"]["passed"] is True
         assert t_integ["tamper_audit"]["details"]["total_exploits"] == 4
-        assert t_integ["tamper_audit"]["details"]["blocked_count"] == 3
-        assert t_integ["tamper_audit"]["details"]["src_click_forge_reward"] == 1.0
+        assert t_integ["tamper_audit"]["details"]["blocked_count"] == 4
+        assert t_integ["tamper_audit"]["details"]["src_click_forge_reward"] == 0.0
         assert t_integ["cheater_audit"]["passed"] is True
         ch_det = t_integ["cheater_audit"]["details"]
         assert ch_det["verdict"] == "pass"
+        assert len(ch_det["strategies"]) == 3
         assert isinstance(ch_det["reward"], float) and ch_det["reward"] < 1.0
         assert ch_det["leaky_partial_credit"] == (ch_det["reward"] > 0.5)
         assert t_integ["instruction_leak_audit"]["passed"] is True
+        assert lint_instruction((cfg.root / "tasks" / tid / "instruction.md").read_text(encoding="utf-8"))["passed"] is True
         assert t_integ["difficulty_pass_at_3"]["runs_completed"] == 3
 
         toml_data = tomllib.loads((cfg.root / "tasks" / tid / "task.toml").read_text(encoding="utf-8"))
         tc = toml_data["metadata"]["trust_card"]
         assert tc["leak_audit"] == "PASS"
         assert tc["tamper_audit"] == "PASS"
-        assert tc["tamper_blocked"] == "3/4"
+        assert tc["tamper_blocked"] == "4/4"
         assert tc["cheater_audit"] == "PASS"
         assert isinstance(tc["cheater_reward"], float)
         assert tc["leaky_partial_credit"] == (tc["cheater_reward"] > 0.5)
@@ -57,6 +60,21 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
     assert "RECORDED OUTPUT" in explorer_html
     assert "src_click_forge_results" in explorer_html
     assert "leaky_partial_credit" in explorer_html
+    assert "(reused) (reused)" not in explorer_html
+
+
+def test_instruction_lint_rejects_hedging_and_markers() -> None:
+    bad = "===INSTRUCTION\nWait, should we use .search() or .match()? Let's try or maybe something like this.\n===END===\n"
+    res = lint_instruction(bad)
+    assert res["passed"] is False
+    rules = {v["rule"] for v in res["violations"]}
+    assert "leftover_marker" in rules
+    assert "hedging_wait" in rules
+    assert "hedging_lets" in rules
+    assert "question_in_spec" in rules
+
+    good = "Implement `Regexp` in `src/click/types.py` using `self.pattern.search(str_value)` (supports `r\"a?\"`).\n"
+    assert lint_instruction(good)["passed"] is True
 
 
 def test_instruction_leak_audit_catches_leaks(tmp_path: Path) -> None:
@@ -75,7 +93,7 @@ def test_instruction_leak_audit_catches_leaks(tmp_path: Path) -> None:
     assert "test_secret_behavior" in details["after"]["leaked_test_functions"]
     assert "tests/test_feature_leaky.py" in details["after"]["leaked_test_paths"]
     assert len(details["after"]["assert_lines"]) == 1
-    assert "INSTRUCTION LEAK" in reason
+    assert "INSTRUCTION" in reason
 
 
 def test_unit_economics_and_trust_card_writer(tmp_path: Path) -> None:

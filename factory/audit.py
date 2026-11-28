@@ -54,6 +54,150 @@ Output ONLY the complete updated markdown specification inside these exact marke
 ===END==="""
 
 
+POLISH_SYSTEM = """You are polishing a benchmark task specification (`instruction.md`) for `pallets/click` 8.5.1.
+The reference implementation (`reference.patch`) and test suite are FIXED and CANNOT be changed.
+Your job is ONLY to rewrite `instruction.md` into a crisp, decisive, unambiguous engineering specification.
+
+STRICT RULES (violating any rule fails the lint gate):
+1. ZERO hedging, stream-of-consciousness, or undecided text. NEVER write "Wait,", "Let's", "or maybe",
+   "perhaps", "something like", "or similar", "should we", or any question marks (`?`) in requirement prose.
+2. Make EVERY design choice decisive and exact based on `reference.patch` (e.g., explicitly state whether
+   `.search()` or `.match()` is used, the exact default error message string, exact parameter names,
+   types, defaults, attributes, and return values).
+3. Include every required file path (`src/click/<file>.py`) and remind the developer not to add new
+   top-level stdlib imports to `src/click/*.py` (import extra stdlib modules lazily inside functions/methods).
+4. NEVER mention pytest, test file names, test function names, or `assert` lines.
+5. Output ONLY the clean markdown specification inside these exact markers:
+===INSTRUCTION===
+<clean decisive markdown specification>
+===END==="""
+
+
+_LINT_PATTERNS: list[tuple[str, str, bool]] = [
+    ("leftover_marker", r"===(?:INSTRUCTION|END|EDIT)|<<<TARGET|>>>END_EDIT", False),
+    ("hedging_wait", r"\bWait[,!.]|\bWait\s+(?:what|if|let)", False),
+    ("hedging_lets", r"\bLet['’]s\b", False),
+    ("hedging_uncertain", r"\b(?:or maybe|perhaps|something like|or similar|should we)\b", False),
+    ("question_in_spec", r"\?", True),
+]
+
+
+def strip_instruction_markers(text: str) -> str:
+    """Extract clean markdown body from ===INSTRUCTION=== ... ===END=== wrappers."""
+    cleaned = strip_think(text).strip()
+    m = re.search(r"===INSTRUCTION=*\s*\n(.*?)(?:\n===END=*|\Z)", cleaned, flags=re.S)
+    body = m.group(1) if m else cleaned
+    lines = [
+        ln
+        for ln in body.splitlines()
+        if not re.match(r"^\s*===(?:INSTRUCTION|END)=*\s*$", ln)
+    ]
+    return "\n".join(lines).strip() + "\n"
+
+
+def lint_instruction(text: str) -> dict:
+    """Reject hedging, stream-of-consciousness prose, question marks in requirements, and leftover markers."""
+    no_fenced = re.sub(r"```[\s\S]*?```", "", text)
+    no_inline = re.sub(r"`[^`]+`", "", no_fenced)
+    violations: list[dict[str, str]] = []
+    for name, rx, prose_only in _LINT_PATTERNS:
+        haystack = no_inline if prose_only else text
+        matches = re.findall(rx, haystack, flags=re.I)
+        if matches:
+            violations.append({"rule": name, "count": str(len(matches)), "sample": matches[0][:60]})
+    passed = len(violations) == 0
+    reason = (
+        "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers"
+        if passed
+        else "lint failed: " + ", ".join(f"{v['rule']}({v['count']})" for v in violations)
+    )
+    return {"passed": passed, "reason": reason, "violations": violations}
+
+
+def polish_instruction(task_dir: Path, cfg: Config, client: LLMClient) -> dict:
+    """Rewrite instruction.md into a decisive, lint-clean spec without touching patch or tests."""
+    inst_path = task_dir / "instruction.md"
+    old_inst = inst_path.read_text(encoding="utf-8")
+    before_lint = lint_instruction(old_inst)
+    if before_lint["passed"]:
+        return {
+            "task_id": task_dir.name,
+            "changed": False,
+            "before_lint": before_lint,
+            "after_lint": before_lint,
+            "diff": "",
+            "before_instruction": old_inst,
+            "after_instruction": old_inst,
+        }
+
+    # Step 1: if only leftover wrapper markers failed lint, stripping them cleanly fixes the spec deterministically.
+    stripped_inst = strip_instruction_markers(old_inst)
+    stripped_lint = lint_instruction(stripped_inst)
+    if stripped_lint["passed"]:
+        inst_path.write_text(stripped_inst, encoding="utf-8")
+        diff = "".join(
+            difflib.unified_diff(
+                old_inst.splitlines(keepends=True),
+                stripped_inst.splitlines(keepends=True),
+                fromfile=f"{task_dir.name}/instruction.md (before polish)",
+                tofile=f"{task_dir.name}/instruction.md (after polish)",
+            )
+        )
+        return {
+            "task_id": task_dir.name,
+            "polished_at": datetime.now(timezone.utc).isoformat(),
+            "changed": stripped_inst != old_inst,
+            "mode": "marker_strip",
+            "before_lint": before_lint,
+            "after_lint": stripped_lint,
+            "diff": diff,
+            "before_instruction": old_inst,
+            "after_instruction": stripped_inst,
+        }
+
+    patch_text = (task_dir / "solution" / "reference.patch").read_text(encoding="utf-8")
+    prompt = (
+        f"Task: {task_dir.name}\n"
+        f"Lint violations to eliminate: {before_lint['violations']}\n\n"
+        f"# CURRENT instruction.md\n{old_inst}\n\n"
+        f"# REFERENCE PATCH (source of truth for exact behavior, methods & messages — do NOT leak tests)\n"
+        f"```diff\n{patch_text[:10000]}\n```\n"
+    )
+
+    new_inst = old_inst
+    after_lint = before_lint
+    for attempt in range(1, 3):
+        salt = "instruction_polish_v1" if attempt == 1 else f"instruction_polish_v1_retry_{attempt}"
+        extra = "" if attempt == 1 else f"\nPrevious rewrite still had lint violations: {after_lint['violations']}. Eliminate ALL of them."
+        raw = client.complete("generator", prompt + extra, system=POLISH_SYSTEM, cache_salt=salt)
+        candidate_inst = strip_instruction_markers(raw)
+        cand_lint = lint_instruction(candidate_inst)
+        new_inst = candidate_inst
+        after_lint = cand_lint
+        if cand_lint["passed"]:
+            break
+
+    inst_path.write_text(new_inst, encoding="utf-8")
+    diff = "".join(
+        difflib.unified_diff(
+            old_inst.splitlines(keepends=True),
+            new_inst.splitlines(keepends=True),
+            fromfile=f"{task_dir.name}/instruction.md (before polish)",
+            tofile=f"{task_dir.name}/instruction.md (after polish)",
+        )
+    )
+    return {
+        "task_id": task_dir.name,
+        "polished_at": datetime.now(timezone.utc).isoformat(),
+        "changed": new_inst != old_inst,
+        "before_lint": before_lint,
+        "after_lint": after_lint,
+        "diff": diff,
+        "before_instruction": old_inst,
+        "after_instruction": new_inst,
+    }
+
+
 def _extract_public_symbols(source: str) -> set[str]:
     """Extract classes, functions, methods, parameter names, and self.<attr> names from Python source."""
     names: set[str] = set()

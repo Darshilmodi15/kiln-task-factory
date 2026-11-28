@@ -370,8 +370,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented `invoke_without_command_order` in `click.Group` and the `click.group` decorator. This parameter allows controlling whether the group callback runs before or after subcommands when `invoke_without_command=True`.\n\n- Added `invoke_without_command_order` to `Group.__init__` with validation.\n",
-        "repairs_applied": 2
+        "solver_notes": "Implemented `invoke_without_command_order` on `click.Group` and the `click.group` decorator. This parameter allows controlling whether the group callback runs before or after subcommands when `invoke_without_command=True`.\n\n- Added `invoke_without_command_order` to `Group.__init__` with validation.\n"
       }
     }
   ]

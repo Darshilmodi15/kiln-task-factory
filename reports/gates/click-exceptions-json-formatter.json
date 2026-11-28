@@ -16,10 +16,10 @@
   "name_audit_passed": true,
   "repairs_count": 0,
   "repairs": [],
-  "spec_flagged": false,
-  "solver_reward": 1.0,
-  "solver_classification": "passed",
-  "harness_retry_count": 1,
+  "spec_flagged": true,
+  "solver_reward": 0.0,
+  "solver_classification": "edits_not_applied",
+  "harness_retry_count": 2,
   "validated_at": "2026-11-28T05:54:20.428210+00:00",
   "gates": [
     {
@@ -402,38 +402,29 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)",
-      "flagged": false,
+      "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)",
+      "flagged": true,
       "details": {
         "solver_provider": "gemini",
         "solver_model": "gemini-3-flash-preview",
         "files_shown": [
           "src/click/exceptions.py"
         ],
-        "solver_reward": 1.0,
-        "flagged": false,
-        "failure_classification": "passed",
-        "harness_retry_count": 1,
+        "solver_reward": 0.0,
+        "flagged": true,
+        "failure_classification": "edits_not_applied",
+        "harness_retry_count": 2,
         "harness_retries": [
           {
             "retry": 1,
             "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
+          },
+          {
+            "retry": 2,
+            "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
           }
         ],
-        "grade": {
-          "reward": 1.0,
-          "fail_to_pass": {
-            "total": 7,
-            "passed": 7,
-            "failed": []
-          },
-          "pass_to_pass": {
-            "total": 2434,
-            "failed": []
-          }
-        },
-        "solver_notes": "Implemented `to_json()` method across `ClickException` and its subclasses to provide structured JSON error formatting. The implementation uses lazy `json` imports to comply with Click's architectural rules and includes specific fields for `UsageError`, `BadParameter`, `MissingParameter`, `NoSuchOpti",
-        "repairs_applied": 0
+        "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
       }
     }
   ]

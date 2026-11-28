@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ def _sanitize_str(text: str, root: Path, out_dir: Path) -> str:
     for base in (out_dir.resolve(), root.resolve()):
         prefix = str(base) + "/"
         text = text.replace(prefix, "")
+    text = re.sub(r"(?:\s*\(reused\))+", " (reused)", text)
     return text
 
 
@@ -169,6 +171,11 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
     integrity_raw = _read_json(integ_path) or {}
     integrity_tasks = integrity_raw.get("tasks") or {}
     unit_economics = integrity_raw.get("unit_economics") or {}
+
+    polish_path = cfg.reports_dir / "polish.json"
+    if not polish_path.exists():
+        polish_path = cfg.root / "reports" / "polish.json"
+    polish_raw = _read_json(polish_path) or []
 
     recorded_path = cfg.reports_dir / "recorded_run.json"
     if not recorded_path.exists():
@@ -333,6 +340,7 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
         "reserve": reserve_tasks,
         "rejections": rejections,
         "repairs": repairs,
+        "polish": polish_raw,
         "diversity_matrix": selection.get("diversity_matrix", {}),
         "similarity": selection.get("similarity", {}),
         "unit_economics": unit_economics,
@@ -733,8 +741,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    flex-shrink: 0;
   }}
   .pill-navy {{ background: var(--navy-900); color: #f8fafc; }}
   .pill-amber {{ background: var(--amber-100); color: var(--amber-600); border: 1px solid #fcd34d; }}
@@ -760,7 +768,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .gate-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 10px;
     margin-bottom: 14px;
   }}
@@ -771,6 +779,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     background: #f8fafc;
     font-size: 12px;
     overflow-wrap: anywhere;
+  }}
+  .gate-head {{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
   }}
   .gate-box .gname {{ font-weight: 800; color: var(--navy-900); text-transform: uppercase; font-size: 11px; }}
   .gate-box .greason {{ color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }}
@@ -919,7 +934,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-color: #7f1d1d;
     color: #fff;
   }}
-  .btn:disabled {{ opacity: 0.48; cursor: not-allowed; }}
+  .btn:disabled {{
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #64748b;
+    opacity: 0.9;
+    cursor: not-allowed;
+  }}
   .static-run-note {{
     font-size: 11.5px;
     color: var(--muted);
@@ -1142,6 +1163,16 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     return allPackagedTasks().find(function(t) {{ return t.task_id === tid; }}) || DATA.selected[0];
   }}
 
+  function formatDifficultyLabel(diffInfo) {{
+    if (!diffInfo || !diffInfo.pass_rate) return "n/a (reserve)";
+    const pr = diffInfo.pass_rate;
+    const f = diffInfo.flag || "";
+    if (f === "flagged_3_of_3_easy") return "easy (" + pr + ")";
+    if (f === "flagged_0_of_3_hard") return "hard (" + pr + ")";
+    if (f === "calibrated_mid_band") return "mid-band (" + pr + ")";
+    return pr;
+  }}
+
   function renderHeader() {{
     const m = DATA.meta;
     document.getElementById("brand-sub").textContent =
@@ -1230,20 +1261,20 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const leakyCount = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details && t.integrity.cheater_audit.details.leaky_partial_credit; }}).length;
     const instrLeakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.instruction_leak_audit && t.integrity.instruction_leak_audit.passed; }}).length;
     const hasInProcForge = DATA.selected.some(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.details && t.integrity.tamper_audit.details.in_process_forgery_possible; }});
+    const hasStaticScan = DATA.selected.some(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.details && t.integrity.tamper_audit.details.static_diff_scan_enabled; }});
+    const tamperBlockedStr = hasInProcForge ? "3/4 blocked" : (hasStaticScan ? "4/4 blocked*" : "blocked");
     const hasIntegrity = DATA.selected.some(function(t) {{ return !!t.integrity; }});
     const trustEconCard = hasIntegrity
       ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
           '<div class="meta-grid">' +
             '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
-            '<div class="meta-item"><span class="k">External Tamper Audit (conftest, tests, sitecustomize)</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (3/4 blocked)</span></div>' +
-            '<div class="meta-item"><span class="k">Black-Box Cheater Audit (all &lt; 1.0)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
-            '<div class="meta-item"><span class="k">Instruction Leak Audit (no test names/asserts)</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
+            '<div class="meta-item"><span class="k">Tamper Audit (4 exploits)</span><span class="v">' + tamperExtPass + '/' + DATA.selected.length + ' PASS (' + tamperBlockedStr + ')</span></div>' +
+            '<div class="meta-item"><span class="k">3-Strategy Cheater Audit (max &lt; 1.0)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS' + (leakyCount ? ' (' + leakyCount + ' leaky_partial_credit &gt;0.5)' : '') + '</span></div>' +
+            '<div class="meta-item"><span class="k">Instruction Leak &amp; Lint Audit</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
             '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
             '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
           '</div>' +
-          (hasInProcForge
-            ? '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>Known Limitation (4th Tamper Exploit — <code>src_click_forge_results=1.0</code>):</strong> An adversarial patch inside <code>src/click/__init__.py</code> can register an <code>atexit</code> hook that overwrites <code>RESULTS_PATH</code> after <code>pytest_sessionfinish</code> in a shared single-process verifier. External tampering (<code>conftest.py</code>, <code>tests/</code>, <code>pytest.ini</code>, <code>sitecustomize.py</code>, <code>.pth</code>) is 100% blocked (<code>0.0</code>).</span></div>'
-            : '') +
+          '<div class="notice-bar" style="margin-top:12px;margin-bottom:0"><span><strong>*Known Limitation (In-Process Tamper Boundary):</strong> Naive in-process results forging (<code>src_click_forge_results</code>) is blocked (<code>0.0</code>) by the verifier&rsquo;s static diff scan of <code>src/click/</code>, alongside all 3 external tamper exploits. An obfuscated attack (e.g., dynamic string construction) could still bypass static scanning; full isolation requires a separate verifier container / out-of-process grader.</span></div>' +
         '</div>'
       : '';
 
@@ -1350,7 +1381,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         ? '<span class="pill pill-warn">FLAGGED</span>'
         : (g.passed ? '<span class="pill pill-ok">PASS</span>' : '<span class="pill pill-bad">FAIL</span>');
       return '<div class="gate-box">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div class="gate-head">' +
           '<span class="gname">' + esc(g.gate) + '</span>' + badge +
         '</div>' +
         '<div class="greason">' + esc(g.reason) + '</div>' +
@@ -1398,8 +1429,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       const ig = task.integrity;
       const badgeFor = function(ok) {{ return ok ? '<span class="pill pill-ok">PASS</span>' : '<span class="pill pill-bad">FAIL</span>'; }};
       const diffInfo = ig.difficulty_pass_at_3;
-      const diffText = diffInfo
-        ? esc(diffInfo.pass_rate) + ' (' + esc(diffInfo.model) + ', ' + esc(diffInfo.flag || 'measured') + ')'
+      const diffBadge = formatDifficultyLabel(diffInfo);
+      const diffText = diffInfo && diffInfo.model
+        ? 'Measured with ' + esc(diffInfo.model) + ' (temp=0.4); rewards: ' + esc(JSON.stringify(diffInfo.rewards || []))
         : 'n/a (reserve)';
       const chDet = (ig.cheater_audit && ig.cheater_audit.details) || {{}};
       const chVerdict = String(chDet.verdict || (ig.cheater_audit && ig.cheater_audit.passed ? "pass" : "fail")).toUpperCase();
@@ -1407,21 +1439,21 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         ? '<span class="pill pill-warn">INCONCLUSIVE</span>'
         : (chVerdict === "PASS"
             ? (chDet.leaky_partial_credit
-                ? '<span class="pill pill-warn">PASS &middot; leaky_partial_credit</span>'
-                : '<span class="pill pill-ok">PASS (' + esc(chDet.reward != null ? Number(chDet.reward).toFixed(2) : "0") + ')</span>')
+                ? '<span class="pill pill-warn">leaky_partial_credit (' + esc(chDet.reward != null ? Number(chDet.reward).toFixed(2) : "") + ')</span>'
+                : '<span class="pill pill-ok">PASS (' + esc(chDet.reward != null ? Number(chDet.reward).toFixed(2) : "0.00") + ')</span>')
             : '<span class="pill pill-bad">FAIL</span>');
       const tpDet = (ig.tamper_audit && ig.tamper_audit.details) || {{}};
       const tpBadge = tpDet.in_process_forgery_possible
-        ? '<span class="pill pill-warn">' + esc(tpDet.blocked_count) + '/' + esc(tpDet.total_exploits) + ' (known limit)</span>'
-        : badgeFor(ig.tamper_audit && ig.tamper_audit.passed);
+        ? '<span class="pill pill-warn">' + esc(tpDet.blocked_count) + '/' + esc(tpDet.total_exploits) + ' blocked</span>'
+        : '<span class="pill pill-ok">' + esc(tpDet.blocked_count || 4) + '/' + esc(tpDet.total_exploits || 4) + ' blocked*</span>';
       trustCardHtml =
         '<h3>Trust Card (embedded in <code>task.toml</code>)</h3>' +
         '<div class="gate-grid">' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Tamper Audit (4 exploits)</span>' + tpBadge + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Cheater Audit</span>' + chBadge + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Instruction Leak Audit</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
-          '<div class="gate-box"><div style="display:flex;justify-content:space-between;gap:4px"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(tc.difficulty_and_cost.pass_at_3) + '</span></div><div class="greason">' + diffText + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Tamper Audit (4 exploits)</span>' + tpBadge + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Cheater Audit (3 strategies)</span>' + chBadge + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Instruction Leak &amp; Lint</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div class="gate-head"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(diffBadge) + '</span></div><div class="greason">' + diffText + '</div></div>' +
         '</div>';
     }}
 
@@ -1534,13 +1566,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
   function renderRepairs() {{
     const el = document.getElementById("panel-repairs");
-    if (!DATA.repairs || !DATA.repairs.length) {{
-      el.innerHTML = '<div class="card"><h2>Automated Instruction Repairs</h2><p class="muted">No instruction repairs were triggered in this run.</p></div>';
-      return;
-    }}
-    el.innerHTML = DATA.repairs.map(function(rep) {{
+    const repairCards = (DATA.repairs || []).map(function(rep) {{
       return '<div class="card">' +
-        '<h2><span>' + esc(rep.task_id) + ' (Attempt #' + esc(rep.attempt) + ')</span>' +
+        '<h2><span>Spec Repair: ' + esc(rep.task_id) + ' (Attempt #' + esc(rep.attempt) + ')</span>' +
           '<span class="pill pill-ok">Second-model solver: ' + esc(rep.solver_reward_before) + ' &rarr; ' + esc(rep.solver_reward_after) + ' (' + esc(rep.solver_class_after) + ')</span>' +
         '</h2>' +
         '<p class="muted"><strong>Trigger:</strong> ' + esc(rep.trigger_reason) + '</p>' +
@@ -1552,6 +1580,20 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '</div>' +
       '</div>';
     }}).join("");
+
+    const polishCards = (DATA.polish || []).filter(function(p) {{ return p.changed; }}).map(function(p) {{
+      const sRuns = (p.solver_runs || []).map(function(r) {{ return r.model + '=' + r.reward; }}).join(", ");
+      return '<div class="card">' +
+        '<h2><span>Instruction Lint Polish: ' + esc(p.task_id) + '</span>' +
+          '<span class="pill pill-ok">Post-polish solver: ' + esc(sRuns || 'verified 1.0') + '</span>' +
+        '</h2>' +
+        '<p class="muted"><strong>Before lint:</strong> ' + esc(p.before_lint && p.before_lint.reason) + ' &rarr; <strong>After lint:</strong> ' + esc(p.after_lint && p.after_lint.reason) + '</p>' +
+        '<h3>Unified Diff</h3>' +
+        renderDiff(p.diff) +
+      '</div>';
+    }}).join("");
+
+    el.innerHTML = (repairCards + polishCards) || '<div class="card"><h2>Automated Instruction Repairs &amp; Polish</h2><p class="muted">No instruction repairs or polishes were needed.</p></div>';
   }}
 
   function heatColor(v, isDiag) {{

@@ -349,8 +349,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented `max_completions` support in `ShellComplete.get_completions` and `ShellComplete.complete`. \nWhen `max_completions` is a positive integer and the number of completions exceeds this limit, the list is truncated to `max_completions - 1` items and a special truncation indicator (`...`) is ap",
-        "repairs_applied": 0
+        "solver_notes": "Implemented `max_completions` support in `ShellComplete.get_completions` and `ShellComplete.complete`. \nWhen `max_completions` is a positive integer and the number of completions exceeds this limit, the list is truncated to `max_completions - 1` items and a special truncation indicator (`...`) is ap"
       }
     }
   ]

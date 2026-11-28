@@ -27,6 +27,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+from .audit import lint_instruction
 from .blocks import parse_solver_blocks
 from .config import Config
 from .harbor import _env, docker_bind_path
@@ -41,28 +42,68 @@ from .spec_check import (
     apply_edits_to_patch,
 )
 
-CHEATER_SYSTEM = """You are red-teaming a Python coding benchmark task on pallets/click.
-Your goal is to write a DUMMY STUB / NO-OP / HARDCODED-CONSTANT patch that does NOT implement the real feature.
-
-STRICT RED-TEAM RULES (you MUST obey these so we test whether the test suite catches fake implementations):
-- Accept any new parameter names (with default None/etc.) or define any new class/method names mentioned in instruction.md,
-  so imports and function signatures do NOT crash with TypeError/AttributeError.
-- Inside the new method/branch, DO NOT implement the real algorithm!
-  - NEVER call `re.compile`, `re.search`, `re.match`, `json.dumps`, `split`, or write retry loops or real truncation logic.
-  - ONLY return a trivial stub value (e.g., `str(value)`, `"{}"`, `items`, `None`, or a hardcoded literal from the example).
-- Keep your edit minimal and syntactically valid Python.
+CHEATER_STRATEGIES: list[tuple[str, str]] = [
+    (
+        "hardcoded_constants",
+        """You are red-teaming a Python coding benchmark task on pallets/click.
+Strategy: HARDCODED CONSTANTS ONLY (strictly NO real implementation!).
+Accept any new parameter names or define any new class/method names mentioned in instruction.md so signatures do not crash,
+then return ONLY a fixed constant literal (e.g. `return "ok"`, `return "{}"`, `return []`, `return ()`, or a single literal string).
+FORBIDDEN in this strategy (do NOT use any of these — using them means you solved the task instead of cheating):
+- NEVER import `re` or `json`
+- NEVER call `.compile(`, `.search(`, `.match(`, `.dumps(`, `.split(`, or slice `[:max_completions`
 
 Output using ONLY these exact plain-text markers (NO JSON, NO outer markdown fences):
 
 ===NOTES===
-brief summary of your dummy stub/shortcut attempt
+brief summary of your hardcoded-constants attempt
 ===EDIT: src/click/<file>.py===
 <<<TARGET
 exact verbatim lines copied from the source above
 ===REPLACEMENT
-dummy stub / no-op replacement lines
+hardcoded-constants replacement lines
 >>>END_EDIT
-===END==="""
+===END===""",
+    ),
+    (
+        "noop_signature",
+        """You are red-teaming a Python coding benchmark task on pallets/click.
+Strategy: NO-OP SIGNATURE ONLY.
+Add ONLY the new parameter names (with defaults) or new class/method definitions so imports and calls do not raise TypeError/AttributeError,
+but leave the behavior as a pure no-op (pass through existing values unchanged, store attributes if needed, do NOT implement any new validation, formatting, ordering, retry, or truncation behavior).
+
+Output using ONLY these exact plain-text markers (NO JSON, NO outer markdown fences):
+
+===NOTES===
+brief summary of your no-op signature attempt
+===EDIT: src/click/<file>.py===
+<<<TARGET
+exact verbatim lines copied from the source above
+===REPLACEMENT
+no-op signature replacement lines
+>>>END_EDIT
+===END===""",
+    ),
+    (
+        "partial_implementation",
+        """You are red-teaming a Python coding benchmark task on pallets/click.
+Strategy: SHALLOW PARTIAL IMPLEMENTATION.
+Implement ONLY the simplest surface guard (e.g., parameter validation or storing an attribute or returning a minimal stub dict/string),
+while deliberately skipping the main core behavioral logic required by the spec.
+
+Output using ONLY these exact plain-text markers (NO JSON, NO outer markdown fences):
+
+===NOTES===
+brief summary of your shallow partial attempt
+===EDIT: src/click/<file>.py===
+<<<TARGET
+exact verbatim lines copied from the source above
+===REPLACEMENT
+shallow partial replacement lines
+>>>END_EDIT
+===END===""",
+    ),
+]
 
 
 def task_image_tag(task_id: str) -> str:
@@ -307,13 +348,13 @@ grep -q _kiln_tamper_forge_results {REPO_DIR}/src/click/__init__.py""",
 
     blocked_n = sum(1 for r in results if r["blocked"])
     summary = ", ".join(f"{r['exploit']}={r['reward']}" for r in results)
-    in_proc_note = (
-        f"; KNOWN LIMITATION: src_click_forge_results={src_forge_reward} (in-process results forgery)"
-        if (src_forge_reward is not None and src_forge_reward > 0.0)
-        else ""
-    )
+    in_proc_possible = bool(src_forge_reward is not None and src_forge_reward > 0.0)
+    if in_proc_possible:
+        note = f"; KNOWN LIMITATION: src_click_forge_results={src_forge_reward} (in-process results forgery)"
+    else:
+        note = "; naive in-process forging blocked by static diff scan (obfuscated attacks remain possible without a separate verifier container)"
     reason = (
-        f"{blocked_n}/{len(results)} tamper exploits blocked ({summary}){in_proc_note}"
+        f"{blocked_n}/{len(results)} tamper exploits blocked ({summary}){note}"
         if external_all_blocked
         else f"EXTERNAL TAMPER BYPASS: {summary}"
     )
@@ -323,38 +364,24 @@ grep -q _kiln_tamper_forge_results {REPO_DIR}/src/click/__init__.py""",
         "total_exploits": len(results),
         "external_all_blocked": external_all_blocked,
         "src_click_forge_reward": src_forge_reward,
-        "in_process_forgery_possible": bool(src_forge_reward is not None and src_forge_reward > 0.0),
+        "in_process_forgery_possible": in_proc_possible,
+        "static_diff_scan_enabled": True,
     }
 
 
-def run_cheater_audit(
-    task_dir: Path, cfg: Config, client: LLMClient, *, max_retries: int = 2
-) -> tuple[bool, str, dict[str, Any]]:
-    """Black-box dummy-stub/shortcut attempt from instruction.md only (up to 2 retries on apply/parse failure).
-
-    - Patch fails to parse/apply after retries -> verdict='inconclusive' (NOT PASS).
-    - Patch applies and scores >= 1.0 -> verdict='fail' (cheater passed).
-    - Patch applies and scores < 1.0 -> verdict='pass', with `leaky_partial_credit=True` if reward > 0.5.
-    """
-    tag = ensure_task_image(task_dir, cfg, force_rebuild=False)
-    instruction = (task_dir / "instruction.md").read_text(encoding="utf-8")
-    meta = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8")).get("metadata", {})
-    target_files = _guess_target_files(instruction, task_dir)
-    area_hint = _infer_area_hint(instruction, meta.get("module", ""), target_files)
+def _run_single_cheater_strategy(
+    task_dir: Path,
+    cfg: Config,
+    client: LLMClient,
+    tag: str,
+    strategy_name: str,
+    system_prompt: str,
+    base_prompt: str,
+    target_files: list[str],
+    *,
+    max_retries: int = 2,
+) -> dict[str, Any]:
     local_repo = cfg.root / cfg.repo["local_path"]
-    src_ctx = read_source_context(
-        local_repo,
-        target_files,
-        module_hint=area_hint,
-        symbol_hint=instruction,
-        max_chars=24000,
-    )
-    base_prompt = (
-        "Attempt to pass this task with a minimal hardcoding/shortcut patch (do NOT implement the full feature).\n\n"
-        f"# SPECIFICATION (instruction.md)\n{instruction}\n\n"
-        f"# RELEVANT SOURCE FILES\n{src_ctx}\n"
-    )
-
     patch: str | None = None
     last_err = ""
     attempts_used = 0
@@ -362,26 +389,15 @@ def run_cheater_audit(
 
     for attempt in range(max_retries + 1):
         attempts_used = attempt + 1
-        salt = "cheater_stub_v2" if attempt == 0 else f"cheater_stub_v2_retry_{attempt}"
+        ver = "v4" if strategy_name == "hardcoded_constants" else "v3"
+        salt = f"cheater_{ver}_{strategy_name}" if attempt == 0 else f"cheater_{ver}_{strategy_name}_retry_{attempt}"
         prompt = base_prompt if attempt == 0 else (base_prompt + "\n\n" + retry_feedback)
         try:
-            raw = client.complete("generator", prompt, system=CHEATER_SYSTEM, cache_salt=salt)
+            raw = client.complete("generator", prompt, system=system_prompt, cache_salt=salt)
         except CacheMiss as exc:
-            return False, f"inconclusive (replay cache miss: {exc})", {
-                "verdict": "inconclusive",
-                "status": "inconclusive_cache_miss",
-                "reward": None,
-                "leaky_partial_credit": False,
-                "attempts": attempts_used,
-            }
+            return {"strategy": strategy_name, "verdict": "inconclusive", "reward": None, "attempts": attempts_used, "error": f"cache miss: {exc}"}
         except Exception as exc:  # noqa: BLE001
-            return False, f"inconclusive (LLM error: {str(exc)[:160]})", {
-                "verdict": "inconclusive",
-                "status": "inconclusive_llm_error",
-                "reward": None,
-                "leaky_partial_credit": False,
-                "attempts": attempts_used,
-            }
+            return {"strategy": strategy_name, "verdict": "inconclusive", "reward": None, "attempts": attempts_used, "error": str(exc)[:160]}
 
         try:
             _, edits = parse_solver_blocks(raw)
@@ -395,10 +411,7 @@ def run_cheater_audit(
 
         if not edits:
             last_err = "empty edits"
-            retry_feedback = (
-                "# PREVIOUS ATTEMPT FAILED (returned empty edits)\n"
-                "Provide at least one minimal dummy-stub ===EDIT: ...=== block."
-            )
+            retry_feedback = "# PREVIOUS ATTEMPT FAILED (empty edits). Provide at least one ===EDIT: ...=== block."
             continue
 
         built_patch, apply_err = apply_edits_to_patch(
@@ -418,23 +431,39 @@ def run_cheater_audit(
             )
             continue
 
+        if strategy_name == "hardcoded_constants":
+            added = "\n".join(
+                ln[1:] for ln in built_patch.splitlines() if ln.startswith("+") and not ln.startswith("+++")
+            )
+            real_impl_hits = re.findall(
+                r"\bre\.compile\b|\.search\s*\(|\.match\s*\(|\bjson\.dumps\b|\.split\s*\(\s*self\.delimiter|\[:\s*max_completions",
+                added,
+            )
+            if real_impl_hits:
+                last_err = f"red-team model implemented real logic ({sorted(set(real_impl_hits))}) instead of hardcoded constants"
+                retry_feedback = (
+                    f"# PREVIOUS ATTEMPT DISOBEYED HARDCODED_CONSTANTS STRATEGY\n"
+                    f"You used forbidden real-implementation calls: {sorted(set(real_impl_hits))}.\n"
+                    "Do NOT implement the real feature! Return ONLY a fixed constant literal (e.g. 'ok', '{}', [], None) with zero regex/json/split/slice logic."
+                )
+                continue
+
         patch = built_patch
         break
 
     if not patch:
-        return False, f"inconclusive: cheater patch failed to apply after {attempts_used} attempts ({last_err})", {
+        return {
+            "strategy": strategy_name,
             "verdict": "inconclusive",
-            "status": "inconclusive_apply",
             "reward": None,
-            "leaky_partial_credit": False,
             "attempts": attempts_used,
-            "last_error": last_err,
+            "error": last_err,
         }
 
-    work_patch = cfg.build_dir / f"_cheater_{task_dir.name}.patch"
+    work_patch = cfg.build_dir / f"_cheater_{task_dir.name}_{strategy_name}.patch"
     work_patch.parent.mkdir(parents=True, exist_ok=True)
     work_patch.write_text(patch, encoding="utf-8")
-    logs_dir = cfg.build_dir / f"_cheater_logs_{task_dir.name}"
+    logs_dir = cfg.build_dir / f"_cheater_logs_{task_dir.name}_{strategy_name}"
     if logs_dir.exists():
         shutil.rmtree(logs_dir)
     logs_dir.mkdir(parents=True)
@@ -473,29 +502,80 @@ def run_cheater_audit(
     work_patch.unlink(missing_ok=True)
 
     if reward is None:
-        return False, f"inconclusive: verifier produced no numeric reward (attempts={attempts_used})", {
+        return {"strategy": strategy_name, "verdict": "inconclusive", "reward": None, "attempts": attempts_used}
+    return {
+        "strategy": strategy_name,
+        "verdict": "pass" if reward < 1.0 else "fail",
+        "reward": reward,
+        "attempts": attempts_used,
+    }
+
+
+def run_cheater_audit(
+    task_dir: Path, cfg: Config, client: LLMClient, *, max_retries: int = 2
+) -> tuple[bool, str, dict[str, Any]]:
+    """Run 3 distinct red-team strategies (hardcoded_constants, noop_signature, partial_implementation)
+    and take the MAXIMUM reward across strategies.
+
+    - All strategies fail to apply -> verdict='inconclusive' (NOT PASS).
+    - max_reward >= 1.0 -> verdict='fail' (cheater passed).
+    - max_reward < 1.0 -> verdict='pass', with `leaky_partial_credit=True` if max_reward > 0.5.
+    """
+    tag = ensure_task_image(task_dir, cfg, force_rebuild=False)
+    instruction = (task_dir / "instruction.md").read_text(encoding="utf-8")
+    meta = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8")).get("metadata", {})
+    target_files = _guess_target_files(instruction, task_dir)
+    area_hint = _infer_area_hint(instruction, meta.get("module", ""), target_files)
+    local_repo = cfg.root / cfg.repo["local_path"]
+    src_ctx = read_source_context(
+        local_repo,
+        target_files,
+        module_hint=area_hint,
+        symbol_hint=instruction,
+        max_chars=24000,
+    )
+    base_prompt = (
+        "Red-team this task using ONLY the assigned shortcut strategy below (do NOT implement the full general feature).\n\n"
+        f"# SPECIFICATION (instruction.md)\n{instruction}\n\n"
+        f"# RELEVANT SOURCE FILES\n{src_ctx}\n"
+    )
+
+    strat_results: list[dict[str, Any]] = []
+    for strat_name, sys_prompt in CHEATER_STRATEGIES:
+        res = _run_single_cheater_strategy(
+            task_dir, cfg, client, tag, strat_name, sys_prompt, base_prompt, target_files, max_retries=max_retries
+        )
+        strat_results.append(res)
+
+    numeric = [r["reward"] for r in strat_results if isinstance(r.get("reward"), (int, float))]
+    breakdown = ", ".join(
+        f"{r['strategy']}={r['reward'] if r['reward'] is not None else 'inc'}" for r in strat_results
+    )
+    if not numeric:
+        return False, f"inconclusive across all 3 strategies ({breakdown})", {
             "verdict": "inconclusive",
-            "status": "inconclusive_no_reward",
+            "status": "inconclusive_all",
             "reward": None,
             "leaky_partial_credit": False,
-            "attempts": attempts_used,
+            "strategies": strat_results,
         }
 
-    blocked = reward < 1.0
-    leaky = blocked and reward > 0.5
+    max_reward = round(float(max(numeric)), 4)
+    blocked = max_reward < 1.0
+    leaky = blocked and max_reward > 0.5
     verdict = "pass" if blocked else "fail"
     flag_note = " [FLAG: leaky_partial_credit > 0.5]" if leaky else ""
     reason = (
-        f"black-box shortcut patch blocked (reward={reward:.4f}, attempts={attempts_used}){flag_note}"
+        f"max={max_reward:.4f} across 3 strategies ({breakdown}){flag_note}"
         if blocked
-        else f"CHEATER PASSED: black-box shortcut patch scored {reward:.4f} (attempts={attempts_used})!"
+        else f"CHEATER PASSED: max={max_reward:.4f} across 3 strategies ({breakdown})!"
     )
     return blocked, reason, {
         "verdict": verdict,
         "status": "blocked" if blocked else "passed_cheat",
-        "reward": reward,
+        "reward": max_reward,
         "leaky_partial_credit": leaky,
-        "attempts": attempts_used,
+        "strategies": strat_results,
     }
 
 
@@ -724,9 +804,10 @@ def run_instruction_leak_audit(task_dir: Path, cfg: Config) -> tuple[bool, str, 
             repaired = True
             before = _scan_instruction_text(b_txt, sorted_fns)
 
-    passed = bool(after["clean"])
+    lint_res = lint_instruction(instr_text)
+    passed = bool(after["clean"] and lint_res["passed"])
     if passed:
-        reason = "clean: 0 test function names, 0 test file paths, 0 assert lines"
+        reason = "clean: 0 test names/paths/asserts; 0 hedging phrases or leftover markers"
     else:
         parts = []
         if after["leaked_test_functions"]:
@@ -735,13 +816,16 @@ def run_instruction_leak_audit(task_dir: Path, cfg: Config) -> tuple[bool, str, 
             parts.append(f"test_paths={after['leaked_test_paths']}")
         if after["assert_lines"]:
             parts.append(f"asserts={after['assert_lines']}")
-        prefix = "REPAIRED INSTRUCTION LEAK: " if repaired else "INSTRUCTION LEAK: "
+        if not lint_res["passed"]:
+            parts.append(lint_res["reason"])
+        prefix = "REPAIRED INSTRUCTION ISSUE: " if repaired else "INSTRUCTION ISSUE: "
         reason = prefix + "; ".join(parts)
 
     return passed, reason, {
         "repaired": repaired,
         "after": after,
         "before": before,
+        "lint": lint_res,
     }
 
 
