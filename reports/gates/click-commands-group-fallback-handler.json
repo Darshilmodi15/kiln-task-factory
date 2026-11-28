@@ -16,9 +16,9 @@
   "name_audit_passed": true,
   "repairs_count": 0,
   "repairs": [],
-  "spec_flagged": false,
-  "solver_reward": 1.0,
-  "solver_classification": "passed",
+  "spec_flagged": true,
+  "solver_reward": 0.6667,
+  "solver_classification": "edits_applied_tests_failed",
   "harness_retry_count": 0,
   "validated_at": "2026-11-28T05:53:36.370723+00:00",
   "gates": [
@@ -269,32 +269,35 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
-      "flagged": false,
+      "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3.1-flash-lite) scored 0.6667 (f2p=4/6, p2p_failed=0)",
+      "flagged": true,
       "details": {
         "solver_provider": "gemini",
-        "solver_model": "gemini-3-flash-preview",
+        "solver_model": "gemini-3.1-flash-lite",
         "files_shown": [
           "src/click/core.py"
         ],
-        "solver_reward": 1.0,
-        "flagged": false,
-        "failure_classification": "passed",
+        "solver_reward": 0.6667,
+        "flagged": true,
+        "failure_classification": "edits_applied_tests_failed",
         "harness_retry_count": 0,
         "harness_retries": [],
         "grade": {
-          "reward": 1.0,
+          "reward": 0.6667,
           "fail_to_pass": {
             "total": 6,
-            "passed": 6,
-            "failed": []
+            "passed": 4,
+            "failed": [
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_invoked",
+              "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_receives_context_and_tokens"
+            ]
           },
           "pass_to_pass": {
             "total": 2434,
             "failed": []
           }
         },
-        "solver_notes": "Implemented a `fallback_command` parameter for `click.Group`. This allows a group to handle unknown subcommands by delegating to a specific callback instead of raising a `NoSuchCommand` error.\n\nKey changes:\n- Updated `Group.__init__` to accept and store `fallback_command`.\n- Modified `Group.resolve_"
+        "solver_notes": "Implemented `fallback_command` in `click.Group`.\n1. Added `fallback_command` to `Group.__init__` and stored it as an instance attribute.\n2. Updated `Group.resolve_command` to return `(cmd_name, None, args)` when a command is not found, instead of raising `NoSuchCommand`, if a `fallback_command` is p"
       }
     }
   ]

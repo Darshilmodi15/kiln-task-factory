@@ -45,6 +45,14 @@ temperature = 0.0
 max_output_tokens = 12000
 reasoning_effort = "low"
 
+# Independent post-despecification solver (distinct generation from generator; avoids preview RPD caps).
+[llm.roles.despec_solver]
+provider = "gemini"
+model = "gemini-3.1-flash-lite"
+api_key_env = "GEMINI_API_KEY"
+temperature = 0.0
+max_output_tokens = 12000
+
 [harbor]
 jobs_dir = "jobs"
 flake_runs = 3

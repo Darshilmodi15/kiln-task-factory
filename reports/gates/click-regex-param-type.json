@@ -19,7 +19,7 @@
   "spec_flagged": false,
   "solver_reward": 1.0,
   "solver_classification": "passed",
-  "harness_retry_count": 1,
+  "harness_retry_count": 0,
   "validated_at": "2026-11-28T05:53:07.300859+00:00",
   "gates": [
     {
@@ -354,24 +354,19 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)",
+      "reason": "PASS: independent solver (gemini-3.1-flash-lite) scored 1.0",
       "flagged": false,
       "details": {
         "solver_provider": "gemini",
-        "solver_model": "gemini-3-flash-preview",
+        "solver_model": "gemini-3.1-flash-lite",
         "files_shown": [
           "src/click/types.py"
         ],
         "solver_reward": 1.0,
         "flagged": false,
         "failure_classification": "passed",
-        "harness_retry_count": 1,
-        "harness_retries": [
-          {
-            "retry": 1,
-            "error": "solver edits failed to apply: edit #2 target not found verbatim in src/click/types.py"
-          }
-        ],
+        "harness_retry_count": 0,
+        "harness_retries": [],
         "grade": {
           "reward": 1.0,
           "fail_to_pass": {
@@ -384,7 +379,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py`. This includes the `Regexp` class with support for both string patterns and pre-compiled regex objects, custom error messages, and integration with Click's info dictionary and representation systems. Standard library `re` is imported la"
+        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py` as requested. Added the class definition, constructor with lazy `re` import, `convert` method with validation logic, `to_info_dict`, and `__repr__`."
       }
     }
   ]

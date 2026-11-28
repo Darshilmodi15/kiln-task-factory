@@ -15,6 +15,7 @@ from .audit import audit_instruction_names, lint_instruction, polish_instruction
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
 from .explorer import build_explorer
+from .manifest import build_swebench_manifest
 from .gates import nop_oracle_gate, validate_task
 from .generator import generate_candidates
 from .integrity import (
@@ -509,6 +510,213 @@ def cmd_polish(args, cfg) -> int:
     return 0 if all_ok else 1
 
 
+def cmd_manifest(args, cfg) -> int:
+    """Export the 5 selected tasks in standard SWE-bench JSONL format plus Kiln Trust Card extensions."""
+    out_path = Path(args.out) if args.out else None
+    dest = build_swebench_manifest(cfg, out_path=out_path)
+    lines = [ln for ln in dest.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    print(f"manifest exported: {dest} ({len(lines)} tasks, {dest.stat().st_size:,} bytes)")
+    return 0
+
+
+def cmd_despec(args, cfg) -> int:
+    """Run instruction specificity gate, re-polish flagged tasks (max 2 attempts), verify 2x solver & pass@3, re-select."""
+    from dataclasses import replace as dc_replace
+    from .audit import audit_instruction_names, check_instruction_specificity, despecify_instruction
+    from .gates import spec_check_gate
+    from .integrity import (
+        build_trust_card,
+        compute_unit_economics,
+        run_difficulty_probe,
+        run_instruction_leak_audit,
+        write_trust_card_to_task_toml,
+    )
+
+    sel_path = cfg.reports_dir / "selection.json"
+    if not sel_path.exists():
+        sel_path = cfg.root / "reports" / "selection.json"
+    selection = json.loads(sel_path.read_text(encoding="utf-8"))
+    survivors = selection.get("selected", []) + selection.get("reserve", [])
+
+    integ_path = cfg.reports_dir / "integrity.json"
+    if not integ_path.exists():
+        integ_path = cfg.root / "reports" / "integrity.json"
+    integ_data = json.loads(integ_path.read_text(encoding="utf-8")) if integ_path.exists() else {"tasks": {}}
+    integ_tasks = integ_data.get("tasks", {})
+
+    client = LLMClient(cfg.llm)
+    results: list[dict] = []
+
+    for rec in survivors:
+        tid = rec["task_id"]
+        tdir = cfg.tasks_dir / tid
+        if not tdir.is_dir():
+            tdir = cfg.root / "tasks" / tid
+
+        before_diff = (integ_tasks.get(tid) or {}).get("difficulty_pass_at_3")
+        before_diff_rate = before_diff.get("pass_rate") if isinstance(before_diff, dict) else None
+        before_diff_flag = before_diff.get("flag") if isinstance(before_diff, dict) else None
+
+        print(f"\n[despec] {tid}", flush=True)
+        ds = despecify_instruction(tdir, cfg, client, max_attempts=2)
+        print(
+            f"  specificity: before=({ds['before_specificity']['impl_hits_count']} hits, locals={ds['before_specificity']['leaked_local_vars']}) "
+            f"-> after=({ds['after_specificity']['impl_hits_count']} hits, locals={ds['after_specificity']['leaked_local_vars']}) "
+            f"changed={ds['changed']} attempts={ds['attempts_used']}",
+            flush=True,
+        )
+
+        na = audit_instruction_names(tdir, cfg)
+        il_ok, il_reason, il_det = run_instruction_leak_audit(tdir, cfg)
+        print(f"  name_audit={na['passed']} | leak_lint={il_ok} ({il_reason})", flush=True)
+
+        solver_runs: list[dict] = []
+        after_diff = before_diff
+        if ds["changed"]:
+            d_role = "despec_solver" if "despec_solver" in cfg.llm.roles else "solver"
+            # Run #1: deterministic t=0.0 (same call shape as validate_task -> cached for replay!)
+            sc1 = spec_check_gate(tdir, cfg, client, role=d_role)
+            solver_runs.append({
+                "run": 1,
+                "temperature": 0.0,
+                "model": sc1.details.get("solver_model"),
+                "reward": sc1.details.get("solver_reward"),
+                "flagged": sc1.flagged,
+                "classification": sc1.details.get("failure_classification"),
+            })
+            print(
+                f"  solver run #1 ({d_role}, t=0.0): reward={sc1.details.get('solver_reward')} "
+                f"class={sc1.details.get('failure_classification')}",
+                flush=True,
+            )
+
+            # Run #2: sampled t=0.2 independent check
+            sol_role = cfg.llm.roles[d_role]
+            sol_role_t2 = dc_replace(sol_role, temperature=0.2)
+            cfg_t2 = dc_replace(cfg, llm=dc_replace(cfg.llm, roles={**cfg.llm.roles, d_role: sol_role_t2}))
+            client_t2 = LLMClient(cfg_t2.llm)
+            sc2 = spec_check_gate(tdir, cfg_t2, client_t2, role=d_role)
+            solver_runs.append({
+                "run": 2,
+                "temperature": 0.2,
+                "model": sc2.details.get("solver_model"),
+                "reward": sc2.details.get("solver_reward"),
+                "flagged": sc2.flagged,
+                "classification": sc2.details.get("failure_classification"),
+            })
+            print(
+                f"  solver run #2 (t=0.2): reward={sc2.details.get('solver_reward')} "
+                f"class={sc2.details.get('failure_classification')}",
+                flush=True,
+            )
+
+            # Recompute pass@3 difficulty
+            after_diff = run_difficulty_probe(tdir, cfg, client, runs=3)
+            print(
+                f"  difficulty pass@3: before={before_diff_rate} ({before_diff_flag}) "
+                f"-> after={after_diff['pass_rate']} ({after_diff['flag']}) rewards={after_diff['rewards']}",
+                flush=True,
+            )
+
+            # Update reports/gates/<tid>.json honestly with Run #1 result
+            gate_path = cfg.reports_dir / "gates" / f"{tid}.json"
+            if gate_path.exists():
+                gdoc = json.loads(gate_path.read_text(encoding="utf-8"))
+                gdoc["solver_reward"] = sc1.details.get("solver_reward")
+                gdoc["solver_classification"] = sc1.details.get("failure_classification")
+                gdoc["spec_flagged"] = bool(sc1.flagged)
+                gdoc["harness_retry_count"] = sc1.details.get("harness_retry_count", 0)
+                gdoc["name_audit_passed"] = na["passed"]
+                for g in gdoc.get("gates", []):
+                    if g.get("gate") == "spec_check":
+                        g["passed"] = sc1.passed
+                        g["flagged"] = sc1.flagged
+                        g["reason"] = sc1.reason
+                        g["details"] = sc1.details
+                gate_path.write_text(json.dumps(gdoc, indent=2), encoding="utf-8")
+
+            if tid in integ_tasks:
+                integ_tasks[tid]["difficulty_pass_at_3"] = after_diff
+                integ_tasks[tid]["instruction_leak_audit"] = {
+                    "passed": il_ok,
+                    "reason": il_reason,
+                    "details": il_det,
+                }
+
+        results.append({
+            **ds,
+            "name_audit_after": na["passed"],
+            "instruction_leak_after": il_ok,
+            "solver_runs": solver_runs,
+            "before_difficulty": before_diff,
+            "after_difficulty": after_diff,
+            "all_verified": (
+                ds["after_specificity"]["passed"]
+                and ds["after_lint"]["passed"]
+                and na["passed"]
+                and il_ok
+                and (not solver_runs or all(r["reward"] == 1.0 and not r["flagged"] for r in solver_runs))
+            ),
+        })
+
+    spec_report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "threshold": results[0]["before_specificity"]["threshold"] if results else {},
+        "tasks": results,
+    }
+    spec_path = cfg.reports_dir / "specificity.json"
+    spec_path.write_text(json.dumps(spec_report, indent=2), encoding="utf-8")
+    print(f"\n[despec] saved: {spec_path} | llm_stats={client.stats}", flush=True)
+
+    # Re-run selection with 5-distinct-module constraint
+    gate_reports = [
+        json.loads(p.read_text(encoding="utf-8"))
+        for p in sorted((cfg.reports_dir / "gates").glob("*.json"))
+    ]
+    new_sel = _finalize_reports(
+        cfg,
+        gate_reports,
+        k=cfg.gates.select_k,
+        tag_info=selection.get("base_tag_verification", {}),
+        elapsed_sec=selection.get("elapsed_sec", 0.0),
+        llm_stats=client.stats,
+    )
+
+    # Ensure every newly selected task has pass@3 difficulty computed and refresh Trust Cards + manifest
+    new_selected_ids = {r["task_id"] for r in new_sel.get("selected", [])}
+    for rec in new_sel.get("selected", []) + new_sel.get("reserve", []):
+        tid = rec["task_id"]
+        tdir = cfg.tasks_dir / tid
+        if not tdir.is_dir():
+            tdir = cfg.root / "tasks" / tid
+        if tid in integ_tasks:
+            integ_tasks[tid]["tier"] = "selected" if tid in new_selected_ids else "reserve"
+            if tid in new_selected_ids and not integ_tasks[tid].get("difficulty_pass_at_3"):
+                d_probe = run_difficulty_probe(tdir, cfg, client, runs=3)
+                integ_tasks[tid]["difficulty_pass_at_3"] = d_probe
+                print(f"  [despec] computed pass@3 for promoted {tid}: {d_probe['pass_rate']} ({d_probe['flag']})", flush=True)
+
+    economics = compute_unit_economics(cfg, new_sel)
+    for rec in new_sel.get("selected", []) + new_sel.get("reserve", []):
+        tid = rec["task_id"]
+        tdir = cfg.tasks_dir / tid
+        if not tdir.is_dir():
+            tdir = cfg.root / "tasks" / tid
+        if tid in integ_tasks:
+            tc = build_trust_card(rec, integ_tasks[tid], economics)
+            integ_tasks[tid]["trust_card"] = tc
+            write_trust_card_to_task_toml(tdir, tc)
+
+    integ_data["tasks"] = integ_tasks
+    integ_data["unit_economics"] = economics
+    integ_path.write_text(json.dumps(integ_data, indent=2), encoding="utf-8")
+
+    manifest_path = build_swebench_manifest(cfg)
+    explorer_path = build_explorer(cfg)
+    print(f"[despec] refreshed integrity, manifest ({manifest_path}), and explorer ({explorer_path})", flush=True)
+    return 0
+
+
 def cmd_harden(args, cfg) -> int:
     """Harden survivor harnesses, run leak/tamper/cheater/pass@3 audits, verify Harbor nop/oracle, and write Trust Cards."""
     t0 = time.monotonic()
@@ -673,6 +881,13 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("polish", help="lint & polish all survivor instructions, verify 2x with solver, and log diffs")
     p.set_defaults(func=cmd_polish)
+
+    p = sub.add_parser("despec", help="run instruction specificity gate, re-polish flagged tasks (max 2 attempts), verify 2x solver & pass@3")
+    p.set_defaults(func=cmd_despec)
+
+    p = sub.add_parser("manifest", help="export the 5 selected tasks as SWE-bench JSONL (reports/manifest.jsonl)")
+    p.add_argument("--out", default=None, help="output JSONL path (default: <out-dir>/reports/manifest.jsonl)")
+    p.set_defaults(func=cmd_manifest)
 
     p = sub.add_parser("harden", help="harden task harnesses, run leak/tamper/cheater/pass@3 audits & write Trust Cards")
     p.add_argument("--skip-harbor", action="store_true", help="skip Harbor nop/oracle re-verification")

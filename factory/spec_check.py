@@ -237,7 +237,9 @@ def _file_excerpt_for_retry(
     return f"### ACTUAL EXCERPTS FROM {failed_file}\n```python\n" + "\n\n".join(parts) + "\n```"
 
 
-def run_spec_check(task_dir: Path, cfg: Config, client: LLMClient) -> tuple[bool, bool, str, dict]:
+def run_spec_check(
+    task_dir: Path, cfg: Config, client: LLMClient, *, role: str = "solver"
+) -> tuple[bool, bool, str, dict]:
     """Run independent solver check with up to `solver_max_harness_retries` edit-format retries.
 
     Returns (passed, flagged, reason, details).
@@ -247,7 +249,7 @@ def run_spec_check(task_dir: Path, cfg: Config, client: LLMClient) -> tuple[bool
     meta = tomllib.loads((task_dir / "task.toml").read_text()).get("metadata", {})
     target_files = _guess_target_files(instruction, task_dir)
     local_repo = cfg.root / cfg.repo["local_path"]
-    solver_role = cfg.llm.roles["solver"]
+    solver_role = cfg.llm.roles[role]
     if solver_role.provider == "gemini":
         ctx_budget = 42000
     else:
@@ -309,7 +311,7 @@ def run_spec_check(task_dir: Path, cfg: Config, client: LLMClient) -> tuple[bool
             )
 
         try:
-            raw = client.complete("solver", prompt, system=SOLVER_SYSTEM)
+            raw = client.complete(role, prompt, system=SOLVER_SYSTEM)
         except CacheMiss as e:
             details["flagged"] = True
             details["failure_classification"] = "unreproduced"

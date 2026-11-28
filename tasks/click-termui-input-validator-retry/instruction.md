@@ -10,15 +10,15 @@ Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.
    ```
 
 2. **Behavior & Error Handling**:
-   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_("Maximum attempts exceeded."))` immediately before displaying any prompt.
+   - **Pre-check**: If `max_attempts` is provided and less than or equal to `0`, raise `BadParameter(_("Maximum attempts exceeded."))` immediately before displaying any prompt.
    - **Attempt Tracking**: 
-     - Track the number of failed validation attempts (`attempts = 0`).
+     - Count the number of failed validation attempts.
      - A validation failure occurs when:
-       1. `value_proc` (or type conversion) raises a `UsageError`.
-       2. Confirmation prompt values do not match (`value == value2` is false).
-     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).
-     - Once `attempts >= max_attempts`, raise `BadParameter(_("Maximum attempts exceeded."))`.
-   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.
+       1. Type conversion or `value_proc` raises a `UsageError`.
+       2. Confirmation prompt values do not match (when confirmation is enabled).
+     - Each time a validation failure occurs, increment the failure count.
+     - Once the failure count reaches or exceeds `max_attempts`, raise `BadParameter(_("Maximum attempts exceeded."))`.
+   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value.
    - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.
 
 ### Example Usage
@@ -31,4 +31,4 @@ import click
 value = click.prompt("Enter value", type=int, max_attempts=3)
 ```
 
-*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*
+Do not add new top-level standard library imports to `src/click/termui.py`.

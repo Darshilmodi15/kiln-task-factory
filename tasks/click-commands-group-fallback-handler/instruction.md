@@ -1,33 +1,19 @@
-Implement a fallback command handler for unknown subcommands in `click.Group`.
+Modify `src/click/core.py` to add a fallback command handler for unknown subcommands in `click.Group`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.
 
-### Requirements
+### Public API Specification
 
-1. **File Modification**:
-   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.
-
-2. **API Signature**:
-   Update `click.Group.__init__` to accept an optional parameter `fallback_command`:
+1. **`click.Group.__init__`**:
+   Accept an optional `fallback_command` parameter:
    ```python
    def __init__(
-       self,
        *args: t.Any,
        fallback_command: t.Callable[..., t.Any] | None = None,
        **kwargs: t.Any,
    ) -> None:
    ```
-   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.
+   Store this callable on the instance as `self.fallback_command`. Declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.
 
-3. **Behavior**:
-   - In `Group.resolve_command(ctx, args)`:
-     - When `cmd is None` and `not ctx.resilient_parsing`:
-       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.
-       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.
-       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.
-   - In `Group.invoke(ctx)`:
-     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.
-     - If `cmd is None` and `self.fallback_command is not None`:
-       - Set `ctx.invoked_subcommand = cmd_name`.
-       - Call `super().invoke(ctx)`.
-       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.
-     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.
-   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.
+2. **Behavior**:
+   - In subcommand resolution, when an unknown subcommand name is encountered outside of resilient parsing, check if a fallback command is configured on the group. If so, permit the resolution to proceed by returning a representation indicating a missing command while preserving remaining arguments. Otherwise, raise `NoSuchCommand`.
+   - During group invocation, if subcommand resolution yields a missing command and a fallback command is configured, register the unrecognized token as the invoked subcommand, perform standard invocation setup, and execute the fallback command with the subcommand name and remaining arguments passed as arguments, processing its result through the standard result processing pipeline.
+   - Standard help outputs, registered subcommands, options, and shell completions remain fully functional and unaffected.

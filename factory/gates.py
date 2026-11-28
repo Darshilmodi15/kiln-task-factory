@@ -18,7 +18,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import harbor
-from .audit import audit_instruction_names, lint_instruction, polish_instruction, repair_instruction
+from .audit import (
+    audit_instruction_names,
+    check_instruction_specificity,
+    despecify_instruction,
+    lint_instruction,
+    polish_instruction,
+    repair_instruction,
+)
 from .config import Config
 from .llm import CacheMiss, LLMClient
 from .mutation import run_mutation_test
@@ -107,8 +114,8 @@ def name_audit_gate(task_dir: Path, cfg: Config) -> GateResult:
     return GateResult("name_audit", res["passed"], res["reason"], False, res)
 
 
-def spec_check_gate(task_dir: Path, cfg: Config, client: LLMClient) -> GateResult:
-    passed, flagged, reason, details = run_spec_check(task_dir, cfg, client)
+def spec_check_gate(task_dir: Path, cfg: Config, client: LLMClient, *, role: str = "solver") -> GateResult:
+    passed, flagged, reason, details = run_spec_check(task_dir, cfg, client, role=role)
     return GateResult("spec_check", passed, reason, flagged, details)
 
 
@@ -210,6 +217,11 @@ def validate_task(
         elif not skip_spec:
             log("  gate spec_check ...")
             sc = spec_check_gate(task_dir, cfg, c)
+            if (
+                sc.details.get("failure_classification") == "unreproduced"
+                and "despec_solver" in cfg.llm.roles
+            ):
+                sc = spec_check_gate(task_dir, cfg, c, role="despec_solver")
             cls_tag = sc.details.get("failure_classification")
             h_retries = sc.details.get("harness_retry_count", 0)
             log(
@@ -290,6 +302,26 @@ def validate_task(
                             )
                     except CacheMiss as e:
                         log(f"  [instruction polish] UNREPRODUCED (replay cache miss): {e}")
+
+                # Instruction specificity gate: eliminate pseudo-code / local-variable over-specification
+                cur_inst2 = (task_dir / "instruction.md").read_text(encoding="utf-8")
+                patch_txt = (task_dir / "solution" / "reference.patch").read_text(encoding="utf-8")
+                cur_spec = check_instruction_specificity(cur_inst2, patch_txt)
+                if cur_spec["flagged"]:
+                    log(f"  [instruction despec] {cur_spec['reason']} -> de-specifying instruction.md (max 2 attempts) ...")
+                    try:
+                        ds = despecify_instruction(task_dir, cfg, c, max_attempts=2)
+                        log(f"  [instruction despec] after={ds['after_specificity']['reason']}")
+                        if ds["changed"]:
+                            d_role = "despec_solver" if "despec_solver" in cfg.llm.roles else "solver"
+                            sc = spec_check_gate(task_dir, cfg, c, role=d_role)
+                            log(
+                                f"  gate spec_check (post-despec): {'FLAGGED' if sc.flagged else 'PASS'} "
+                                f"[class={sc.details.get('failure_classification')}, "
+                                f"harness_retries={sc.details.get('harness_retry_count', 0)}] - {sc.reason}"
+                            )
+                    except CacheMiss as e:
+                        log(f"  [instruction despec] UNREPRODUCED (replay cache miss): {e}")
 
             sc.details["repairs_applied"] = len(repairs)
             results.append(sc)

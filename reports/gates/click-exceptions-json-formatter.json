@@ -17,9 +17,9 @@
   "repairs_count": 0,
   "repairs": [],
   "spec_flagged": true,
-  "solver_reward": 0.0,
-  "solver_classification": "edits_not_applied",
-  "harness_retry_count": 2,
+  "solver_reward": 0.1429,
+  "solver_classification": "edits_applied_tests_failed",
+  "harness_retry_count": 1,
   "validated_at": "2026-11-28T05:54:20.428210+00:00",
   "gates": [
     {
@@ -402,29 +402,44 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)",
+      "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3.1-flash-lite) scored 0.1429 (f2p=1/7, p2p_failed=0) (after 1 harness retries)",
       "flagged": true,
       "details": {
         "solver_provider": "gemini",
-        "solver_model": "gemini-3-flash-preview",
+        "solver_model": "gemini-3.1-flash-lite",
         "files_shown": [
           "src/click/exceptions.py"
         ],
-        "solver_reward": 0.0,
+        "solver_reward": 0.1429,
         "flagged": true,
-        "failure_classification": "edits_not_applied",
-        "harness_retry_count": 2,
+        "failure_classification": "edits_applied_tests_failed",
+        "harness_retry_count": 1,
         "harness_retries": [
           {
             "retry": 1,
             "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
-          },
-          {
-            "retry": 2,
-            "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
           }
         ],
-        "error": "solver edits failed to apply: edit #5 target matched 2 times in src/click/exceptions.py (not unique)"
+        "grade": {
+          "reward": 0.1429,
+          "fail_to_pass": {
+            "total": 7,
+            "passed": 1,
+            "failed": [
+              "tests/test_feature_click_exceptions_json_formatter.py::test_bad_parameter_to_json",
+              "tests/test_feature_click_exceptions_json_formatter.py::test_file_error_to_json",
+              "tests/test_feature_click_exceptions_json_formatter.py::test_missing_parameter_to_json",
+              "tests/test_feature_click_exceptions_json_formatter.py::test_no_such_command_to_json",
+              "tests/test_feature_click_exceptions_json_formatter.py::test_no_such_option_to_json",
+              "tests/test_feature_click_exceptions_json_formatter.py::test_usage_error_to_json"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented `to_json()` methods for `ClickException` and its subclasses in `src/click/exceptions.py`. Used lazy imports for the `json` module as required."
       }
     }
   ]

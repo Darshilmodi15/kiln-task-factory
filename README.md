@@ -68,17 +68,23 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 - **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit + instruction lint/polish gate (`0` hedging phrases, `0` spec questions, `0` leftover markers) → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
 - **Selected 5 Tasks:**
 
-| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (post-polish 2× verify) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`, t=0.4) |
+| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (post-despec) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`, t=0.4) |
 |---:|---|---|---|---:|---:|---|---|---|
-| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0, 2/2)** (`+1 hr`, polished `30→0`) | **PASS / 4/4\* / PASS (`0.33`)** | `easy (3/3)` |
-| 2 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`2 rep: 0.8→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
-| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`1 rep: 0.6→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
-| 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** (`0→0` already clean) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
-| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0, 2/2)** (polished `1→0`) | **PASS / 4/4\* / PASS (`0.67`, `leaky_partial_credit`)** | **`mid-band (2/3)`** |
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0, 2/2)** (despec `5→1` hits, `0` locals) | **PASS / 4/4\* / PASS (`0.33`)** | `easy (3/3)` |
+| 2 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`2 rep: 0.8→1.0`, clean spec) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
+| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`1 rep: 0.6→1.0`, despec `2→0` hits) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | **`mid-band (2/3)`** (`3/3 → 2/3`) |
+| 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** (`0` hits, `0` locals) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
+| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **FLAGGED (`0.67`, 2/2)** (despec `3→0` hits) | **PASS / 4/4\* / PASS (`0.67`, `leaky_partial_credit`)** | **`hard (0/3)`** (`2/3 → 0/3`) |
 
 - **Pairwise Similarity Across the Selected 5:**
   - Patch similarity: max **0.178**, mean **0.087**
-  - Instruction similarity: max **0.394**, mean **0.336**
+  - Instruction similarity: max **0.542**, mean **0.379**
+- **Instruction Specificity Gate & Honest De-Specification (`factory despec`, `reports/specificity.json`):**
+  - Calibrated from the observed 7-survivor distribution (clean behavioral specs: `0–1` internal implementation-line overlaps & `0` leaked local variables; over-specified pseudo-code specs: `≥2` overlaps or `≥1` leaked local variable). Flagged 4 tasks (`regex`, `termui`, `commands`, `exceptions`) and re-polished them into behavioral specs with **strictly at most 2 attempts per task** (forbidding internal steps and local variable names).
+  - **Before → After Difficulty & Solver Impact:** `click-regex-param-type` dropped from `5` hits + `str_value` → `1` hit + `0` locals and still scored **`1.0`** (`2/2`, `easy 3/3`); `click-termui-input-validator-retry` dropped `2 → 0` hits, scored **`1.0`** (`2/2`), and moved from **`easy (3/3)` → `mid-band (2/3)`**; `click-commands-group-fallback-handler` dropped `3 → 0` hits and dropped to **`0.67`** solver (`edits_applied_tests_failed`) and **`hard (0/3)`** (recorded plainly without tuning loops).
+- **SWE-bench-Style Manifest Export (`reports/manifest.jsonl`, `factory manifest`):**
+  - Exports all 5 selected tasks in standard SWE-bench JSONL schema (`instance_id`, `repo`, `base_commit`, `problem_statement`, `patch`, `test_patch`, `FAIL_TO_PASS`, `PASS_TO_PASS`) plus Kiln extension fields (`trust_card`, `harbor_task_path`, `license`), also downloadable directly from [docs/index.html](docs/index.html).
+  - **Evaluation Caution:** `reports/manifest.jsonl` is a **dataset deliverable** that includes the gold `patch` and `test_patch` fields. Anyone using it to evaluate an AI coding agent **must strip/hide `patch`, `test_patch`, `FAIL_TO_PASS`, and `PASS_TO_PASS`** from the agent's context.
 - **Instruction Lint Gate, Automated Polish & Hack-Resistance (`factory polish`, `factory harden`, `reports/polish.json`, `reports/integrity.json`):**
   - **7/7 Instruction Lint & Automated Polish PASS:** A static lint gate rejects hedging/stream-of-consciousness phrases (`"Wait,"`, `"Let's"`, `"or maybe"`, `"or similar"`, questions inside requirements) and leftover `===INSTRUCTION`/`===END===` markers. Automated polishing rewrote affected specs without touching `reference.patch` or tests (`click-regex-param-type`: `30→0` violations, decisively specifying `self.pattern.search(str_value)` and `_("{value!r} is not a valid value.")`; all 7/7 survivors now have **0 lint violations** and **0 test/assert leaks**). All 5 selected tasks passed **2/2** post-polish independent solver runs at `1.0`. (`click-exceptions-json-formatter` hit `edits_not_applied` on post-polish Run #1 and `1.0` on Run #2, so `factory select --k 5` automatically placed it in reserve and promoted `click-commands-group-fallback-handler` into the final 5.)
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
@@ -100,7 +106,7 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 uv tool install "harbor==0.25.0"
 uv sync --python 3.12 && uv pip install pytest==8.4.1
 
-# Run all 28 offline unit tests
+# Run all 31 offline unit tests (including specificity gate, manifest schema & 20-question Ask Kiln suite)
 .venv/bin/python -m pytest -q tests_factory
 
 # Live run (requires GEMINI_API_KEY in env or local .env — never commit .env)

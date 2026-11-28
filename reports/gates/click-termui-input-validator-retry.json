@@ -323,11 +323,11 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "reason": "PASS: independent solver (gemini-3.1-flash-lite) scored 1.0",
       "flagged": false,
       "details": {
         "solver_provider": "gemini",
-        "solver_model": "gemini-3-flash-preview",
+        "solver_model": "gemini-3.1-flash-lite",
         "files_shown": [
           "src/click/termui.py"
         ],
@@ -348,7 +348,7 @@
             "failed": []
           }
         },
-        "solver_notes": "Implemented `max_attempts` support in `click.prompt`. \n- Updated `click.prompt` signature and overloads to include `max_attempts: int | None = None`.\n- Added a pre-check to raise `BadParameter` if `max_attempts <= 0`.\n- Implemented attempt tracking for validation failures (type conversion errors and"
+        "solver_notes": "Implemented `max_attempts` support in `click.prompt`.\n- Added `max_attempts` parameter to `prompt` function and overloads.\n- Added validation to raise `BadParameter` if `max_attempts <= 0`.\n- Added an attempt counter that increments on `UsageError` or confirmation mismatch.\n- Raises `BadParameter(\"M"
       }
     }
   ]

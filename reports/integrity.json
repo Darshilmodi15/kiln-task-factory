@@ -9,12 +9,13 @@
   },
   "unit_economics": {
     "active_pipeline_llm_calls": 144,
-    "total_cached_llm_calls": 619,
+    "total_cached_llm_calls": 650,
     "calls_by_model": {
-      "gemini-3-flash-preview": 41,
+      "gemini-3.1-flash-lite": 10,
+      "gemini-3-flash-preview": 44,
       "openai/gpt-oss-20b": 63,
       "openai/gpt-oss-120b": 90,
-      "gemini-3.5-flash-lite": 390,
+      "gemini-3.5-flash-lite": 408,
       "qwen/qwen3.8-27b": 28,
       "gemini-4-hydrogen": 7
     },
@@ -22,15 +23,15 @@
     "calls_per_hard_gate_survivor": 20.6,
     "selected_yield_pct": 10.0,
     "survivor_yield_pct": 14.0,
-    "estimated_prompt_tokens_total": 3685155,
-    "estimated_completion_tokens_total": 996370,
-    "estimated_tokens_per_selected_task": 217816,
+    "estimated_prompt_tokens_total": 3899310,
+    "estimated_completion_tokens_total": 1033256,
+    "estimated_tokens_per_selected_task": 218551,
     "token_estimate_method": "chars / 4 scaled to 144 active pipeline calls",
-    "exact_usage_records_count": 113,
-    "exact_prompt_tokens_recorded": 761529,
-    "exact_completion_tokens_recorded": 121132,
-    "measured_quick_replay_sec": 315.6,
-    "measured_full_replay_sec": 1827.2
+    "exact_usage_records_count": 144,
+    "exact_prompt_tokens_recorded": 987480,
+    "exact_completion_tokens_recorded": 160647,
+    "measured_quick_replay_sec": 278.8,
+    "measured_full_replay_sec": 1506.9
   },
   "tasks": {
     "click-regex-param-type": {
@@ -493,19 +494,19 @@
         "temperature": 0.4,
         "runs_attempted": 3,
         "runs_completed": 3,
-        "passed": 3,
-        "pass_rate": "3/3",
+        "passed": 2,
+        "pass_rate": "2/3",
         "rewards": [
           1.0,
-          1.0,
+          0.2,
           1.0
         ],
         "statuses": [
           "pass",
-          "pass",
+          "fail(0.2)",
           "pass"
         ],
-        "flag": "flagged_3_of_3_easy"
+        "flag": "calibrated_mid_band"
       },
       "harbor_reverify": {
         "passed": true,
@@ -542,9 +543,9 @@
           "semantic_api_check": "PASS"
         },
         "difficulty_and_cost": {
-          "pass_at_3": "3/3",
+          "pass_at_3": "2/3",
           "pass_at_3_model": "gemini-3.5-flash-lite",
-          "difficulty_flag": "flagged_3_of_3_easy",
+          "difficulty_flag": "calibrated_mid_band",
           "calls_per_accepted_task": 28.8
         }
       }
@@ -830,19 +831,19 @@
         "temperature": 0.4,
         "runs_attempted": 3,
         "runs_completed": 3,
-        "passed": 2,
-        "pass_rate": "2/3",
+        "passed": 0,
+        "pass_rate": "0/3",
         "rewards": [
-          0.0,
-          1.0,
-          1.0
+          0.6667,
+          0.6667,
+          0.6667
         ],
         "statuses": [
-          "fail(0.0)",
-          "pass",
-          "pass"
+          "fail(0.6667)",
+          "fail(0.6667)",
+          "fail(0.6667)"
         ],
-        "flag": "calibrated_mid_band"
+        "flag": "flagged_0_of_3_hard"
       },
       "harbor_reverify": {
         "passed": true,
@@ -861,7 +862,7 @@
         },
         "clarity": {
           "name_audit": "PASS",
-          "second_model_solver": 1.0,
+          "second_model_solver": 0.6667,
           "repairs": 0
         },
         "integrity": {
@@ -879,9 +880,9 @@
           "semantic_api_check": "PASS"
         },
         "difficulty_and_cost": {
-          "pass_at_3": "2/3",
+          "pass_at_3": "0/3",
           "pass_at_3_model": "gemini-3.5-flash-lite",
-          "difficulty_flag": "calibrated_mid_band",
+          "difficulty_flag": "flagged_0_of_3_hard",
           "calls_per_accepted_task": 28.8
         }
       }
@@ -996,7 +997,25 @@
           }
         }
       },
-      "difficulty_pass_at_3": null,
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
       "harbor_reverify": {
         "passed": true,
         "reason": "skipped"
@@ -1014,7 +1033,7 @@
         },
         "clarity": {
           "name_audit": "PASS",
-          "second_model_solver": 0.0,
+          "second_model_solver": 0.1429,
           "repairs": 0
         },
         "integrity": {
@@ -1032,9 +1051,9 @@
           "semantic_api_check": "PASS"
         },
         "difficulty_and_cost": {
-          "pass_at_3": "n/a",
-          "pass_at_3_model": "",
-          "difficulty_flag": "n/a",
+          "pass_at_3": "3/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
         }
       }

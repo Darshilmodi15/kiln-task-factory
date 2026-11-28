@@ -72,17 +72,26 @@ Every packaged candidate passes through six sequential gates (`factory/gates.py`
 ### 4.2 Selected 5 Tasks & `pass_to_pass.json` Regression Coverage
 Every selected task includes **all 2,434 existing Click regression tests** in `tests/pass_to_pass.json`:
 
-| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Second-model solver (post-polish 2× verify) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`) |
+| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Second-model solver (post-despec) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`) |
 |---:|---|---|---|---:|---:|---:|---|---|---|
-| 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0, 2/2)** (`+1 hr`, polished `30→0`) | **PASS / 4/4\* / PASS (`0.33`)** | `easy (3/3)` |
-| 2 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`2 rep: 0.8→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
-| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`1 rep: 0.6→1.0`, polished `2→0`) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
-| 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | 5 | `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** (`0→0` already clean) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
-| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0, 2/2)** (polished `1→0`) | **PASS / 4/4\* / PASS (`0.67`, `leaky_partial_credit`)** | **`mid-band (2/3)`** |
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0, 2/2)** (despec `5→1` hits, `0` locals) | **PASS / 4/4\* / PASS (`0.33`)** | `easy (3/3)` |
+| 2 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **PASS (1.0)** (`2 rep: 0.8→1.0`, clean spec) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | `easy (3/3)` |
+| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0, 2/2)** (`1 rep: 0.6→1.0`, despec `2→0` hits) | **PASS / 4/4\* / PASS (`0.60`, `leaky_partial_credit`)** | **`mid-band (2/3)`** (`3/3 → 2/3`) |
+| 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | 5 | `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** (`0` hits, `0` locals) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
+| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | `2434` (`2434`) | **10/12 (0.83)** | **FLAGGED (`0.67`, 2/2)** (despec `3→0` hits) | **PASS / 4/4\* / PASS (`0.67`, `leaky_partial_credit`)** | **`hard (0/3)`** (`2/3 → 0/3`) |
 
 - **Pairwise Similarity (Selected 5):**
   - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1781**, mean **0.0875**.
-  - **Instruction similarity** (word-token cosine): max **0.3944**, mean **0.3362**.
+  - **Instruction similarity** (word-token cosine): max **0.542**, mean **0.379**.
+- **Instruction Specificity Gate & Before/After De-Specification (`factory despec`, `reports/specificity.json`):**
+  - **Threshold calibration (from observed 7-survivor distribution):** Clean behavioral specs had `0–1` internal implementation-line overlaps with `reference.patch` and `0` leaked local variables (`shell-completion`: `0/17`, `decorators`: `1/18`, `type-custom-delimiter`: `1/9`); over-specified pseudo-code specs had `≥2` overlaps and/or `≥1` leaked local variable (`regex`: `5/23` + `str_value`, `commands`: `3/9`, `termui`: `2/12` + `attempts`, `exceptions`: `1/57` + `hint_val`). Setting threshold = `impl_hits > 1 or leaked_local_vars > 0` cleanly flagged the 4 pseudo-code tasks.
+  - **Strict max 2 attempts per task (no tuning loops):** Re-polishing with `DESPEC_SYSTEM` (forbidding local variables and internal call sequences) produced:
+    - `click-regex-param-type`: `5 hits, ['str_value'] → 1 hit, []` (1 attempt), solver `1.0 / 1.0`, `pass@3`: `3/3 → 3/3`.
+    - `click-termui-input-validator-retry`: `2 hits → 0 hits` (2 attempts), solver `1.0 / 1.0`, `pass@3`: **`3/3 (easy) → 2/3 (mid-band)`**.
+    - `click-commands-group-fallback-handler`: `3 hits → 0 hits` (2 attempts), solver **`0.67 / 0.67`** (`edits_applied_tests_failed`), `pass@3`: **`2/3 (mid-band) → 0/3 (hard)`** — recorded honestly without tuning away the finding.
+    - `click-exceptions-json-formatter` (reserve): `1 hit, ['hint_val'] → 0 hits, []` (1 attempt), solver `0.14 / 0.0`, `pass@3`: `3/3`.
+  - **Post-despec solver model note:** Because `gemini-3-flash-preview` hit its daily free-tier RPD limit during post-despec verification, post-despec solver runs used `despec_solver` (`gemini-3.1-flash-lite`, distinct generation from `generator` `gemini-3.5-flash-lite`), configured cleanly in `config.toml` so offline replay remains 100% deterministic.
+- **SWE-bench-Style Manifest Export (`reports/manifest.jsonl`):** Standard fields (`instance_id`, `repo`, `base_commit`, `problem_statement`, `patch`, `test_patch`, `FAIL_TO_PASS`, `PASS_TO_PASS`) + `trust_card`, `harbor_task_path`, `license` (~1.02 MB JSONL, 5 selected tasks, downloadable from `docs/index.html`). Contains the gold `patch` and `test_patch` as a dataset deliverable — strip those fields before agent evaluation.
 - **Reserve Tasks (2):** `click-exceptions-json-formatter` (`exceptions`, `15/16 = 0.94`, polished `3→0`, post-polish solver Run #1 `0.0` `edits_not_applied` / Run #2 `1.0`, cheater max `0.7143` `leaky_partial_credit`) and `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, polished `4→0`, post-polish solver `1.0` `2/2`, cheater max `0.1667`).
 
 ### 4.4 Instruction Lint/Polish Gate, Hack-Resistance Layer, Difficulty Calibration, Unit Economics & Trust Cards (`factory polish`, `factory harden`)

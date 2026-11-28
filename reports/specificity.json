@@ -1,0 +1,691 @@
+{
+  "generated_at": "2026-11-28T14:11:06.562350+00:00",
+  "threshold": {
+    "max_impl_hits": 1,
+    "max_leaked_local_vars": 0,
+    "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+  },
+  "tasks": [
+    {
+      "task_id": "click-regex-param-type",
+      "despecified_at": "2026-11-28T14:08:38.294063+00:00",
+      "changed": true,
+      "attempts_used": 1,
+      "before_specificity": {
+        "passed": false,
+        "flagged": true,
+        "reason": "over_specified: 5 impl overlaps (>1) and 1 leaked local vars ['str_value']",
+        "impl_lines_in_patch": 23,
+        "impl_hits_count": 5,
+        "impl_hits": [
+          "re.compile(match)",
+          "str_value = str(value)",
+          "self.pattern.search(str_value)",
+          ".format(value=value)",
+          "self.fail(message.format(value=value), param, ctx)"
+        ],
+        "leaked_local_vars": [
+          "str_value"
+        ],
+        "overlap_ratio": 0.217,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 23,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          ".format(value=value)"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.043,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "--- click-regex-param-type/instruction.md (before despec)\n+++ click-regex-param-type/instruction.md (after despec)\n@@ -1,33 +1,35 @@\n-Implement the `Regexp` parameter type in `src/click/types.py` for validating string input against a regular expression.\n+Implement the `Regexp` parameter type in `src/click/types.py` for validating string inputs against a regular expression.\n \n ### Requirements\n \n-1. **Class Definition & Attributes**:\n-   - Define `class Regexp(ParamType[str]):` in `src/click/types.py`.\n-   - Set the class attribute `name = \"regexp\"`.\n+1. **Target Module & Constraints**:\n+   - Implement the changes in `src/click/types.py`.\n+   - **Constraint**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where needed.\n+\n+2. **Class Definition & Attributes**:\n+   - Define `class Regexp(ParamType[str]):`.\n+   - Set class attribute `name = \"regexp\"`.\n    - Declare instance attributes `pattern: t.Pattern[str]` and `message: str | None`.\n-   - **Important**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where they are used.\n \n-2. **Constructor (`__init__`)**:\n+3. **Constructor (`__init__`)**:\n    - Signature: `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n    - Accept either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n-   - If `match` is a `str`, compile it using `re.compile(match)` and assign it to `self.pattern`. Otherwise, assign `match` directly to `self.pattern`.\n-   - Store the custom error message parameter in `self.message`.\n+   - If `match` is a string, compile it into a pattern object; otherwise, store the pattern object directly.\n+   - Store the custom error message parameter (if provided) in `self.message`.\n \n-3. **Conversion (`convert`)**:\n+4. **Conversion (`convert`)**:\n    - Signature: `def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str:`\n-   - Convert the input `value` to a string via `str_value = str(value)`.\n-   - Validate `str_value` against `self.pattern` using `self.pattern.search(str_value)`.\n-   - If the search fails:\n-     - If `self.message` is `None`, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n-     - Otherwise, use `self.message`.\n-     - Format the message using `.format(value=value)` and invoke `self.fail(message.format(value=value), param, ctx)`.\n-   - Return `str_value` upon successful validation.\n+   - Convert the input `value` to a string and validate it against `self.pattern` (performing an unanchored search).\n+   - If validation fails:\n+     - If no custom message was provided, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n+     - Otherwise, use the custom message.\n+     - Format the message using `.format(value=value)` and invoke `self.fail()` with the formatted message, parameter, and context.\n+   - Return the converted string upon successful validation.\n \n-4. **Info Dictionary (`to_info_dict`)**:\n+5. **Info Dictionary (`to_info_dict`)**:\n    - Signature: `def to_info_dict(self) -> RegexpInfoDict:`\n    - Return a dictionary containing `\"match\": self.pattern.pattern` merged with `**super().to_info_dict()`.\n \n-5. **Representation (`__repr__`)**:\n+6. **Representation (`__repr__`)**:\n    - Signature: `def __repr__(self) -> str:`\n    - Return the string representation formatted as `f\"<Regexp {self.pattern.pattern!r}>\"`.\n",
+      "before_instruction": "Implement the `Regexp` parameter type in `src/click/types.py` for validating string input against a regular expression.\n\n### Requirements\n\n1. **Class Definition & Attributes**:\n   - Define `class Regexp(ParamType[str]):` in `src/click/types.py`.\n   - Set the class attribute `name = \"regexp\"`.\n   - Declare instance attributes `pattern: t.Pattern[str]` and `message: str | None`.\n   - **Important**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where they are used.\n\n2. **Constructor (`__init__`)**:\n   - Signature: `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n   - Accept either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n   - If `match` is a `str`, compile it using `re.compile(match)` and assign it to `self.pattern`. Otherwise, assign `match` directly to `self.pattern`.\n   - Store the custom error message parameter in `self.message`.\n\n3. **Conversion (`convert`)**:\n   - Signature: `def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str:`\n   - Convert the input `value` to a string via `str_value = str(value)`.\n   - Validate `str_value` against `self.pattern` using `self.pattern.search(str_value)`.\n   - If the search fails:\n     - If `self.message` is `None`, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n     - Otherwise, use `self.message`.\n     - Format the message using `.format(value=value)` and invoke `self.fail(message.format(value=value), param, ctx)`.\n   - Return `str_value` upon successful validation.\n\n4. **Info Dictionary (`to_info_dict`)**:\n   - Signature: `def to_info_dict(self) -> RegexpInfoDict:`\n   - Return a dictionary containing `\"match\": self.pattern.pattern` merged with `**super().to_info_dict()`.\n\n5. **Representation (`__repr__`)**:\n   - Signature: `def __repr__(self) -> str:`\n   - Return the string representation formatted as `f\"<Regexp {self.pattern.pattern!r}>\"`.\n",
+      "after_instruction": "Implement the `Regexp` parameter type in `src/click/types.py` for validating string inputs against a regular expression.\n\n### Requirements\n\n1. **Target Module & Constraints**:\n   - Implement the changes in `src/click/types.py`.\n   - **Constraint**: Do not add new top-level standard library imports (such as `import re`) to `src/click/types.py`. Import required modules lazily inside methods where needed.\n\n2. **Class Definition & Attributes**:\n   - Define `class Regexp(ParamType[str]):`.\n   - Set class attribute `name = \"regexp\"`.\n   - Declare instance attributes `pattern: t.Pattern[str]` and `message: str | None`.\n\n3. **Constructor (`__init__`)**:\n   - Signature: `def __init__(self, match: str | t.Pattern[str], message: str | None = None) -> None:`\n   - Accept either a string pattern or a pre-compiled regular expression pattern object (`typing.Pattern[str]`).\n   - If `match` is a string, compile it into a pattern object; otherwise, store the pattern object directly.\n   - Store the custom error message parameter (if provided) in `self.message`.\n\n4. **Conversion (`convert`)**:\n   - Signature: `def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> str:`\n   - Convert the input `value` to a string and validate it against `self.pattern` (performing an unanchored search).\n   - If validation fails:\n     - If no custom message was provided, use the default error message: `_(\"{value!r} is not a valid value.\")`.\n     - Otherwise, use the custom message.\n     - Format the message using `.format(value=value)` and invoke `self.fail()` with the formatted message, parameter, and context.\n   - Return the converted string upon successful validation.\n\n5. **Info Dictionary (`to_info_dict`)**:\n   - Signature: `def to_info_dict(self) -> RegexpInfoDict:`\n   - Return a dictionary containing `\"match\": self.pattern.pattern` merged with `**super().to_info_dict()`.\n\n6. **Representation (`__repr__`)**:\n   - Signature: `def __repr__(self) -> str:`\n   - Return the string representation formatted as `f\"<Regexp {self.pattern.pattern!r}>\"`.\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [
+        {
+          "run": 1,
+          "temperature": 0.0,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 1.0,
+          "flagged": false,
+          "classification": "passed"
+        },
+        {
+          "run": 2,
+          "temperature": 0.2,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 1.0,
+          "flagged": false,
+          "classification": "passed"
+        }
+      ],
+      "before_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "all_verified": true
+    },
+    {
+      "task_id": "click-decorators-group-callback-order",
+      "changed": false,
+      "attempts_used": 0,
+      "before_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 18,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          "super().invoke(ctx)"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.056,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 18,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          "super().invoke(ctx)"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.056,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "",
+      "before_instruction": "Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n\n### Detailed Requirements & API Specification\n\n1. **`click.Group.__init__`** (`src/click/core.py`):\n   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` method signature.\n   - Validate that `invoke_without_command_order` is either `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`). If an invalid value is provided, raise a `ValueError` (with message `\"invoke_without_command_order must be 'before' or 'after'.\"`).\n   - Store the value on `self.invoke_without_command_order`.\n\n2. **`click.group` Decorator** (`src/click/core.py`):\n   - Ensure the `group` decorator (which accepts class/constructor kwargs or uses `cls=Group`) passes `invoke_without_command_order` through via `**attrs` to the `Group` constructor.\n\n3. **Execution Flow and Ordering (`Group.invoke`)**:\n   - **Non-chain mode (`chain=False`) with a subcommand**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and a subcommand is invoked, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed and returned is the subcommand's return value.\n     - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n   - **Chain mode (`chain=True`)**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first within the context block, and then the group callback (`super().invoke(ctx)`) runs *after* the chain of subcommands completes.\n     - Otherwise, the group callback runs before the chain of subcommands.\n\n### Examples\n\n```python\nimport click\n\n@click.group(invoke_without_command=True, invoke_without_command_order=\"after\")\n@click.pass_context\ndef cli(ctx):\n    click.echo(\"Group callback\")\n\n@cli.command()\ndef sub():\n    click.echo(\"Subcommand\")\n\nif __name__ == \"__main__\":\n    cli()\n```\n\n*Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n",
+      "after_instruction": "Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n\n### Detailed Requirements & API Specification\n\n1. **`click.Group.__init__`** (`src/click/core.py`):\n   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` method signature.\n   - Validate that `invoke_without_command_order` is either `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`). If an invalid value is provided, raise a `ValueError` (with message `\"invoke_without_command_order must be 'before' or 'after'.\"`).\n   - Store the value on `self.invoke_without_command_order`.\n\n2. **`click.group` Decorator** (`src/click/core.py`):\n   - Ensure the `group` decorator (which accepts class/constructor kwargs or uses `cls=Group`) passes `invoke_without_command_order` through via `**attrs` to the `Group` constructor.\n\n3. **Execution Flow and Ordering (`Group.invoke`)**:\n   - **Non-chain mode (`chain=False`) with a subcommand**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and a subcommand is invoked, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed and returned is the subcommand's return value.\n     - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n   - **Chain mode (`chain=True`)**:\n     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first within the context block, and then the group callback (`super().invoke(ctx)`) runs *after* the chain of subcommands completes.\n     - Otherwise, the group callback runs before the chain of subcommands.\n\n### Examples\n\n```python\nimport click\n\n@click.group(invoke_without_command=True, invoke_without_command_order=\"after\")\n@click.pass_context\ndef cli(ctx):\n    click.echo(\"Group callback\")\n\n@cli.command()\ndef sub():\n    click.echo(\"Subcommand\")\n\nif __name__ == \"__main__\":\n    cli()\n```\n\n*Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [],
+      "before_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "all_verified": true
+    },
+    {
+      "task_id": "click-termui-input-validator-retry",
+      "despecified_at": "2026-11-28T14:09:03.650545+00:00",
+      "changed": true,
+      "attempts_used": 2,
+      "before_specificity": {
+        "passed": false,
+        "flagged": true,
+        "reason": "over_specified: 2 impl overlaps (>1) and 1 leaked local vars ['attempts']",
+        "impl_lines_in_patch": 12,
+        "impl_hits_count": 2,
+        "impl_hits": [
+          "attempts = 0",
+          "attempts += 1"
+        ],
+        "leaked_local_vars": [
+          "attempts"
+        ],
+        "overlap_ratio": 0.167,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": false,
+        "flagged": true,
+        "reason": "over_specified: 0 impl overlaps (>1) and 1 leaked local vars ['attempts']",
+        "impl_lines_in_patch": 12,
+        "impl_hits_count": 0,
+        "impl_hits": [],
+        "leaked_local_vars": [
+          "attempts"
+        ],
+        "overlap_ratio": 0.0,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "--- click-termui-input-validator-retry/instruction.md (before despec)\n+++ click-termui-input-validator-retry/instruction.md (after despec)\n@@ -10,15 +10,15 @@\n    ```\n \n 2. **Behavior & Error Handling**:\n-   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n+   - **Pre-check**: If `max_attempts` is provided and less than or equal to `0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n    - **Attempt Tracking**: \n-     - Track the number of failed validation attempts (`attempts = 0`).\n+     - Count the number of failed validation attempts.\n      - A validation failure occurs when:\n-       1. `value_proc` (or type conversion) raises a `UsageError`.\n-       2. Confirmation prompt values do not match (`value == value2` is false).\n-     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).\n-     - Once `attempts >= max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n-   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.\n+       1. Type conversion or `value_proc` raises a `UsageError`.\n+       2. Confirmation prompt values do not match (when confirmation is enabled).\n+     - Each time a validation failure occurs, increment the failure count.\n+     - Once the failure count reaches or exceeds `max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n+   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value.\n    - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n \n ### Example Usage\n@@ -31,4 +31,4 @@\n value = click.prompt(\"Enter value\", type=int, max_attempts=3)\n ```\n \n-*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n+Do not add new top-level standard library imports to `src/click/termui.py`.\n",
+      "before_instruction": "Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n\n### Specifications\n\n1. **API Signature Update**:\n   Update `click.prompt` in `src/click/termui.py` to accept an optional keyword parameter `max_attempts: int | None = None`.\n   Update both `@t.overload` definitions and the main function implementation signature:\n   ```python\n   max_attempts: int | None = None\n   ```\n\n2. **Behavior & Error Handling**:\n   - **Pre-check**: If `max_attempts` is provided and `max_attempts <= 0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n   - **Attempt Tracking**: \n     - Track the number of failed validation attempts (`attempts = 0`).\n     - A validation failure occurs when:\n       1. `value_proc` (or type conversion) raises a `UsageError`.\n       2. Confirmation prompt values do not match (`value == value2` is false).\n     - Each time a validation failure occurs, increment `attempts` by 1 (`attempts += 1`).\n     - Once `attempts >= max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value `result`.\n   - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n\n### Example Usage\n\n```python\nimport click\n\n# Raises BadParameter immediately if max_attempts is <= 0\n# Prompts up to 3 times on invalid input, then raises BadParameter(\"Maximum attempts exceeded.\")\nvalue = click.prompt(\"Enter value\", type=int, max_attempts=3)\n```\n\n*(Note: Do not add new top-level standard library imports to `src/click/termui.py` unless necessary; use local imports if required.)*\n",
+      "after_instruction": "Implement `max_attempts` support on `click.prompt` in `src/click/termui.py`.\n\n### Specifications\n\n1. **API Signature Update**:\n   Update `click.prompt` in `src/click/termui.py` to accept an optional keyword parameter `max_attempts: int | None = None`.\n   Update both `@t.overload` definitions and the main function implementation signature:\n   ```python\n   max_attempts: int | None = None\n   ```\n\n2. **Behavior & Error Handling**:\n   - **Pre-check**: If `max_attempts` is provided and less than or equal to `0`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))` immediately before displaying any prompt.\n   - **Attempt Tracking**: \n     - Count the number of failed validation attempts.\n     - A validation failure occurs when:\n       1. Type conversion or `value_proc` raises a `UsageError`.\n       2. Confirmation prompt values do not match (when confirmation is enabled).\n     - Each time a validation failure occurs, increment the failure count.\n     - Once the failure count reaches or exceeds `max_attempts`, raise `BadParameter(_(\"Maximum attempts exceeded.\"))`.\n   - **Successful Input**: Successful input validation and matching reset or bypass attempt limits and immediately return the resulting value.\n   - **Backwards Compatibility**: If `max_attempts` is `None`, `prompt` continues to prompt indefinitely until valid input is received.\n\n### Example Usage\n\n```python\nimport click\n\n# Raises BadParameter immediately if max_attempts is <= 0\n# Prompts up to 3 times on invalid input, then raises BadParameter(\"Maximum attempts exceeded.\")\nvalue = click.prompt(\"Enter value\", type=int, max_attempts=3)\n```\n\nDo not add new top-level standard library imports to `src/click/termui.py`.\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [
+        {
+          "run": 1,
+          "temperature": 0.0,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 1.0,
+          "flagged": false,
+          "classification": "passed"
+        },
+        {
+          "run": 2,
+          "temperature": 0.2,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 1.0,
+          "flagged": false,
+          "classification": "passed"
+        }
+      ],
+      "before_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 2,
+        "pass_rate": "2/3",
+        "rewards": [
+          1.0,
+          0.2,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "fail(0.2)",
+          "pass"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "all_verified": false
+    },
+    {
+      "task_id": "click-shell-completion-max-items",
+      "changed": false,
+      "attempts_used": 0,
+      "before_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 17,
+        "impl_hits_count": 0,
+        "impl_hits": [],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.0,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 17,
+        "impl_hits_count": 0,
+        "impl_hits": [],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.0,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "",
+      "before_instruction": "Implement `max_completions` support in Click's shell completion system (`src/click/shell_completion.py`) to limit completion item counts and optionally append a truncation indicator item when completions exceed the limit.\n\n### Requirements\n\n1. **API Signature / Parameter Addition**:\n   - Update `ShellComplete.get_completions(self, args: list[str], incomplete: str, max_completions: int | None = None) -> list[CompletionItem[str]]`.\n   - Update `ShellComplete.complete(self, max_completions: int | None = None) -> str`.\n\n2. **Truncation Behavior (`max_completions`)**:\n   - If `max_completions` is provided and is a positive integer (`> 0`), limit the returned list of completion items to at most `max_completions`.\n   - If the total number of completion items exceeds `max_completions`, truncate the list and append a special truncation completion item to the end of the returned list:\n     - Value: `\"...\"`\n     - Type: `\"plain\"`\n     - Help: `\"Results have been truncated...\"`\n     - Specifically, if `max_completions` is `N`, and there are more than `N` items, return `N - 1` regular completion items followed by 1 truncation completion item (`CompletionItem(\"...\", type=\"plain\", help=\"Results have been truncated...\")`), resulting in exactly `max_completions` total items.\n     - If `max_completions` is less than or equal to `0` or `None`, do not apply any item limit or truncation.\n     - If the number of completion items is less than or equal to `max_completions`, return all items without adding a truncation item.\n\n3. **Constraints & Rules**:\n   - Preserve 100% backwards compatibility with existing behavior when `max_completions` is `None`.\n   - Do NOT add new top-level stdlib imports to `src/click/shell_completion.py`.\n   - Do not touch `click.edit` or `Editor`.\n\n### Usage Example\n\n```python\nfrom click.shell_completion import BashComplete\n\ncomp = BashComplete(cli, {}, \"prog\", \"_PROG_COMPLETE\")\ncompletions = comp.get_completions([\"sub\", \"\"], \"\", max_completions=5)\n```\n",
+      "after_instruction": "Implement `max_completions` support in Click's shell completion system (`src/click/shell_completion.py`) to limit completion item counts and optionally append a truncation indicator item when completions exceed the limit.\n\n### Requirements\n\n1. **API Signature / Parameter Addition**:\n   - Update `ShellComplete.get_completions(self, args: list[str], incomplete: str, max_completions: int | None = None) -> list[CompletionItem[str]]`.\n   - Update `ShellComplete.complete(self, max_completions: int | None = None) -> str`.\n\n2. **Truncation Behavior (`max_completions`)**:\n   - If `max_completions` is provided and is a positive integer (`> 0`), limit the returned list of completion items to at most `max_completions`.\n   - If the total number of completion items exceeds `max_completions`, truncate the list and append a special truncation completion item to the end of the returned list:\n     - Value: `\"...\"`\n     - Type: `\"plain\"`\n     - Help: `\"Results have been truncated...\"`\n     - Specifically, if `max_completions` is `N`, and there are more than `N` items, return `N - 1` regular completion items followed by 1 truncation completion item (`CompletionItem(\"...\", type=\"plain\", help=\"Results have been truncated...\")`), resulting in exactly `max_completions` total items.\n     - If `max_completions` is less than or equal to `0` or `None`, do not apply any item limit or truncation.\n     - If the number of completion items is less than or equal to `max_completions`, return all items without adding a truncation item.\n\n3. **Constraints & Rules**:\n   - Preserve 100% backwards compatibility with existing behavior when `max_completions` is `None`.\n   - Do NOT add new top-level stdlib imports to `src/click/shell_completion.py`.\n   - Do not touch `click.edit` or `Editor`.\n\n### Usage Example\n\n```python\nfrom click.shell_completion import BashComplete\n\ncomp = BashComplete(cli, {}, \"prog\", \"_PROG_COMPLETE\")\ncompletions = comp.get_completions([\"sub\", \"\"], \"\", max_completions=5)\n```\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [],
+      "before_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "all_verified": true
+    },
+    {
+      "task_id": "click-commands-group-fallback-handler",
+      "despecified_at": "2026-11-28T14:09:49.876291+00:00",
+      "changed": true,
+      "attempts_used": 2,
+      "before_specificity": {
+        "passed": false,
+        "flagged": true,
+        "reason": "over_specified: 3 impl overlaps (>1) and 0 leaked local vars []",
+        "impl_lines_in_patch": 9,
+        "impl_hits_count": 3,
+        "impl_hits": [
+          "ctx.invoked_subcommand = cmd_name",
+          "super().invoke(ctx)",
+          "_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.333,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 9,
+        "impl_hits_count": 0,
+        "impl_hits": [],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.0,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "--- click-commands-group-fallback-handler/instruction.md (before despec)\n+++ click-commands-group-fallback-handler/instruction.md (after despec)\n@@ -1,33 +1,19 @@\n-Implement a fallback command handler for unknown subcommands in `click.Group`.\n+Modify `src/click/core.py` to add a fallback command handler for unknown subcommands in `click.Group`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n \n-### Requirements\n+### Public API Specification\n \n-1. **File Modification**:\n-   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n-\n-2. **API Signature**:\n-   Update `click.Group.__init__` to accept an optional parameter `fallback_command`:\n+1. **`click.Group.__init__`**:\n+   Accept an optional `fallback_command` parameter:\n    ```python\n    def __init__(\n-       self,\n        *args: t.Any,\n        fallback_command: t.Callable[..., t.Any] | None = None,\n        **kwargs: t.Any,\n    ) -> None:\n    ```\n-   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n+   Store this callable on the instance as `self.fallback_command`. Declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n \n-3. **Behavior**:\n-   - In `Group.resolve_command(ctx, args)`:\n-     - When `cmd is None` and `not ctx.resilient_parsing`:\n-       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.\n-       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.\n-       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.\n-   - In `Group.invoke(ctx)`:\n-     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.\n-     - If `cmd is None` and `self.fallback_command is not None`:\n-       - Set `ctx.invoked_subcommand = cmd_name`.\n-       - Call `super().invoke(ctx)`.\n-       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.\n-     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.\n-   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.\n+2. **Behavior**:\n+   - In subcommand resolution, when an unknown subcommand name is encountered outside of resilient parsing, check if a fallback command is configured on the group. If so, permit the resolution to proceed by returning a representation indicating a missing command while preserving remaining arguments. Otherwise, raise `NoSuchCommand`.\n+   - During group invocation, if subcommand resolution yields a missing command and a fallback command is configured, register the unrecognized token as the invoked subcommand, perform standard invocation setup, and execute the fallback command with the subcommand name and remaining arguments passed as arguments, processing its result through the standard result processing pipeline.\n+   - Standard help outputs, registered subcommands, options, and shell completions remain fully functional and unaffected.\n",
+      "before_instruction": "Implement a fallback command handler for unknown subcommands in `click.Group`.\n\n### Requirements\n\n1. **File Modification**:\n   Modify `src/click/core.py`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n\n2. **API Signature**:\n   Update `click.Group.__init__` to accept an optional parameter `fallback_command`:\n   ```python\n   def __init__(\n       self,\n       *args: t.Any,\n       fallback_command: t.Callable[..., t.Any] | None = None,\n       **kwargs: t.Any,\n   ) -> None:\n   ```\n   Store it on the instance as `self.fallback_command`. Also declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n\n3. **Behavior**:\n   - In `Group.resolve_command(ctx, args)`:\n     - When `cmd is None` and `not ctx.resilient_parsing`:\n       - If `_split_opt(cmd_name)[0]` is true, `self.parse_args(ctx, args)` is executed first.\n       - If `self.fallback_command is not None`, return `(cmd_name, None, args[1:])`.\n       - Otherwise, raise `NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)`.\n   - In `Group.invoke(ctx)`:\n     - After calling `cmd_name, cmd, args = self.resolve_command(ctx, args)`, check if `cmd is None`.\n     - If `cmd is None` and `self.fallback_command is not None`:\n       - Set `ctx.invoked_subcommand = cmd_name`.\n       - Call `super().invoke(ctx)`.\n       - Return `_process_result(ctx.invoke(self.fallback_command, ctx, [cmd_name, *args]))`.\n     - Otherwise, proceed with the standard assertion `assert cmd is not None`, set `ctx.invoked_subcommand = cmd_name`, call `super().invoke(ctx)`, and continue with regular command execution flow.\n   - Standard help output, registered subcommands, options, and shell completions remain fully intact and unaffected.\n",
+      "after_instruction": "Modify `src/click/core.py` to add a fallback command handler for unknown subcommands in `click.Group`. Do not add new top-level standard library imports to `src/click/*.py`; import any additional modules lazily inside functions or methods if needed.\n\n### Public API Specification\n\n1. **`click.Group.__init__`**:\n   Accept an optional `fallback_command` parameter:\n   ```python\n   def __init__(\n       *args: t.Any,\n       fallback_command: t.Callable[..., t.Any] | None = None,\n       **kwargs: t.Any,\n   ) -> None:\n   ```\n   Store this callable on the instance as `self.fallback_command`. Declare `fallback_command: t.Callable[..., t.Any] | None` as a class attribute on `Group`.\n\n2. **Behavior**:\n   - In subcommand resolution, when an unknown subcommand name is encountered outside of resilient parsing, check if a fallback command is configured on the group. If so, permit the resolution to proceed by returning a representation indicating a missing command while preserving remaining arguments. Otherwise, raise `NoSuchCommand`.\n   - During group invocation, if subcommand resolution yields a missing command and a fallback command is configured, register the unrecognized token as the invoked subcommand, perform standard invocation setup, and execute the fallback command with the subcommand name and remaining arguments passed as arguments, processing its result through the standard result processing pipeline.\n   - Standard help outputs, registered subcommands, options, and shell completions remain fully functional and unaffected.\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [
+        {
+          "run": 1,
+          "temperature": 0.0,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 0.6667,
+          "flagged": true,
+          "classification": "edits_applied_tests_failed"
+        },
+        {
+          "run": 2,
+          "temperature": 0.2,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 0.6667,
+          "flagged": true,
+          "classification": "edits_applied_tests_failed"
+        }
+      ],
+      "before_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 2,
+        "pass_rate": "2/3",
+        "rewards": [
+          0.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "fail(0.0)",
+          "pass",
+          "pass"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 0,
+        "pass_rate": "0/3",
+        "rewards": [
+          0.6667,
+          0.6667,
+          0.6667
+        ],
+        "statuses": [
+          "fail(0.6667)",
+          "fail(0.6667)",
+          "fail(0.6667)"
+        ],
+        "flag": "flagged_0_of_3_hard"
+      },
+      "all_verified": false
+    },
+    {
+      "task_id": "click-exceptions-json-formatter",
+      "despecified_at": "2026-11-28T14:10:19.340994+00:00",
+      "changed": true,
+      "attempts_used": 1,
+      "before_specificity": {
+        "passed": false,
+        "flagged": true,
+        "reason": "over_specified: 1 impl overlaps (>1) and 1 leaked local vars ['hint_val']",
+        "impl_lines_in_patch": 57,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          "self.param.get_error_hint(self.ctx)"
+        ],
+        "leaked_local_vars": [
+          "hint_val"
+        ],
+        "overlap_ratio": 0.018,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 57,
+        "impl_hits_count": 0,
+        "impl_hits": [],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.0,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "--- click-exceptions-json-formatter/instruction.md (before despec)\n+++ click-exceptions-json-formatter/instruction.md (after despec)\n@@ -1,38 +1,40 @@\n-Implement a structured JSON error formatting mode on Click exceptions for machine-readable CLI integrations in `src/click/exceptions.py`.\n+Implement structured JSON error serialization on Click exception classes in `src/click/exceptions.py`.\n \n ### Requirements\n \n-1. Add `to_json(self) -> str` to `ClickException`:\n-   - Returns a valid, single-line JSON string representing the error.\n-   - Must be implemented without adding top-level stdlib imports to `src/click/exceptions.py` (import `json` lazily inside `to_json`).\n-   - Base `ClickException.to_json()` returns a JSON object containing keys:\n-     - `\"error\": True` (boolean)\n-     - `\"exit_code\": self.exit_code` (integer)\n-     - `\"message\": self.format_message()` (string)\n+1. Add a `to_json(self) -> str` method to `ClickException` and its relevant subclasses:\n+   - The method must return a valid JSON-encoded string (via lazy import of the `json` module).\n+   - Do not add top-level standard library imports to `src/click/exceptions.py`.\n \n-2. Override `to_json(self) -> str` in subclass `UsageError`:\n-   - Inherits base fields (`error`, `exit_code`, `message`).\n-   - Includes `\"command_path\": self.ctx.command_path` if `self.ctx` is not None (otherwise `None`).\n+2. **`ClickException.to_json()`**:\n+   - Returns a JSON object with keys:\n+     - `\"error\"`: boolean `True`\n+     - `\"exit_code\"`: integer `self.exit_code`\n+     - `\"message\"`: string from `self.format_message()`\n \n-3. Override `to_json(self) -> str` in subclass `BadParameter`:\n-   - Extends `UsageError` JSON structure.\n-   - Determines `param_hint` by checking `self.param_hint` if not None, falling back to `self.param.get_error_hint(self.ctx)` if `self.param` is not None, or `None` otherwise.\n-   - Computes `hint_val` as `param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)`.\n-   - Includes `\"param_hint\": hint_val`.\n+3. **`UsageError.to_json()`**:\n+   - Extends the base `ClickException` structure by including:\n+     - `\"command_path\"`: string representation of `self.ctx.command_path` if `self.ctx` is not `None`, otherwise `None`.\n \n-4. Override `to_json(self) -> str` in subclass `MissingParameter`:\n-   - Extends `BadParameter` JSON structure.\n-   - Determines `param_type` by checking `self.param_type`, falling back to `self.param.param_type_name` if `self.param` is not None.\n-   - Includes `\"param_type\": param_type`.\n+4. **`BadParameter.to_json()`**:\n+   - Extends the `UsageError` structure by including:\n+     - `\"param_hint\"`: string or sequence of strings identifying the parameter, resolving `self.param_hint` if available, falling back to the parameter's error hint when `self.param` is present, or `None` otherwise. Format sequence hints appropriately using the internal joining helper.\n \n-5. Override `to_json(self) -> str` in subclass `NoSuchOption`:\n-   - Extends `UsageError` JSON structure.\n-   - Includes `\"option_name\": self.option_name` and `\"possibilities\": self.possibilities`.\n+5. **`MissingParameter.to_json()`**:\n+   - Extends the `BadParameter` structure by including:\n+     - `\"param_type\"`: string or `None` representing the expected parameter type (checking `self.param_type` or falling back to `self.param.param_type_name`).\n \n-6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:\n-   - Extends `UsageError` JSON structure.\n-   - Includes `\"command_name\": self.command_name` and `\"possibilities\": self.possibilities`.\n+6. **`NoSuchOption.to_json()`**:\n+   - Extends the `UsageError` structure by including:\n+     - `\"option_name\"`: string identifier of the unrecognized option (`self.option_name`).\n+     - `\"possibilities\"`: sequence of suggested option strings (`self.possibilities`).\n \n-7. Override `to_json(self) -> str` in subclass `FileError`:\n-   - Extends `ClickException` JSON structure (`error`, `exit_code`, `message`).\n-   - Includes `\"filename\": self.filename` and `\"ui_filename\": self.ui_filename`.\n+7. **`NoSuchCommand.to_json()`**:\n+   - Extends the `UsageError` structure by including:\n+     - `\"command_name\"`: string identifier of the unrecognized command (`self.command_name`).\n+     - `\"possibilities\"`: sequence of suggested command strings (`self.possibilities`).\n+\n+8. **`FileError.to_json()`**:\n+   - Extends the base `ClickException` structure (without `command_path`) by including:\n+     - `\"filename\"`: raw filename string (`self.filename`).\n+     - `\"ui_filename\"`: user-interface formatted filename string (`self.ui_filename`).\n",
+      "before_instruction": "Implement a structured JSON error formatting mode on Click exceptions for machine-readable CLI integrations in `src/click/exceptions.py`.\n\n### Requirements\n\n1. Add `to_json(self) -> str` to `ClickException`:\n   - Returns a valid, single-line JSON string representing the error.\n   - Must be implemented without adding top-level stdlib imports to `src/click/exceptions.py` (import `json` lazily inside `to_json`).\n   - Base `ClickException.to_json()` returns a JSON object containing keys:\n     - `\"error\": True` (boolean)\n     - `\"exit_code\": self.exit_code` (integer)\n     - `\"message\": self.format_message()` (string)\n\n2. Override `to_json(self) -> str` in subclass `UsageError`:\n   - Inherits base fields (`error`, `exit_code`, `message`).\n   - Includes `\"command_path\": self.ctx.command_path` if `self.ctx` is not None (otherwise `None`).\n\n3. Override `to_json(self) -> str` in subclass `BadParameter`:\n   - Extends `UsageError` JSON structure.\n   - Determines `param_hint` by checking `self.param_hint` if not None, falling back to `self.param.get_error_hint(self.ctx)` if `self.param` is not None, or `None` otherwise.\n   - Computes `hint_val` as `param_hint if isinstance(param_hint, str) else _join_param_hints(param_hint)`.\n   - Includes `\"param_hint\": hint_val`.\n\n4. Override `to_json(self) -> str` in subclass `MissingParameter`:\n   - Extends `BadParameter` JSON structure.\n   - Determines `param_type` by checking `self.param_type`, falling back to `self.param.param_type_name` if `self.param` is not None.\n   - Includes `\"param_type\": param_type`.\n\n5. Override `to_json(self) -> str` in subclass `NoSuchOption`:\n   - Extends `UsageError` JSON structure.\n   - Includes `\"option_name\": self.option_name` and `\"possibilities\": self.possibilities`.\n\n6. Override `to_json(self) -> str` in subclass `NoSuchCommand`:\n   - Extends `UsageError` JSON structure.\n   - Includes `\"command_name\": self.command_name` and `\"possibilities\": self.possibilities`.\n\n7. Override `to_json(self) -> str` in subclass `FileError`:\n   - Extends `ClickException` JSON structure (`error`, `exit_code`, `message`).\n   - Includes `\"filename\": self.filename` and `\"ui_filename\": self.ui_filename`.\n",
+      "after_instruction": "Implement structured JSON error serialization on Click exception classes in `src/click/exceptions.py`.\n\n### Requirements\n\n1. Add a `to_json(self) -> str` method to `ClickException` and its relevant subclasses:\n   - The method must return a valid JSON-encoded string (via lazy import of the `json` module).\n   - Do not add top-level standard library imports to `src/click/exceptions.py`.\n\n2. **`ClickException.to_json()`**:\n   - Returns a JSON object with keys:\n     - `\"error\"`: boolean `True`\n     - `\"exit_code\"`: integer `self.exit_code`\n     - `\"message\"`: string from `self.format_message()`\n\n3. **`UsageError.to_json()`**:\n   - Extends the base `ClickException` structure by including:\n     - `\"command_path\"`: string representation of `self.ctx.command_path` if `self.ctx` is not `None`, otherwise `None`.\n\n4. **`BadParameter.to_json()`**:\n   - Extends the `UsageError` structure by including:\n     - `\"param_hint\"`: string or sequence of strings identifying the parameter, resolving `self.param_hint` if available, falling back to the parameter's error hint when `self.param` is present, or `None` otherwise. Format sequence hints appropriately using the internal joining helper.\n\n5. **`MissingParameter.to_json()`**:\n   - Extends the `BadParameter` structure by including:\n     - `\"param_type\"`: string or `None` representing the expected parameter type (checking `self.param_type` or falling back to `self.param.param_type_name`).\n\n6. **`NoSuchOption.to_json()`**:\n   - Extends the `UsageError` structure by including:\n     - `\"option_name\"`: string identifier of the unrecognized option (`self.option_name`).\n     - `\"possibilities\"`: sequence of suggested option strings (`self.possibilities`).\n\n7. **`NoSuchCommand.to_json()`**:\n   - Extends the `UsageError` structure by including:\n     - `\"command_name\"`: string identifier of the unrecognized command (`self.command_name`).\n     - `\"possibilities\"`: sequence of suggested command strings (`self.possibilities`).\n\n8. **`FileError.to_json()`**:\n   - Extends the base `ClickException` structure (without `command_path`) by including:\n     - `\"filename\"`: raw filename string (`self.filename`).\n     - `\"ui_filename\"`: user-interface formatted filename string (`self.ui_filename`).\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [
+        {
+          "run": 1,
+          "temperature": 0.0,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 0.1429,
+          "flagged": true,
+          "classification": "edits_applied_tests_failed"
+        },
+        {
+          "run": 2,
+          "temperature": 0.2,
+          "model": "gemini-3.1-flash-lite",
+          "reward": 0.0,
+          "flagged": true,
+          "classification": "edits_not_applied"
+        }
+      ],
+      "before_difficulty": null,
+      "after_difficulty": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "all_verified": false
+    },
+    {
+      "task_id": "click-type-custom-delimiter",
+      "changed": false,
+      "attempts_used": 0,
+      "before_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 9,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          "value.split(self.delimiter)"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.111,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "after_specificity": {
+        "passed": true,
+        "flagged": false,
+        "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+        "impl_lines_in_patch": 9,
+        "impl_hits_count": 1,
+        "impl_hits": [
+          "value.split(self.delimiter)"
+        ],
+        "leaked_local_vars": [],
+        "overlap_ratio": 0.111,
+        "threshold": {
+          "max_impl_hits": 1,
+          "max_leaked_local_vars": 0,
+          "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+        }
+      },
+      "before_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "after_lint": {
+        "passed": true,
+        "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+        "violations": []
+      },
+      "diff": "",
+      "before_instruction": "Add custom delimiter support to the `Tuple` parameter type in `src/click/types.py`.\n\n### Requirements\n\n1. **`Tuple` Delimiter Support**:\n   - Update `Tuple.__init__(self, types, delimiter=None)` to accept an optional `delimiter: str | None = None` parameter and store it as `self.delimiter`.\n   - Update the `Tuple.arity` property:\n     - If `self.delimiter is not None`, `arity` returns `1` so the parser consumes a single combined string token.\n     - If `self.delimiter is None`, `arity` returns `len(self.types)` to preserve default multi-value behavior.\n   - Update `Tuple.convert(self, value, param, ctx)`:\n     - If `isinstance(value, str)` and `self.delimiter is not None`, split the value using `value.split(self.delimiter)` before performing the standard tuple item conversion and length checks.\n   - Update `Tuple.to_info_dict()`:\n     - Include `\"delimiter\": self.delimiter` in the returned dictionary only when `self.delimiter is not None`.\n\n2. **Constraints & Conventions**:\n   - Preserve complete backwards compatibility when `delimiter=None`.\n   - Do NOT add any new top-level standard library imports to `src/click/types.py`. Import any additional modules lazily inside methods if needed.\n",
+      "after_instruction": "Add custom delimiter support to the `Tuple` parameter type in `src/click/types.py`.\n\n### Requirements\n\n1. **`Tuple` Delimiter Support**:\n   - Update `Tuple.__init__(self, types, delimiter=None)` to accept an optional `delimiter: str | None = None` parameter and store it as `self.delimiter`.\n   - Update the `Tuple.arity` property:\n     - If `self.delimiter is not None`, `arity` returns `1` so the parser consumes a single combined string token.\n     - If `self.delimiter is None`, `arity` returns `len(self.types)` to preserve default multi-value behavior.\n   - Update `Tuple.convert(self, value, param, ctx)`:\n     - If `isinstance(value, str)` and `self.delimiter is not None`, split the value using `value.split(self.delimiter)` before performing the standard tuple item conversion and length checks.\n   - Update `Tuple.to_info_dict()`:\n     - Include `\"delimiter\": self.delimiter` in the returned dictionary only when `self.delimiter is not None`.\n\n2. **Constraints & Conventions**:\n   - Preserve complete backwards compatibility when `delimiter=None`.\n   - Do NOT add any new top-level standard library imports to `src/click/types.py`. Import any additional modules lazily inside methods if needed.\n",
+      "name_audit_after": true,
+      "instruction_leak_after": true,
+      "solver_runs": [],
+      "before_difficulty": null,
+      "after_difficulty": null,
+      "all_verified": true
+    }
+  ]
+}
