@@ -1,119 +1,114 @@
 # Click Task Factory (Innodata AI Hackathon — Track 1)
 
-An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-stage quality gauntlet, logs every rejection and automated repair, and selects the top 5 tasks.
+An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection and automated repair, and selects **5 tasks across 5 distinct Click modules and 5 distinct behavior types**.
 
-No generated task was hand-edited. Every LLM call is content-addressed and cached under `cache/llm/`, so judges can reproduce the entire 30-candidate funnel and identical 5-task selection **completely offline with zero API keys** inside Docker.
+No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce either the 5 selected tasks (`--quick`) or the entire 50-candidate funnel **offline with zero API keys** inside Docker.
 
 ---
 
 ## Quickstart: Offline No-Key Replay in Docker (Recommended for Judges)
 
-Prerequisites: Docker running locally and a local clone of `pallets/click` at `./click` checked out at tag `8.5.1` (if not already present: `git clone https://github.com/pallets/click.git click && git -C click checkout 8.5.1`).
+**Host prerequisite:** This Docker setup mounts `/var/run/docker.sock` so Harbor and the test/mutation/novelty gates can run task containers side-by-side. **A running Docker daemon is required on the host machine.**
+
+Clone `pallets/click` at the pinned release tag if `./click` is not already present:
 
 ```bash
-# 1. Build the factory container (includes Python 3.12, Docker CLI + Compose v2, Harbor 0.25.x)
-docker build -t click-task-factory:latest .
+git clone https://github.com/pallets/click.git click
+git -C click checkout 8.5.1
+git -C click describe --tags --exact-match cf19179e8e2fd54c601378cec9e0d21bb12b6fb1  # -> 8.5.1
+```
 
-# 2. Run the full 30-candidate pipeline offline (NO API keys) into a brand-new empty output folder
-rm -rf replay_out && mkdir -p replay_out
+Build the pinned factory image (`docker:27.5.1-cli`, `python:3.12.16-slim`, `harbor==0.25.0`, `pytest==8.4.1`, pinned apt packages):
+
+```bash
+docker build -t click-task-factory:latest .
+```
+
+### Option A: Quick Replay — Final 5 Selected Tasks (~4.6 min measured)
+
+Revalidates only the 5 selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, and independent solver check) into an empty folder with **zero API keys**:
+
+```bash
+rm -rf replay_quick && mkdir -p replay_quick
 docker run --rm \
   -v /var/run/docker.sock:/var/run/docker.sock \
   -v "$PWD:$PWD" -w "$PWD" \
   -e FACTORY_LLM_MODE=replay \
   click-task-factory:latest \
-  factory --out-dir "$PWD/replay_out" --seed 42 run --count 30 --select 5 --no-fetch
+  factory --out-dir "$PWD/replay_quick" --seed 42 run --quick
 ```
 
-What this verifies automatically:
-- `git describe --tags --exact-match cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` → `8.5.1`
-- **100 cache hits, 0 API calls, 0 retries** (`FACTORY_LLM_MODE=replay` skips `.env` loading and forbids all network LLM requests)
-- Exact official Harbor validation passes on every packaged task:
-  - `harbor run -p <task_dir> -a nop -k 1 -o <out_dir> --no-delete -y` → `0.0`
-  - `harbor run -p <task_dir> -a oracle -k 1 -o <out_dir> --no-delete -y` → `1.0`
-- Identical counts, identical 5 selected tasks, identical mutant scores, identical 7 repair logs, identical 25 rejections, and identical similarity matrices written to `replay_out/reports/selection.json` and `replay_out/reports/report.html`.
+### Option B: Full Replay — All 50 Candidates from an Empty Folder (~25.1 min measured)
 
----
-
-## Local Setup (Without Docker Wrapper)
-
-Requirements: Python 3.11+, `uv`, `git`, Docker Desktop/Engine, and Harbor `0.25.*`.
+Reproduces the entire 50-candidate generation, Docker `f2p`/`p2p` measurement, all 6 quality gates across all 20 packaged tasks, automated instruction repair, 43 logged rejections, and identical 5-task selection into an empty folder with **zero API keys**:
 
 ```bash
-uv tool install "harbor==0.25.*"
-uv sync --python 3.12
-uv pip install pytest
-
-# Run the 20 offline unit tests
-.venv/bin/python -m pytest -q tests_factory
-
-# Verify the exact base release tag
-git -C click describe --tags --exact-match cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+rm -rf replay_full && mkdir -p replay_full
+docker run --rm \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD:$PWD" -w "$PWD" \
+  -e FACTORY_LLM_MODE=replay \
+  click-task-factory:latest \
+  factory --out-dir "$PWD/replay_full" --seed 42 run --no-fetch
 ```
 
-### Live Mode (Using Your Own API Keys)
+### Measured Clean-Room Replay Runtimes (macOS Apple Silicon, Docker Engine 29.9.3)
 
-Copy `.env.example` to `.env` (never commit `.env`) or export keys in your shell:
+| Mode | Command | Measured Wall Time | LLM Cache Hits / API Calls | Verification Result |
+|---|---|---:|---:|---|
+| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **278.8s (~4 min 39s)** | `8` hits / `0` API calls | Identical 5 selected tasks, scores & classifications |
+| **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,506.9s (~25 min 7s)** | `144` hits / `0` API calls | Identical counts (`50→20→7→5`), 5 tasks, 1 repair, 43 rejections, similarity matrices |
 
-```bash
-export GEMINI_API_KEY=...
-export GROQ_API_KEY=...
-
-# Probe configured providers & save available model lists to reports/models.json
-.venv/bin/factory models
-
-# Run the full pipeline live (responses are cached under cache/llm/ automatically)
-.venv/bin/factory run --count 30 --select 5
-```
+On a cache miss in `replay` mode (e.g., if an architecture produces an unseen prompt), the pipeline logs the candidate as `unreproduced` and continues cleanly instead of crashing.
 
 ---
 
-## Pipeline Overview & Quality Gauntlet
+## Verified 50-Candidate Funnel & Final 5 Tasks
 
-```text
-pallets/click @ 8.5.1 (verified exact tag)
-   │
-   ▼  1. AST Module Map (factory/repo_map.py — excludes private modules & click.edit)
-   ▼  2. Batched Feature Proposal + Synthesis + Packaging (factory/generator.py, package.py)
-         - Enforces: no bug fixes, no network imports, no click.edit(), lazy stdlib imports
-         - Measures tests/fail_to_pass.json & tests/pass_to_pass.json inside Docker
-   │
-   ▼  3. Quality Gauntlet (factory/gates.py — strict fail-fast order)
-         Gate 1: nop_oracle   — official Harbor nop (0.0) & oracle (1.0) commands
-         Gate 2: flake        — 3x identical nop & oracle runs
-         Gate 3: mutation     — AST mutants strictly on patched lines (min 8 mutants, >= 0.70 killed)
-         Gate 4: novelty      — semantic Click API overlap check + upstream HEAD fail_to_pass run
-         Gate 5: name_audit   — every new public identifier used by fail_to_pass must appear in instruction.md
-         Gate 6: spec_check   — independent 2nd model solves from instruction.md alone + automated
-                                instruction-repair loop (up to 2 repairs, logged; failures flagged, not dropped)
-   │
-   ▼  4. Selection & Reporting (factory/diversity.py, similarity.py, report.py)
-         - Ranks by: 1) spec_check pass & solver reward -> 2) killed mutants & score -> 3) diversity
-         - Computes pairwise patch & instruction similarity matrices
-         - Writes reports/selection.json, reports/rejections.json, reports/repairs.json, reports/report.html
-```
-
----
-
-## Verified Run Results (30 Candidates → 5 Selected)
-
-- **Funnel:** `30` proposed → `13` packaged (`f2p`/`p2p` measured) → `13` passed `nop/oracle` → `13` passed 3× flake → `6` passed mutation (≥ 8 mutants, ≥ 0.70 score) → `5` passed semantic + upstream novelty → `5` passed static name audit → `5` selected (`2/5` solved at `1.0` by the independent solver, including `1` lifted from `0.0 → 1.0` by automated instruction repair).
+- **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
 - **Selected 5 Tasks:**
 
-| Task | Module | Behavior Type | `f2p` | Mutants Killed | Independent Solver (`openai/gpt-oss-120b`) | Repairs |
-|---|---|---|---:|---:|---|---:|
-| `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | **14/16 (0.88)** | **PASS (1.0)** | 1 (`0.0 → 1.0`) |
-| `click-type-custom-delimiter` | `types` | `new-param-type` | 6 | **13/14 (0.93)** | **PASS (1.0)** | 0 |
-| `click-regex-param-type` | `types` | `new-param-type` | 6 | **16/16 (1.00)** | Flagged for review (0.0) | 2 |
-| `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | **15/16 (0.94)** | Flagged for review (0.0) | 2 |
-| `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | **10/12 (0.83)** | Flagged for review (0.0) | 2 |
+| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Independent Solver (`gemini-3-flash-preview`) | Harness Retries / Spec Repairs |
+|---:|---|---|---|---:|---:|---|---:|
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | `0` / `0` |
+| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | `7` / `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | `1` / `0` |
+| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `1` (`0.6 → 1.0`) |
+| 4 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | `0` / `0` |
+| 5 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | Flagged (`0.0`, `edits_not_applied`) | `2` / `0` |
 
-- **Pairwise similarity across the 5 selected tasks:**
-  - Patch similarity: max **0.174**, mean **0.098**
-  - Instruction similarity: max **0.471**, mean **0.370**
-- **Notable automated rejections (25 total, logged in `reports/rejections.json`):**
-  - `click-runner-env-context` — rejected at `novelty` (semantic duplicate of existing `CliRunner(env=...)` at `src/click/testing.py:L317,L354,L362`).
-  - `click-context-lifespan-hook` (`4 < 8`), `click-prompt-default-display-formatter` (`6 < 8`), `click-type-custom-sanitizer` (`2 < 8`), `click-parser-custom-flag-prefix` (`3 < 8`) — rejected at `mutation` for having too few mutants on patched lines.
-  - `click-testing-stream-tee` (`6/16 = 0.38`), `click-types-unit-multiplier-type` (`7/16 = 0.44`), `click-utils-atomic-atom-file` (`10/16 = 0.62`) — rejected at `mutation` for scores below `0.70`.
+- **Pairwise Similarity Across the Selected 5:**
+  - Patch similarity: max **0.182**, mean **0.083**
+  - Instruction similarity: max **0.511**, mean **0.286**
+- **Reserve Tasks (passed all hard gates, not selected):**
+  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, independent solver **1.0**)
+  - `click-shell-completion-max-items` (`shell_completion`, **13/16 = 0.81** mutants, flagged `edits_not_applied`)
+
+---
+
+## Local Setup & Live Mode (Optional)
+
+```bash
+# Install Harbor 0.25.0 and local virtualenv
+uv tool install "harbor==0.25.0"
+uv sync --python 3.12 && uv pip install pytest==8.4.1
+
+# Run all 21 offline unit tests
+.venv/bin/python -m pytest -q tests_factory
+
+# Live run (requires GEMINI_API_KEY in env or local .env — never commit .env)
+export GEMINI_API_KEY=...
+.venv/bin/factory models
+.venv/bin/factory run --count 30 --extra-count 20 --select 5
+```
+
+Inspect individual tasks directly with Harbor's official validation commands:
+
+```bash
+harbor run -p tasks/click-regex-param-type -a nop    -k 1 -o jobs/check-nop    --no-delete -y
+harbor run -p tasks/click-regex-param-type -a oracle -k 1 -o jobs/check-oracle --no-delete -y
+```
+
+Open [reports/report.html](reports/report.html) in any browser for the visual funnel, diversity grid, pairwise similarity matrices, repair diff, and 43-item rejection log.
 
 ---
 
@@ -121,43 +116,17 @@ pallets/click @ 8.5.1 (verified exact tag)
 
 ```text
 .
-├── Dockerfile                  # Root container image (Python 3.12 + Docker CLI/Compose + Harbor 0.25.x)
-├── config.toml                 # Repo pin, model roles, seed, gate thresholds (NO secrets)
+├── Dockerfile                  # Pinned container (docker:27.5.1-cli, python:3.12.16-slim, harbor==0.25.0)
+├── LICENSE                     # MIT license for factory code (pallets/click is BSD-3-Clause)
+├── config.toml                 # Repo & pinned upstream commit, model roles, seed, gate thresholds (NO secrets)
 ├── pyproject.toml              # Package metadata & `factory` CLI entrypoint
-├── factory/                    # Pipeline source code
-│   ├── cli.py                  # CLI: run, generate, validate, revalidate, select, package, models
-│   ├── config.py               # Config loader, --out-dir & seed support, replay-safe .env handling
-│   ├── repo_map.py             # AST module mapper + git describe --tags --exact-match verifier
-│   ├── generator.py            # Feature proposer, synthesizer, safety rules, auto-repair
-│   ├── blocks.py               # Plain-text delimited block parser for LLM outputs
-│   ├── package.py              # Harbor 5-part task writer + Docker f2p/p2p measurement
-│   ├── harbor.py               # Official Harbor CLI wrapper + Docker-out-of-Docker path helper
-│   ├── gates.py                # 6-gate validation gauntlet & repair loop orchestrator
-│   ├── mutation.py             # AST mutation engine targeting patched lines (min 8 mutants)
-│   ├── novelty.py              # Semantic Click API overlap check + upstream HEAD test runner
-│   ├── audit.py                # Static fail_to_pass identifier audit + instruction repairer
-│   ├── spec_check.py           # Independent second-model solver runner
-│   ├── diversity.py            # Spec-first -> mutants -> diversity task selector
-│   ├── similarity.py           # Pairwise patch & instruction similarity metrics
-│   ├── report.py               # Self-contained static HTML report builder
-│   └── templates/              # Dockerfile, solve.sh, test.sh, results_plugin.py, grade.py
-├── tasks/                      # Generated Harbor task packages (5 selected + archived candidates)
-├── cache/llm/                  # Content-addressed LLM response cache for offline replay
+├── factory/                    # Pipeline source (cli, config, repo_map, generator, blocks, package,
+│                               # harbor, gates, mutation, novelty, audit, spec_check, diversity, similarity, report)
+├── tasks/                      # Generated Harbor 0.25.x task packages
+├── candidates/                 # Raw generator proposals, instructions, patches & tests
+├── cache/llm/                  # Content-addressed normalized LLM response cache for offline replay
 ├── reports/                    # report.html, selection.json, rejections.json, repairs.json, models.json, gates/
-├── tests_factory/              # 20 offline unit tests covering cache, grader, mutation, audit, novelty, ranking
-├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations & evaluation analysis
+├── tests_factory/              # 21 offline unit tests
+├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations, development iterations & analysis
 └── README.md                   # This file
 ```
-
----
-
-## Inspecting Individual Tasks with Harbor
-
-Each selected task folder under `tasks/<task_id>/` is a standalone Harbor 0.25.x task package (`instruction.md`, `solution/reference.patch`, `solution/solve.sh`, `tests/`, `environment/Dockerfile`, `task.toml`):
-
-```bash
-harbor run -p tasks/click-termui-input-validator-retry -a nop    -k 1 -o jobs/check-nop    --no-delete -y
-harbor run -p tasks/click-termui-input-validator-retry -a oracle -k 1 -o jobs/check-oracle --no-delete -y
-```
-
-Open [reports/report.html](reports/report.html) in any browser to inspect the full funnel, diversity matrix, similarity matrices, repair diffs, and rejection log.

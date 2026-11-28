@@ -1,152 +1,123 @@
 # Click Task Factory — Technical Report
 
 **Track:** Innodata AI Hackathon — Track 1 (Coding Task Factory)  
-**Target Repository:** `pallets/click`  
-**Pinned Base Release:** `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, verified via `git describe --tags --exact-match`)  
-**Upstream Reference Tested for Novelty:** `origin/main` at `08b803cf32ceb2ae6a772c62d5da42757a897d44`  
-**Harbor Version:** `0.25.0` (`harbor==0.25.*`)  
-**Manual Fixes Applied to Generated Tasks:** **None (0)** — every task and instruction repair was produced automatically by the pipeline and logged transparently.
+**Target Repository:** `pallets/click` (BSD-3-Clause)  
+**Pinned Base Release:** `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, verified programmatically via `git describe --tags --exact-match`)  
+**Pinned Upstream Novelty Commit:** `08b803cf32ceb2ae6a772c62d5da42757a897d44` (ahead of `8.5.1`; pinned in `config.toml` so judge clones never drift)  
+**Harbor Version:** `0.25.0`  
+**Manual Edits to Generated Tasks:** **0** — every task, patch, test suite, and instruction repair was produced automatically by the pipeline.
 
 ---
 
-## 1. Design Philosophy & Core Assumptions
+## 1. Architecture & Core Design Decisions
 
-Rather than trusting an LLM to write five tasks directly, the pipeline is built as a **validation-first task factory**:
-
-1. **Over-generate, then filter ruthlessly.** The factory generates 30 candidate feature tasks across `pallets/click`'s public modules and subjects every candidate to six automated quality gates. Rejections are treated as primary validation evidence and preserved in `reports/rejections.json` and `reports/report.html`.
-2. **Never trust the model to label tests.** `tests/fail_to_pass.json` and `tests/pass_to_pass.json` are never authored by an LLM or by hand; they are measured empirically inside a network-isolated Docker container (`--network none`) by running the entire Click test suite (`2,434` existing tests + new feature tests) before and after applying `solution/reference.patch`.
-3. **Zero-secret offline reproducibility.** Because judges run submissions in a clean Docker environment without participant API keys, every LLM call is cached by a normalized SHA-256 hash of `(provider, model, sampling settings, system, prompt)` under `cache/llm/`. Setting `FACTORY_LLM_MODE=replay` skips `.env` loading, forbids network calls, and reproduces the identical 30-candidate funnel and 5-task selection from a brand-new empty output directory.
-4. **Honest auditability over hand-polishing.** Three of the five selected tasks remain flagged by the independent second-model solver even after automated instruction repair; rather than hiding those flags or hand-editing tasks, we document the exact solver outcomes, repair diffs, and root causes below.
+1. **Validation-first over-generation funnel.** Instead of trusting an LLM to produce 5 tasks directly, the factory generates **50 candidates** (`30` Wave 1 across all 13 AST-mapped Click areas + `20` Wave 2 targeted specifically at uncovered modules: `options`, `parser`, `shell_completion`, `formatting`, `decorators`, `utils`, `context`) and filters them through six automated gates. All 43 rejections are logged with exact gate and reason in `reports/rejections.json` and `reports/report.html`.
+2. **Empirically measured `fail_to_pass.json` and `pass_to_pass.json`.** Neither file is authored by the LLM or by hand. `factory/package.py` runs Click's complete pytest suite (`2,434` existing tests + the candidate's new feature tests) inside a network-isolated Docker container (`--network none`) before and after applying `solution/reference.patch`, recording exact test node IDs.
+3. **Zero-secret deterministic offline replay.** Every LLM response is cached under `cache/llm/` by SHA-256 hash of `(provider, model, sampling settings, system, normalized_prompt)`. `normalize_for_cache_key()` strips volatile pytest runtimes (`in X.XXs`), `/tmp/pytest-of-*` paths, and `0x...` addresses so keys match across hosts and containers. In `FACTORY_LLM_MODE=replay`, `.env` loading is skipped, network calls are forbidden, and any unseen cache miss degrades gracefully to `unreproduced` instead of crashing.
+4. **Separate harness retries vs. instruction repairs.** In `factory/spec_check.py`, if the independent solver's edit block fails to apply (`target not found verbatim`), the harness feeds back the exact apply error and the real unmodified file excerpt for up to 2 **harness retries** (`harness_retry_count`). **Automated instruction repair** (`factory/audit.py`) fires only when `name_audit` fails or when edits apply cleanly and tests fail (`edits_applied_tests_failed`), rewriting only `instruction.md` and logging the unified diff and before/after solver scores in `reports/repairs.json`.
 
 ---
 
 ## 2. Declaration of Models, Tools, and Reused Components
 
-Per hackathon rules, all models, APIs, frameworks, and tools used to design, build, and run the pipeline are declared below:
-
-### Pipeline Runtime Models (Configured in `config.toml`)
-| Role | Provider | Model | Parameters | Purpose |
+### Active Pipeline Models (`config.toml`)
+| Role | Provider | Model | Settings | Purpose |
 |---|---|---|---|---|
-| `generator` | Google Gemini API | `gemini-3.5-flash-lite` | `temperature=0.2`, `max_output_tokens=12000` | Feature proposal, task synthesis (`instruction.md`, edits, tests), and automated instruction repair |
-| `solver` | Groq (`openai_compat`) | `openai/gpt-oss-120b` | `temperature=0.0`, `max_output_tokens=3200`, `reasoning_effort="low"` | Independent second-model spec-sufficiency check (different provider & model family from `generator`) |
+| `generator` | Google Gemini API | `gemini-3.5-flash-lite` | `temperature=0.2`, `max_output_tokens=12000` | Feature proposal (Wave 1 & 2), task synthesis (`instruction.md`, verbatim edits, pytest suite), and automated instruction repair |
+| `solver` | Google Gemini API | `gemini-3-flash-preview` | `temperature=0.0`, `max_output_tokens=12000`, `reasoning_effort="low"` (`thinkingBudget=1024`) | Independent second-model spec-sufficiency check (distinct generation & full-Flash tier from `generator`, full 42k-char source context) |
 
-*(During earlier model discovery logged in `reports/models.json`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `gemini-4-hydrogen`, and `gemini-3.6-flash` were probed; `gemini-3.5-flash-lite` + `openai/gpt-oss-120b` were selected for reliability, context capacity, and provider independence.)*
+*(Earlier experiments also probed Groq `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, and Google `gemini-4-hydrogen` — see Section 6 for why we migrated the solver to `gemini-3-flash-preview`.)*
 
-### Engineering Tools & Frameworks
-- **Harbor Framework `0.25.0`** (`harbor==0.25.*`) — sandboxed task evaluation (`nop` and `oracle` agents).
-- **Docker Engine `29.9.3` / Docker CLI `27.5.1` + Compose v2 `2.33.0`** — container builds, network-isolated test execution (`--network none`), and Docker-out-of-Docker replay.
-- **Python `3.12`**, **`pytest 8.4.1`**, **`uv 0.13.10`**, **`git`**, **`hatchling`** — pipeline implementation (stdlib-only HTTP/AST/TOML/JSON, zero third-party runtime SDK dependencies).
-- **Coding Assistants Used During Development:** Claude Opus 5.5 and Gemini 4 Neon (via Antigravity IDE) assisted with pipeline code authoring, debugging, and documentation.
-
-### Reused Components & Target Repo Setup
-- **Target Repo:** `pallets/click` (BSD-3-Clause), pinned at exact release tag `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`). Verified programmatically via `git describe --tags --exact-match` before generation and selection.
-- **Container Base:** `python:3.12-slim` with `git` and `less` (required by Click's 24 `test_echo_via_pager` tests). Baseline verification confirmed `2,434 passed, 0 failed` across 3 consecutive runs before building any task.
-- **Harbor Verifier Mode:** `environment_mode = "shared"` under `[verifier]` in `task.toml`, per Harbor documentation for tasks whose verifier tests in-place repository modifications. `tests/test.sh` resets Click's own `tests/` directory (`git checkout <base_commit> -- tests`) before executing so a solver cannot modify regression tests.
+### Tools, Frameworks & Coding Assistants
+- **Harbor `0.25.0`** (`harbor==0.25.0`) — official `nop` and `oracle` evaluation (`harbor run -p <task_dir> -a <agent> -k 1 -o <out_dir> --no-delete -y`).
+- **Docker Engine `29.9.3`**, **`docker:27.5.1-cli`** + Compose v2 `2.33.0`, **`python:3.12.16-slim`**, **`pytest==8.4.1`**, **`hatchling==1.33.0`**, **`git`**, **`less`** (required by Click's 24 pager tests), **`uv`**.
+- **Coding Assistants Used During Development:** Claude Opus 5.5 and Gemini 4 Neon (via Antigravity IDE) assisted with pipeline implementation, debugging, and documentation.
 
 ---
 
-## 3. Pipeline Architecture & Engineering Decisions
+## 3. Quality Gauntlet & Selection Policy
 
-### 3.1 Repository Mapping & Static Scope Controls (`factory/repo_map.py`, `factory/generator.py`)
-- Python's `ast` module scans `src/click/*.py`, splitting the ~3,800-line `core.py` into logical areas (`context`, `commands`, `options`) while excluding private/platform modules (`_winconsole.py`, `_compat.py`, `_utils.py`, `_textwrap.py`, `_termui_impl.py`) and explicitly excluding `click.edit` / `Editor`.
-- Static filters reject any proposal or synthesized output mentioning bug/crash fixes, network modules (`urllib`, `requests`, `socket`, `http`), `click.edit()`, or edits outside `src/click/`.
-- **Why plain-text delimited blocks instead of JSON (`factory/blocks.py`):** Early runs using JSON output for code synthesis failed frequently on triple-quoted Python docstrings and backslash escaping. Switching synthesis and solver outputs to plain-text markers (`===INSTRUCTION===`, `===EDIT: <file>===`, `<<<TARGET`, `===REPLACEMENT`, `>>>END_EDIT`, `===TESTS===`) with tolerance for git-conflict markers (`=======`, `>>>>>>> REPLACE`) eliminated JSON escaping failures.
-- **Guaranteed-valid diffs:** Rather than asking LLMs to write unified diff line numbers, models output verbatim search-and-replace blocks. Python applies them to a clean git working copy at `base_commit` (with a deterministic trailing-whitespace line-sequence fallback) and runs `git diff` to produce `solution/reference.patch`.
-- **Click lazy-import enforcement:** Click's `tests/test_imports.py::test_light_imports` forbids adding new top-level stdlib imports to `src/click/*.py`. Both generator and solver prompts explicitly enforce lazy imports inside functions/methods.
+Every packaged candidate passes through six sequential gates (`factory/gates.py`):
 
-### 3.2 Automated Grading Formula (`factory/templates/tests/grade.py`)
-Implements the exact Innodata Track 1 specification:
-- Any test in `tests/pass_to_pass.json` fails → reward = **`0.0`**.
-- All tests in `tests/fail_to_pass.json` pass (and all `pass_to_pass` pass) → reward = **`1.0`**.
-- Partial feature pass (all `pass_to_pass` pass) → reward = `len(f2p_passed) / len(f2p)`.
-- Test crash (missing `/logs/verifier/results.json`) → no `reward.txt` written (Harbor reports `null`).
+1. **`nop_oracle` (`factory/harbor.py`):** Exact official Harbor `nop` (must score `0.0`) and `oracle` (must score `1.0`) commands with `--no-delete -y`. Verifier uses `environment_mode = "shared"`, resets Click's `tests/` (`git checkout <base_commit> -- tests`) before running, and grades via the exact Innodata Track 1 formula (`grade.py`: any `pass_to_pass` failure → `0.0`; else passing share of `fail_to_pass`; crash → null).
+2. **`flake`:** 3 consecutive `nop` and 3 consecutive `oracle` trials requiring identical rewards `[0.0, 0.0, 0.0]` and `[1.0, 1.0, 1.0]`.
+3. **`mutation` (`factory/mutation.py`):** Parses unified diff hunks of `solution/reference.patch` to locate exact added/modified line numbers in `src/click/*.py`, then generates deterministic AST mutants **strictly on patched lines** across 13 operators (`invert_if`, `flip_ifexp`, `flip_compare`, `flip_boolop`, `flip_unary`, `flip_bool`, `return_none`, `flip_arith`, `nudge_int`, `mutate_str`, `drop_raise`, `drop_stmt`, `flip_loop`), skipping docstrings and type annotations. Hard requirement: **`total_mutants >= 8`** and **`mutation_score >= 0.70`**.
+4. **`novelty` (`factory/novelty.py`):**
+   - **Semantic Click API-overlap check:** Greps & AST-verifies Click's existing public API at `base_commit` (`Context.call_on_close`, `Context.with_resource`, `CliRunner(env=...)`, `click.open_file(..., atomic=True)`, `_AtomicFile`, plus top-level symbol collisions) and drops duplicates with exact `file:line` evidence.
+   - **Pinned-upstream test execution:** Runs `fail_to_pass` tests in a Docker container built at pinned commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`; rejects if any `fail_to_pass` test passes upstream.
+5. **`name_audit` (`factory/audit.py`):** Diffs base vs. patched AST to extract every new public class, function, method, parameter, and `self.<attr>` used in `fail_to_pass` tests, requiring every one to appear verbatim in `instruction.md`.
+6. **`spec_check` + Automated Repair (`factory/spec_check.py`, `factory/audit.py`):** Independent solver sees only `instruction.md` and unmodified source files (up to 2 harness retries on apply errors). If edits apply cleanly and tests fail (`edits_applied_tests_failed`), up to 2 automated instruction repairs run and re-evaluate.
 
-### 3.3 The Six-Gate Quality Gauntlet (`factory/gates.py`)
-Every packaged candidate passes through six sequential gates:
-
-1. **`nop_oracle` (`factory/harbor.py`):** Runs verbatim:
-   - `harbor run -p <task_dir> -a nop -k 1 -o <out_dir> --no-delete -y` (must score `0.0`)
-   - `harbor run -p <task_dir> -a oracle -k 1 -o <out_dir> --no-delete -y` (must score `1.0`)
-   Exact commands and `grade.json` outputs are recorded in `reports/gates/<task>.json`.
-2. **`flake`:** Executes 3 repetitions each of `nop` and `oracle`; requires `[0.0, 0.0, 0.0]` and `[1.0, 1.0, 1.0]`.
-3. **`mutation` (`factory/mutation.py`):** Parses unified diff hunks of `solution/reference.patch` to find the exact added/modified line numbers in `src/click/*.py`. Generates deterministic AST mutants **strictly on patched lines** (never mutating docstrings or type annotations) across 13 operators (`invert_if`, `flip_ifexp`, `flip_compare`, `flip_boolop`, `flip_unary`, `flip_bool`, `return_none`, `flip_arith`, `nudge_int`, `mutate_str`, `drop_raise`, `drop_stmt`, `flip_loop`). Enforces **both** `total_mutants >= 8` and `mutation_score >= 0.70` inside a network-disabled Docker container.
-4. **`novelty` (`factory/novelty.py`):** Two-part check:
-   - **Semantic API-overlap check:** Greps and AST-inspects Click's existing public API at `base_commit` (including `Context.call_on_close`, `Context.with_resource`, `CliRunner(env=...)` / `CliRunner.invoke(..., env=...)`, `click.open_file(..., atomic=True)`, `_AtomicFile`, and top-level symbol collisions) and rejects semantic duplicates with exact `file:line` evidence.
-   - **Upstream test check:** Runs the task's `fail_to_pass` tests in a Docker image built at `origin/main` (`08b803cf32`, ahead of `8.5.1`). If any `fail_to_pass` test passes on upstream HEAD, the task is rejected.
-5. **`name_audit` (`factory/audit.py`):** Diffs the base AST vs. patched AST to find every new public class, function, method, parameter, and `self.<attr>` introduced by `reference.patch` that is referenced in `fail_to_pass` tests, and verifies every identifier appears verbatim in `instruction.md`.
-6. **`spec_check` + Automated Instruction-Repair Loop (`factory/spec_check.py`, `factory/audit.py`):**
-   - Gives the independent `solver` (`openai/gpt-oss-120b`) **only** `instruction.md` and unmodified Click source files (never `reference.patch` or tests), applies its edits in Docker, and runs `tests/test.sh`.
-   - If `name_audit` fails or `solver_reward < 1.0`, triggers up to `2` automated instruction repairs (`repair_instruction`), rewriting **only** `instruction.md`, saving the unified diff and before/after solver scores in `reports/repairs/<task>.json`, and re-running both `name_audit` and `spec_check`.
-   - Tasks whose independent solver still scores `< 1.0` after repair are **flagged for review**, not auto-rejected, preserving full diagnostic transparency.
-
-### 3.4 Selection Policy & Similarity Metrics (`factory/diversity.py`, `factory/similarity.py`)
-Among tasks passing all hard gates (`nop_oracle`, `flake`, `mutation >= 8 mutants & >= 0.70`, `novelty`, `name_audit`), the exact combinatorial selector ranks `k = 5` subsets lexicographically by:
-1. **Spec check success** (`spec_passed` count, then total `solver_reward`),
-2. **Mutation strength** (total killed mutants, then sum of `mutation_score`),
-3. **Diversity** (distinct `(module, behavior_type)` pairs, distinct modules, distinct behavior types),
-4. Deterministic sorted `task_id` tie-breaker.
-
-Pairwise **patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added patch lines) and **instruction similarity** (word-token cosine similarity on `instruction.md`) are computed across the selected set and embedded in `reports/selection.json` and `reports/report.html`.
+**Selection Policy (`factory/diversity.py`):**
+- **Hard constraint:** All 5 selected tasks must come from **5 distinct Click modules** whenever ≥ 5 distinct modules survive the hard gates (`distinct_modules_hard_constraint_met: True`).
+- **Ranking among valid 5-module subsets:** (1) independent spec-check pass count & total solver reward, (2) total killed mutants & mutation score sum, (3) distinct behavior types, (4) deterministic sorted `task_id` tie-breaker.
 
 ---
 
-## 4. Validation Evidence & Quantitative Results
+## 4. Measured Validation Results (50 Candidates → 5 Selected)
 
-### 4.1 Funnel Summary (30 Proposed → 5 Selected)
-| Stage | Passed | Rejected at Stage | Highlights |
+### 4.1 Funnel Breakdown
+| Stage | Passed | Rejected at Stage | Evidence / Notes |
 |---|---:|---:|---|
-| Feature Proposal | 30 | 0 | 6 batched calls across 13 AST-mapped Click areas |
-| Synthesis (`edits` → `git diff`) | 24 | 6 | Rejected verbatim edit mismatches / short spec |
-| Packaging (`f2p`/`p2p` in Docker) | 13 | 11 | Rejected failing feature tests, `< 4` `f2p` tests, or broken regressions |
-| Harbor `nop=0.0` & `oracle=1.0` | 13 | 0 | All 13 verified via official `--no-delete` Harbor commands |
-| 3× Flake Check | 13 | 0 | 100% deterministic across 3× nop & 3× oracle runs |
-| Mutation Gate (≥ 8 mutants, ≥ 0.70) | 6 | 7 | 4 rejected for `< 8` mutants (`2, 3, 4, 6`); 3 rejected for weak scores (`0.38, 0.44, 0.62`) |
-| Novelty Gate (Semantic + Upstream) | 5 | 1 | `click-runner-env-context` dropped as semantic duplicate of `CliRunner(env=...)` (`src/click/testing.py:L317,L354,L362`); 0/30 `f2p` tests pass on upstream `08b803cf32` |
-| Static Name Audit | 5 | 0 | 100% of new `fail_to_pass` identifiers present verbatim in `instruction.md` |
-| Independent 2nd-Model Spec Check | 2 solved (3 flagged) | 0 | `click-termui-input-validator-retry` lifted **`0.0 → 1.0`** by Repair #1 |
+| Feature Proposals | 50 | 0 | 30 Wave 1 + 20 Wave 2 focused on uncovered modules |
+| Synthesis (`edits` → `git diff`) | 40 | 10 | Edit target mismatches or short specs |
+| Packaging (`f2p`/`p2p` in Docker) | 20 | 20 | Failing feature tests, `< 4` `f2p` tests, or broken regressions |
+| Harbor `nop=0.0` & `oracle=1.0` | 20 | 0 | All 20 verified via official Harbor commands |
+| 3× Flake Check | 20 | 0 | 100% deterministic across 3× nop & 3× oracle |
+| Mutation Gate (≥ 8 mutants, ≥ 0.70) | 8 | 12 | Rejected trivial patches (`2–6` mutants) and weak suites (`0.38–0.62`) |
+| Novelty Gate (Semantic + Pinned Upstream) | 7 | 1 | `click-runner-env-context` dropped as semantic duplicate of `CliRunner(env=...)` (`src/click/testing.py:L317,L354,L362`); `0` `f2p` tests pass on `08b803cf32` |
+| Static Name Audit | 7 | 0 | 100% of new `fail_to_pass` identifiers documented verbatim |
+| Final Diverse Selection (5 distinct modules) | 5 (+2 reserve) | — | **4/5** solved at `1.0` by `gemini-3-flash-preview` (**5/7** across all survivors) |
 
-*(Note: Two other semantic duplicates — `click-context-lifespan-hook` overlapping `Context.call_on_close`/`with_resource` and `click-utils-atomic-atom-file` overlapping `click.open_file(atomic=True)` — were already caught earlier by the stricter mutation gate at `4/8` mutants and `10/16 = 0.62`, respectively; unit tests in `tests_factory/test_pipeline.py` independently verify that the semantic novelty gate also rejects all three.)*
+### 4.2 Selected 5 Tasks & `pass_to_pass.json` Regression Coverage
+Every selected task includes **all 2,434 existing Click regression tests** in `tests/pass_to_pass.json`:
 
-### 4.2 Selected 5 Tasks & Similarity Metrics
-| Task | Module | Behavior Type | `f2p` | Mutants Killed | Name Audit | Solver (`gpt-oss-120b`) | Repairs |
-|---|---|---|---:|---:|---|---|---:|
-| `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | 14/16 (**0.88**) | PASS (1 id) | **PASS (1.0)** | 1 (`0.0 → 1.0`) |
-| `click-type-custom-delimiter` | `types` | `new-param-type` | 6 | 13/14 (**0.93**) | PASS (1 id) | **PASS (1.0)** | 0 |
-| `click-regex-param-type` | `types` | `new-param-type` | 6 | 16/16 (**1.00**) | PASS (2 ids) | Flagged (0.0) | 2 |
-| `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | 15/16 (**0.94**) | PASS (1 id) | Flagged (0.0) | 2 |
-| `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | 10/12 (**0.83**) | PASS (2 ids) | Flagged (0.0) | 2 |
+| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Solver (`gemini-3-flash-preview`) | Harness Retries | Spec Repairs |
+|---:|---|---|---|---:|---:|---:|---|---:|---:|
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | 0 | 0 |
+| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | **1** | 0 |
+| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **1** (`0.6→1.0`) |
+| 4 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | 0 | 0 |
+| 5 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **Flagged (`edits_not_applied`)** | 2 | 0 |
 
-- **Patch similarity (off-diagonal):** max = **0.1738**, mean = **0.0981** (confirms completely distinct implementations across all 5 tasks).
-- **Instruction similarity (off-diagonal):** max = **0.4709**, mean = **0.3700** (reflects shared Click specification boilerplate while describing distinct APIs).
-- **Module spread:** 4 distinct modules (`termui`, `types`, `exceptions`, `commands`) and 4 distinct behavior types; within `types`, `click-type-custom-delimiter` extends `Tuple` with a delimiter splitter while `click-regex-param-type` adds a new `Regexp` regex validator (pairwise patch similarity between them is low, `< 0.18`).
+- **Pairwise Similarity (Selected 5):**
+  - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1819**, mean **0.0832**.
+  - **Instruction similarity** (word-token cosine): max **0.5112**, mean **0.2859**.
+- **Reserve Tasks (2):** `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, solver **1.0**) and `click-shell-completion-max-items` (`shell_completion`, `13/16 = 0.81`, flagged `edits_not_applied`).
 
-### 4.3 Honest Analysis of the 3 Flagged Tasks & Automated Repairs
-All 7 automated instruction repairs are recorded in `reports/repairs.json`:
-- **`click-termui-input-validator-retry` (Repair #1: `0.0 → 1.0`):** The original spec left minor `BadParameter` edge cases ambiguous; Repair #1 clarified the exact `max_attempts <= 0` and counter semantics, and the independent solver immediately achieved `1.0` on all 5 feature tests and 2,434 regression tests.
-- **`click-regex-param-type`, `click-exceptions-json-formatter`, `click-commands-group-fallback-handler` (Flagged at `0.0`):** Inspection of solver logs shows the independent `openai/gpt-oss-120b` solver failed primarily due to **patch-editing/formatting friction** (`edit #1/#4 target not found verbatim` when editing large multi-hunk files or emitting malformed edit markers under Groq's 8,000 TPM budget), rather than missing public identifiers (all three passed the static name audit with 0 missing identifiers and achieved `0.83–1.00` mutation scores). Earlier, `qwen/qwen3.8-27b` had already solved `click-regex-param-type` at `1.0`. These three remain honestly flagged for human/judge inspection rather than hand-edited.
+### 4.3 Plain Accounting of Flagged Task, Harness Retry, and Automated Repair
+- **Harness retry proven (`click-exceptions-json-formatter`):** First solver attempt failed to match an edit target; after 1 harness retry with the real file excerpt (0 instruction repairs), `gemini-3-flash-preview` scored **1.0** on all 7 feature tests and 2,434 regression tests.
+- **Automated instruction repair proven (`click-termui-input-validator-retry`):** Solver applied edits cleanly on attempt 1 and scored `0.6` (`3/5` feature tests, classified `edits_applied_tests_failed`). Automated Repair #1 clarified the `max_attempts <= 0` and retry-counter edge cases in `instruction.md` (diff logged in `reports/repairs.json`), lifting the independent solver from **`0.6 → 1.0`**.
+- **Remaining flagged task (`click-decorators-group-callback-order`):** Classified plainly as **`edits_not_applied`** (`solver_reward = 0.0`, `harness_retries = 2`, `repairs = 0`). The solver failed to match an exact target block inside the 3,825-line `src/click/core.py` across 2 harness retries, so its edits were never applied and tested. Because the static name audit passed (`3/3` new identifiers present) and the patch was never tested against the solver's logic, no instruction repair was fabricated and the task remains honestly flagged as `edits_not_applied`.
 
 ---
 
-## 5. Deterministic Replay & Root Docker Verification
+## 5. Clean-Room Docker Replay Verification
 
-### Cache-Key Normalization
-During the first empty-folder replay test inside Docker, attempt-2 self-repair prompts missed the cache solely because pytest's duration line varied by 0.02s (`in 1.38s` vs `in 1.40s`). Adding `normalize_for_cache_key()` in `factory/llm.py` (normalizing `in <TIME>s`, `/tmp/pytest-of-*`, and `0xADDR` before SHA-256 hashing) made cache keys 100% invariant across hosts and containers.
+Cloned the committed repository into an empty temporary directory (`/private/tmp/ctf-cleanroom`, confirmed no `.env` file), cloned `pallets/click` at `8.5.1`, built `Dockerfile` (`click-task-factory:cleanroom`), and ran both modes with `/var/run/docker.sock` mounted, `FACTORY_LLM_MODE=replay`, `--seed 42`, and **zero API keys**:
 
-### Verified End-to-End Docker Socket Replay
-Executed with the root `Dockerfile` (`click-task-factory:latest`), `/var/run/docker.sock` mounted, `FACTORY_LLM_MODE=replay` (no API keys, `.env` skipped), fixed `--seed 42`, into a brand-new empty directory `replay_out/`:
+- **Quick Replay (`factory --out-dir .../replay_quick --seed 42 run --quick`):**
+  - Wall time: **278.8s (~4 min 39s)**
+  - LLM stats: **`8` cache hits, `0` API calls, `0` retries**
+  - Result: `QUICK SELECTED MATCH: True` (identical 5 tasks, mutation counts, solver rewards & classifications)
+- **Full 50-Candidate Replay (`factory --out-dir .../replay_full --seed 42 run --no-fetch`):**
+  - Wall time: **1,506.9s (~25 min 7s)**
+  - LLM stats: **`144` cache hits, `0` API calls, `0` retries**
+  - Result: `FULL COUNTS MATCH: True`, `FULL SELECTED MATCH: True`, `FULL REJECTIONS MATCH: True (43)`, `FULL SIMILARITY MATCH: True`
+- **Offline Unit Tests:** `21 passed` in `tests_factory/`.
 
-```text
-llm stats: {'cache_hits': 100, 'api_calls': 0, 'retries': 0}
-COUNTS MATCH: True {'total_candidates': 30, 'passed_hard_gates': 5, 'rejected': 25, 'selected': 5, ...}
-SELECTED MATCH: True
-  ('click-termui-input-validator-retry', 14, 16, 1.0, False, 1)
-  ('click-type-custom-delimiter', 13, 14, 1.0, False, 0)
-  ('click-regex-param-type', 16, 16, 0.0, True, 2)
-  ('click-exceptions-json-formatter', 15, 16, 0.0, True, 2)
-  ('click-commands-group-fallback-handler', 10, 12, 0.0, True, 2)
-REJECTIONS MATCH: True 25
-SIMILARITY MATCH: True
-=== 100% IDENTICAL NO-KEY DOCKER REPLAY VERIFIED ===
-```
+---
 
-All 20 offline unit tests (`tests_factory/`) also pass inside the container (`20 passed in 0.10s`).
+## 6. Development Iterations (Rule & Threshold Changes Between Runs)
+
+All pipeline rule, threshold, and harness adjustments made during development are documented below (zero generated tasks were hand-edited):
+
+1. **Docker base image (`less` added):** Initial Click baseline run failed all 24 `test_echo_via_pager` tests because `python:3.12-slim` lacked `/usr/bin/less`. Adding `less=668-1` yielded `2,434 passed, 0 failed` across 3 consecutive runs.
+2. **Synthesis & solver output format (JSON → delimited plain-text blocks):** Early JSON-formatted synthesis failed frequently on triple-quoted Python docstrings and escaping. Switching to plain-text markers (`===INSTRUCTION===`, `===EDIT: ...===`, `<<<TARGET` / `===REPLACEMENT` / `>>>END_EDIT`, `===TESTS===`, tolerating `=======` / `>>>>>>> REPLACE`) eliminated JSON syntax failures.
+3. **Click lazy-import rule:** Early patches adding top-level `import json` broke Click's `tests/test_imports.py::test_light_imports`. Added explicit lazy-import guidance to both generator and solver prompts.
+4. **Packaging `fail_to_pass` / `pass_to_pass` classification:** Originally rejected any candidate if even one edge-case test in `test_feature_*.py` passed before the patch. Relaxed `factory/package.py` to require `len(fail_to_pass) >= 4` true fail-to-pass tests (with 0 failing feature tests and 0 broken Click regressions after the patch), placing any before-and-after passing feature tests into `pass_to_pass.json` alongside all 2,434 existing Click regression tests (`nop` still scores `0.0`, `oracle` scores `1.0`).
+5. **Mutation gate strengthened (`min 8` mutants on patched lines):** Initial 7-operator AST mutator produced only 1–4 mutants on short patches (letting trivial 1-mutant patches score `1.00`). Expanded to 13 operators strictly on lines touched by `reference.patch` and enforced `mutation_min_mutants = 8` (`mutation_max_mutants = 16`, `mutation_min_score = 0.70`), rejecting 12 of 20 packaged tasks.
+6. **Semantic Click API novelty check + pinned upstream hash:** Added grounded grep/AST checks for existing Click APIs (`Context.call_on_close`, `Context.with_resource`, `CliRunner(env=...)`, `click.open_file(..., atomic=True)`), dropping `click-runner-env-context`. Pinned upstream novelty testing to exact hash `08b803cf32ceb2ae6a772c62d5da42757a897d44` instead of floating `origin/main`.
+7. **Solver harness retries & solver model migration:** Diagnosis of 3 flagged tasks under Groq `openai/gpt-oss-120b` showed all 3 failed final attempts as `edits_not_applied` (driven by Groq's 8,000 TPM truncation and 200k TPD cap). Added up to 2 forgiving edit-harness retries feeding back the apply error + real file excerpt, logged separately from instruction repairs, and migrated `solver` to Google `gemini-3-flash-preview` with `thinkingBudget=1024` (full 42k-char context), raising independent solver pass rate on our 5 Wave-1 survivors from `2/5` to `5/5` (and `4/5` on the final 5-distinct-module selection).
+8. **Wave-2 targeted generation & hard 5-module constraint:** Added 20 targeted proposals across uncovered modules (`options`, `parser`, `shell_completion`, `formatting`, `decorators`, `utils`, `context`) and made 5 distinct modules a hard selection constraint when ≥ 5 modules survive, eliminating the earlier `types` module duplication (`click-regex-param-type` + `click-type-custom-delimiter`).
+9. **Replay determinism & graceful degradation:** Added `normalize_for_cache_key()` after a `0.02s` pytest timing difference (`1.38s` vs `1.40s`) caused a replay cache miss; made `CacheMiss` log `unreproduced` and continue; skipped `.env` loading in `replay` mode; added `--quick` mode; pinned all `Dockerfile` base images, apt versions, and pip versions.
