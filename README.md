@@ -2,15 +2,17 @@
 
 *Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
 
-> ### Reviewing 50+ repos today? Your eyes probably hurt from scrolling markdown.
+> ### Reviewing so many repos today? Your eyes probably hurt from scrolling markdown.
 >
 > I put the entire submission — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)**
 >
-> *(Static & zero-network — works offline via `docs/index.html` too. Everything below is still here if you prefer plain markdown.)*
+> *(Static & zero-network — works offline via `docs/index.html` too.)*
 
 [![Kiln Interactive Results Explorer](assets/explorer-preview.png)](https://darshilmodi15.github.io/kiln-task-factory/)
+
+*Still want to read the README? No problem — go ahead.*
 
 ---
 

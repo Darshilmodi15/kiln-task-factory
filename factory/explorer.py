@@ -1492,6 +1492,71 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .modal-body h3 {{ margin: 0 0 8px 0; color: #fff; font-size: 18px; }}
   .modal-body p {{ margin: 0 0 14px 0; color: #cbd5e1; font-size: 13.5px; }}
   .modal-actions {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }}
+  /* Manifest Preview Modal */
+  .manifest-modal-card {{
+    width: 100%;
+    max-width: 880px;
+    max-height: 88vh;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+  }}
+  .manifest-modal-head {{
+    background: var(--navy-950);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 2px solid var(--amber-400);
+  }}
+  .manifest-modal-head h3 {{ margin: 0 0 4px 0; font-size: 17px; color: #fff; }}
+  .manifest-modal-head p {{ margin: 0; font-size: 12.5px; color: #cbd5e1; }}
+  .manifest-modal-bar {{
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }}
+  .manifest-modal-body {{
+    padding: 16px 20px;
+    overflow-y: auto;
+    flex: 1;
+    background: #fff;
+  }}
+  .manifest-pre {{
+    margin: 0;
+    padding: 14px;
+    background: #0b1426;
+    color: #e2e8f0;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow: auto;
+    max-height: 48vh;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }}
+  .manifest-caution {{
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }}
 
   /* Floating Bottom-Right Ask Kiln Assistant */
   .ask-fab {{
@@ -1825,6 +1890,37 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   </div>
 </div>
 
+<!-- SWE-bench Manifest Preview & Download Modal -->
+<div class="modal-backdrop" id="manifest-modal" role="dialog" aria-modal="true" aria-labelledby="manifest-modal-title">
+  <div class="manifest-modal-card">
+    <div class="manifest-modal-head">
+      <div>
+        <h3 id="manifest-modal-title">SWE-bench Dataset Manifest (5 Selected Tasks)</h3>
+        <p>Standard SWE-bench schema + Kiln Trust Cards &middot; inspect right here or download in any format</p>
+      </div>
+      <button class="ask-close" id="manifest-modal-close" aria-label="Close manifest preview">&times;</button>
+    </div>
+    <div class="manifest-modal-bar">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" class="btn btn-amber" id="btn-dl-manifest-jsonl">Download .jsonl (SWE-bench) &#8595;</button>
+        <button type="button" class="btn btn-soft" id="btn-dl-manifest-json">Download .json (Pretty) &#8595;</button>
+        <button type="button" class="btn btn-soft" id="btn-dl-manifest-txt">Download .txt (TextEdit / Notepad) &#8595;</button>
+        <button type="button" class="btn btn-soft" id="btn-copy-manifest-preview">Copy Current Record</button>
+      </div>
+      <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="manifest-full-p2p"> Show all 2,434 PASS_TO_PASS names
+      </label>
+    </div>
+    <div class="manifest-modal-body">
+      <div class="manifest-caution">
+        <strong>Dataset deliverable:</strong> includes gold <code>patch</code> and <code>test_patch</code>. Strip those fields before running an agent benchmark. Note: macOS/Windows don&rsquo;t associate <code>.jsonl</code> with a default app &mdash; use this preview, <code>.json</code>, or <code>.txt</code> to inspect directly.
+      </div>
+      <div class="filter-bar" id="manifest-task-tabs" style="margin-bottom:10px"></div>
+      <pre class="manifest-pre" id="manifest-preview-code"></pre>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Bottom-Right Ask Kiln Assistant -->
 <button class="ask-fab" id="ask-fab" aria-label="Open Kiln Evidence Assistant">
   <span class="ask-fab-dot"></span>
@@ -2111,12 +2207,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     if (!skipHash) updateHashForState();
   }}
 
-  function downloadSwebenchManifest() {{
+  function buildSwebenchManifestRecords() {{
     const m = DATA.meta || {{}};
     const sharedP2p = DATA.shared_click_p2p || [];
-    const lines = (DATA.selected || []).map(function(t) {{
+    return (DATA.selected || []).map(function(t) {{
       const p2p = (t.feature_pass_to_pass || []).concat(sharedP2p);
-      return JSON.stringify({{
+      return {{
         instance_id: "pallets__click-" + t.task_id,
         repo: m.repo || "pallets/click",
         base_commit: m.base_commit || "",
@@ -2128,17 +2224,99 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         trust_card: (t.integrity && t.integrity.trust_card) || {{}},
         harbor_task_path: "tasks/" + t.task_id,
         license: "MIT (task package) / BSD-3-Clause (pallets/click)"
-      }});
-    }}).join("\\n") + "\\n";
-    const blob = new Blob([lines], {{ type: "application/x-ndjson;charset=utf-8" }});
+      }};
+    }});
+  }}
+
+  function downloadSwebenchManifest(fmt) {{
+    const format = fmt || "jsonl";
+    const records = buildSwebenchManifestRecords();
+    let content = "";
+    let mime = "application/x-ndjson;charset=utf-8";
+    let filename = "kiln_click_manifest.jsonl";
+    if (format === "json") {{
+      content = JSON.stringify(records, null, 2) + "\\n";
+      mime = "application/json;charset=utf-8";
+      filename = "kiln_click_manifest.json";
+    }} else if (format === "txt") {{
+      content = JSON.stringify(records, null, 2) + "\\n";
+      mime = "text/plain;charset=utf-8";
+      filename = "kiln_click_manifest.txt";
+    }} else {{
+      content = records.map(function(r) {{ return JSON.stringify(r); }}).join("\\n") + "\\n";
+    }}
+    const blob = new Blob([content], {{ type: mime }});
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "kiln_click_manifest.jsonl";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function() {{ URL.revokeObjectURL(url); }}, 1000);
+  }}
+
+  let manifestPreviewIdx = 0;
+  function renderManifestPreview() {{
+    const records = buildSwebenchManifestRecords();
+    if (!records.length) return;
+    if (manifestPreviewIdx >= records.length) manifestPreviewIdx = 0;
+    const tabsEl = document.getElementById("manifest-task-tabs");
+    const preEl = document.getElementById("manifest-preview-code");
+    const fullCheck = document.getElementById("manifest-full-p2p");
+    const showFullP2p = fullCheck && fullCheck.checked;
+    if (tabsEl) {{
+      tabsEl.innerHTML = records.map(function(r, idx) {{
+        const shortId = (r.harbor_task_path || "").replace(/^tasks\\//, "") || r.instance_id;
+        return '<button type="button" class="filter-pill' + (idx === manifestPreviewIdx ? " active" : "") + '" data-mf-idx="' + idx + '">' + esc(shortId) + '</button>';
+      }}).join("");
+      tabsEl.querySelectorAll("[data-mf-idx]").forEach(function(btn) {{
+        btn.addEventListener("click", function() {{
+          manifestPreviewIdx = Number(btn.getAttribute("data-mf-idx")) || 0;
+          renderManifestPreview();
+        }});
+      }});
+    }}
+    const rec = Object.assign({{}}, records[manifestPreviewIdx]);
+    if (!showFullP2p && Array.isArray(rec.PASS_TO_PASS) && rec.PASS_TO_PASS.length > 6) {{
+      const totalP2p = rec.PASS_TO_PASS.length;
+      rec.PASS_TO_PASS = rec.PASS_TO_PASS.slice(0, 4).concat(["... (" + (totalP2p - 4) + " more Click regression tests; check 'Show all' above or download full file)"]);
+    }}
+    if (preEl) preEl.textContent = JSON.stringify(rec, null, 2);
+  }}
+
+  function openManifestModal() {{
+    renderManifestPreview();
+    const el = document.getElementById("manifest-modal");
+    if (el) el.classList.add("open");
+  }}
+
+  function closeManifestModal() {{
+    const el = document.getElementById("manifest-modal");
+    if (el) el.classList.remove("open");
+  }}
+
+  function initManifestModal() {{
+    const modal = document.getElementById("manifest-modal");
+    if (!modal) return;
+    modal.addEventListener("click", function(ev) {{
+      if (ev.target === modal) closeManifestModal();
+    }});
+    const closeBtn = document.getElementById("manifest-modal-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeManifestModal);
+    const dlJsonl = document.getElementById("btn-dl-manifest-jsonl");
+    if (dlJsonl) dlJsonl.addEventListener("click", function() {{ downloadSwebenchManifest("jsonl"); }});
+    const dlJson = document.getElementById("btn-dl-manifest-json");
+    if (dlJson) dlJson.addEventListener("click", function() {{ downloadSwebenchManifest("json"); }});
+    const dlTxt = document.getElementById("btn-dl-manifest-txt");
+    if (dlTxt) dlTxt.addEventListener("click", function() {{ downloadSwebenchManifest("txt"); }});
+    const copyBtn = document.getElementById("btn-copy-manifest-preview");
+    if (copyBtn) copyBtn.addEventListener("click", function() {{
+      const pre = document.getElementById("manifest-preview-code");
+      if (pre) copyText(pre.textContent, copyBtn);
+    }});
+    const fullCheck = document.getElementById("manifest-full-p2p");
+    if (fullCheck) fullCheck.addEventListener("change", renderManifestPreview);
   }}
 
   function formatTrustCardPlainText(task) {{
@@ -2292,6 +2470,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       if (ev.key === "Escape") {{
         closeInfoPopover();
         closeDemoModal();
+        closeManifestModal();
       }}
     }});
     document.addEventListener("mousemove", function(ev) {{
@@ -2621,7 +2800,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<p>Kiln generates coding tasks for AI agents, then tries to break each one.<br>' +
         '<span>' + esc(c.total_candidates) + ' candidates in, ' + esc(c.selected) + ' survive. Here&rsquo;s the proof.</span></p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="btn btn-amber" id="btn-download-manifest">Download SWE-bench Manifest (.jsonl) &#8595;</button>' +
+          '<button class="btn btn-amber" id="btn-preview-manifest">Preview &amp; Download SWE-bench Manifest</button>' +
           '<button class="btn btn-soft" id="btn-jump-criteria">Criteria &rarr; Evidence</button>' +
         '</div>' +
       '</div>' +
@@ -2681,8 +2860,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         renderOverview();
       }});
     }});
-    const dlBtn = document.getElementById("btn-download-manifest");
-    if (dlBtn) dlBtn.addEventListener("click", downloadSwebenchManifest);
+    const dlBtn = document.getElementById("btn-preview-manifest");
+    if (dlBtn) dlBtn.addEventListener("click", openManifestModal);
     const crBtn = document.getElementById("btn-jump-criteria");
     if (crBtn) crBtn.addEventListener("click", function() {{ switchTab("criteria"); window.scrollTo({{ top: 0, behavior: "smooth" }}); }});
   }}
@@ -3191,10 +3370,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         title: "5. Offline Reproducibility & Dataset Delivery",
-        summary: "Zero-API-key Docker replay (Quick ~5m, Full 50-candidate ~30m), " + (econ.calls_per_selected_task || 28.8) + " LLM calls/selected task (" + (econ.selected_yield_pct || 10) + "% yield), 28+ unit tests, and standard SWE-bench JSONL manifest export.",
+        summary: "Zero-API-key Docker replay (Quick ~5m, Full 50-candidate ~30m), " + (econ.calls_per_selected_task || 28.8) + " LLM calls/selected task (" + (econ.selected_yield_pct || 10) + "% yield), 30+ unit tests, and standard SWE-bench manifest (preview in-browser or export .jsonl / .json / .txt).",
         links: [
-          {{ label: "Copy Replay Commands \u2192", tab: "reproduce" }},
-          {{ label: "Download manifest.jsonl \u2193", action: "manifest" }}
+          {{ label: "Preview Manifest", action: "manifest-preview" }},
+          {{ label: "Download .json \u2193", action: "manifest-json" }},
+          {{ label: "Download .jsonl \u2193", action: "manifest-jsonl" }},
+          {{ label: "Copy Replay Commands \u2192", tab: "reproduce" }}
         ]
       }}
     ];
@@ -3207,7 +3388,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="criteria-grid">' +
           cards.map(function(card) {{
             const btns = card.links.map(function(l) {{
-              if (l.action === "manifest") return '<button type="button" class="btn btn-amber" data-cr-manifest="1">' + esc(l.label) + '</button>';
+              if (l.action === "manifest-preview") return '<button type="button" class="btn btn-amber" data-cr-manifest="preview">' + esc(l.label) + '</button>';
+              if (l.action === "manifest-json") return '<button type="button" class="btn btn-soft" data-cr-manifest="json">' + esc(l.label) + '</button>';
+              if (l.action === "manifest-jsonl") return '<button type="button" class="btn btn-soft" data-cr-manifest="jsonl">' + esc(l.label) + '</button>';
               return '<button type="button" class="btn btn-soft" data-cr-tab="' + esc(l.tab) + '" data-cr-qtab="' + esc(l.qtab || "") + '">' + esc(l.label) + '</button>';
             }}).join("");
             return '<div class="criteria-card"><div><h3>' + esc(card.title) + '</h3><p style="margin-top:8px">' + esc(card.summary) + '</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + btns + '</div></div>';
@@ -3224,7 +3407,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }});
     }});
     el.querySelectorAll("[data-cr-manifest]").forEach(function(b) {{
-      b.addEventListener("click", downloadSwebenchManifest);
+      b.addEventListener("click", function() {{
+        const mode = b.getAttribute("data-cr-manifest");
+        if (mode === "preview") openManifestModal();
+        else downloadSwebenchManifest(mode);
+      }});
     }});
   }}
 
@@ -4072,6 +4259,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   renderFaq();
   renderLive();
   setupDemoWidget();
+  initManifestModal();
   setupAskKiln();
   setupGlobalPopoversAndTips();
   switchTab("overview", true);
