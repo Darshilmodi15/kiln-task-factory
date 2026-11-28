@@ -31,11 +31,12 @@ def _read_json(path: Path) -> Any:
 
 
 def _load_logo_data_uri(root: Path) -> str | None:
-    logo_path = root / "assets" / "kiln-logo-with-name.png"
-    if not logo_path.is_file():
-        return None
-    encoded = base64.b64encode(logo_path.read_bytes()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
+    for name in ("kiln-logo-with-name.png", "kiln-logo.png"):
+        logo_path = root / "assets" / name
+        if logo_path.is_file():
+            encoded = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+            return f"data:image/png;base64,{encoded}"
+    return None
 
 
 def _load_task_artifacts(task_id: str, cfg: Config) -> dict[str, Any]:
