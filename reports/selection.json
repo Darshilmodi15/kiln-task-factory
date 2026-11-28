@@ -8,7 +8,7 @@
     "rejected": 43,
     "selected": 5,
     "reserve": 2,
-    "selected_spec_passed": 4,
+    "selected_spec_passed": 5,
     "distinct_modules_selected": 5,
     "distinct_behaviors_selected": 5
   },
@@ -841,6 +841,384 @@
       ]
     },
     {
+      "task_id": "click-decorators-group-callback-order",
+      "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "medium",
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order",
+      "fail_to_pass_count": 5,
+      "pass_to_pass_count": 2435,
+      "accepted": true,
+      "rejection_gate": null,
+      "rejection_reason": null,
+      "mutation_score": 0.875,
+      "mutation_killed": 14,
+      "mutation_total": 16,
+      "name_audit_passed": true,
+      "repairs_count": 2,
+      "repairs": [
+        {
+          "task_id": "click-decorators-group-callback-order",
+          "attempt": 1,
+          "repaired_at": "2026-11-28T08:08:50.354412+00:00",
+          "trigger_reason": "spec_check: FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3-flash-preview) scored 0.8 (f2p=4/5, p2p_failed=0)",
+          "missing_identifiers": [],
+          "changed": true,
+          "diff": "--- click-decorators-group-callback-order/instruction.md (before repair #1)\n+++ click-decorators-group-callback-order/instruction.md (after repair #1)\n@@ -1,86 +1,41 @@\n-Implement the `invoke_without_command_order` parameter on `click.group` and `click.Group` to control whether a group callback runs before or after subcommand execution when `invoke_without_command=True`.\n+===INSTRUCTION@@\n+Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution (or when `invoke_without_command` is active).\n \n-### Requirements & Behavior:\n-1. **`click.Group.__init__`**:\n-   - Add parameter `invoke_without_command_order: str = \"before\"`.\n-   - If `invoke_without_command_order` is not one of `\"before\"` or `\"after\"`, raise a `ValueError`.\n-   - Store `self.invoke_without_command_order = invoke_without_command_order`.\n+### Detailed Requirements & API Specification\n \n-2. **`click.group` decorator**:\n-   - Add parameter `invoke_without_command_order: str = \"before\"` (passed along via `**attrs` to `Group`).\n+1. **`click.Group.__init__`** (`src/click/core.py`):\n+   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` signature.\n+   - If `invoke_without_command_order` is not one of `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`), raise a `ValueError`.\n+   - Store the value on `self.invoke_without_command_order`.\n \n-3. **Execution Order (`Group.invoke`)**:\n-   - When `invoke_without_command=False` (or when a subcommand is provided and executed normally), `Group.invoke` behaves as before (group callback runs first via `super().invoke(ctx)`, then subcommand).\n-   - When `invoke_without_command=True` and no subcommand is given:\n-     - If `invoke_without_command_order == \"before\"`, the group callback runs first, then the result callback.\n-     - If `invoke_without_command_order == \"after\"`, the group callback runs *after* subcommand parsing/dispatch logic completes (in this case, since no subcommand was given, execution of the group callback happens after the check for missing commands/subcommands, replacing or happening when the group callback would have executed). Specifically, when `invoke_without_command=True` and no subcommand is given with `invoke_without_command_order=\"after\"`:\n-       - The group parses options/args (`super().invoke(ctx)`).\n-       - Since no subcommand is provided, instead of running the group callback before, it skips subcommand invocation and executes the group callback *after* (or rather, the group callback is invoked after the invocation flow determines no subcommand is present, or equivalently: `super().invoke(ctx)` executes the callback, so we can adjust how `invoke()` handles `invoke_without_command`).\n-       - Let's make sure the exact semantics for `invoke_without_command_order`:\n-         - `\"before\"` (default): group callback runs when `super().invoke(ctx)` is called inside the `if not ctx._protected_args:` block.\n-         - `\"after\"`: when `invoke_without_command` is active and no subcommand is given, `super().invoke(ctx)` (which runs the group callback) should be invoked *after* checking/handling the missing command or at the end of the invocation flow when no subcommand is present.\n-         - Wait, let's look at how `Group.invoke` currently handles `invoke_without_command`:\n-           ```python\n-           if not ctx._protected_args:\n-               if self.invoke_without_command:\n-                   with ctx:\n-                       rv = super().invoke(ctx)\n-                       return _process_result([] if self.chain else rv)\n-               ctx.fail(_(\"Missing command.\"))\n-           ```\n-           If `invoke_without_command_order == \"after\"` and `not ctx._protected_args`:\n-           - When should the group callback run? After subcommand completion! But when no subcommand is given, what does \"after subcommand completes successfully\" mean? It means the group options parse successfully, and instead of running the group callback before any subcommand attempt, it runs as the terminal action (or after the check). Wait, if `invoke_without_command_order == \"after\"`, when a subcommand *is* given, does the group callback run after the subcommand?\n-           - Let's check Click's standard behavior: normally when a subcommand *is* given, `super().invoke(ctx)` runs the group callback (which parses group options), and then the subcommand runs. When `invoke_without_command` is True and no subcommand is given, `super().invoke(ctx)` runs the group callback.\n-           - Therefore:\n-             - With `invoke_without_command_order=\"before\"` (default): group callback runs *before* subcommand execution (or when invoked without command, runs before result processing).\n-             - With `invoke_without_command_order=\"after\"`: when a subcommand is executed, does the group callback run *after* the subcommand? Or does `invoke_without_command_order` specifically apply when `invoke_without_command=True`?\n-             - The proposal title & summary state:\n-               - Title: `Add invoke_without_command_order configuration decorator parameter for group callbacks`\n-               - Summary: `Allows group decorators to specify whether a group callback runs before or after subcommand execution when invoke_without_command is active.`\n-               - Edge cases:\n-                 - `invoke_without_command='before'` executes group callback prior to subcommand dispatch (default)\n-                 - `invoke_without_command='after'` executes group callback after subcommand completes successfully\n-                 - Invalid order strings raise a ValueError during group construction\n-           - Wait! Read that edge case carefully:\n-             - `\"invoke_without_command='after' executes group callback after subcommand completes successfully\"` (Wait, or when `invoke_without_command` is active and subcommand runs, or when invoked without command? Wait, when `invoke_without_command` is active, if a subcommand *is* given, does the group callback run after the subcommand? Or when no subcommand is given with `invoke_without_command=True`, does it run after? Wait, let's re-read: \"Allows group decorators to specify whether a group callback runs before or after subcommand execution when invoke_without_command is active.\")\n-             - Let's support both scenarios gracefully:\n-               - When a subcommand is executed while `invoke_without_command=True`: normally the group callback (`super().invoke(ctx)`) runs *before* the subcommand. With `invoke_without_command_order='after'`, the group callback runs *after* the subcommand completes successfully!\n-               - When no subcommand is given and `invoke_without_command=True`:\n-                 - If `invoke_without_command_order='before'`, group callback runs at the start.\n-                 - If `invoke_without_command_order='after'`, group callback runs after (which is the main action when no subcommand is given).\n-               - Let's check how `Group.invoke` runs:\n-                 - If a subcommand is run:\n-                   ```python\n-                   with ctx:\n-                       cmd_name, cmd, args = self.resolve_command(ctx, args)\n-                       assert cmd is not None\n-                       ctx.invoked_subcommand = cmd_name\n-                       if self.invoke_without_command and self.invoke_without_command_order == \"after\":\n-                           sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)\n-                           with sub_ctx:\n-                               sub_rv = sub_ctx.command.invoke(sub_ctx)\n-                           rv = super().invoke(ctx)\n-                           return _process_result(rv)\n-                       else:\n-                           super().invoke(ctx)\n-                           sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)\n-                           with sub_ctx:\n-                               return _process_result(sub_ctx.command.invoke(sub_ctx))\n-                   ```\n-                 - What about chain mode with `invoke_without_command_order == \"after\"`?\n-                   If `self.chain` and `invoke_without_command` and `invoke_without_command_order == \"after\"` and subcommands are executed: run subcommands first, then `super().invoke(ctx)`. If no subcommands are given (i.e. `not args`), `super().invoke(ctx)` runs.\n-                 - What if no subcommand is given and `invoke_without_command=True`?\n-                   If `invoke_without_command_order == \"before\"`, `super().invoke(ctx)` runs first, then `_process_result(rv)`.\n-                   If `invoke_without_command_order == \"after\"`, `super().invoke(ctx)` runs, and since no subcommand ran, it executes `super().invoke(ctx)` (which is the group callback).\n+2. **`click.group` Decorator** (`src/click/core.py` or wherever `group` is defined):\n+   - Ensure the `group` decorator accepts `invoke_without_command_order: str = \"before\"` and passes it along via `**attrs` to the `Group` class constructor.\n \n-### Examples:\n+3. **Execution Flow and Ordering (`Group.invoke`)**:\n+   - **Non-chain mode with a subcommand**:\n+     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"`, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed is the subcommand's return value (or handled appropriately).\n+     - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n+   - **Chain mode (`chain=True`)**:\n+     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first, and then the group callback (`super().invoke(ctx)`) runs after the chain of subcommands completes.\n+     - If no subcommands are provided in chain mode, execution falls back appropriately.\n+\n+### Examples\n+\n ```python\n+import click\n+\n @click.group(invoke_without_command=True, invoke_without_command_order=\"after\")\n @click.pass_context\n def cli(ctx):\n-    click.echo(\"group callback\")\n+    click.echo(\"Group callback\")\n \n @cli.command()\n def sub():\n-    click.echo(\"sub command\")\n+    click.echo(\"Subcommand\")\n+\n+if __name__ == \"__main__\":\n+    cli()\n ```\n+\n+*Note:* Do not add new top-level standard library imports to `src/click/*.py` if lazy imports or existing modules suffice.\n+===END===\n",
+          "solver_reward_before": 0.8,
+          "solver_reward_after": 0.8,
+          "solver_class_after": "edits_applied_tests_failed",
+          "name_audit_after_passed": true
+        },
+        {
+          "task_id": "click-decorators-group-callback-order",
+          "attempt": 2,
+          "repaired_at": "2026-11-28T08:09:02.436784+00:00",
+          "trigger_reason": "spec_check: FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3-flash-preview) scored 0.8 (f2p=4/5, p2p_failed=0)",
+          "missing_identifiers": [],
+          "changed": true,
+          "diff": "--- click-decorators-group-callback-order/instruction.md (before repair #2)\n+++ click-decorators-group-callback-order/instruction.md (after repair #2)\n@@ -1,23 +1,23 @@\n-===INSTRUCTION@@\n-Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution (or when `invoke_without_command` is active).\n+===INSTRUCTION\n+Implement the `invoke_without_command_order` parameter on `click.Group` and the `click.group` decorator to control whether a group callback runs before or after subcommand execution when `invoke_without_command` is enabled.\n \n ### Detailed Requirements & API Specification\n \n 1. **`click.Group.__init__`** (`src/click/core.py`):\n-   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` signature.\n-   - If `invoke_without_command_order` is not one of `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`), raise a `ValueError`.\n+   - Add parameter `invoke_without_command_order: str = \"before\"` to the `Group.__init__` method signature.\n+   - Validate that `invoke_without_command_order` is either `\"before\"` or `\"after\"` (case-sensitive check against `{\"before\", \"after\"}`). If an invalid value is provided, raise a `ValueError` (with message `\"invoke_without_command_order must be 'before' or 'after'.\"`).\n    - Store the value on `self.invoke_without_command_order`.\n \n-2. **`click.group` Decorator** (`src/click/core.py` or wherever `group` is defined):\n-   - Ensure the `group` decorator accepts `invoke_without_command_order: str = \"before\"` and passes it along via `**attrs` to the `Group` class constructor.\n+2. **`click.group` Decorator** (`src/click/core.py`):\n+   - Ensure the `group` decorator (which accepts class/constructor kwargs or uses `cls=Group`) passes `invoke_without_command_order` through via `**attrs` to the `Group` constructor.\n \n 3. **Execution Flow and Ordering (`Group.invoke`)**:\n-   - **Non-chain mode with a subcommand**:\n-     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"`, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed is the subcommand's return value (or handled appropriately).\n+   - **Non-chain mode (`chain=False`) with a subcommand**:\n+     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and a subcommand is invoked, the subcommand runs *first*, and the group callback (`super().invoke(ctx)`) runs *after* the subcommand completes successfully. The return value processed and returned is the subcommand's return value.\n      - Otherwise (default `\"before\"` or when `invoke_without_command=False`), the group callback runs before the subcommand.\n    - **Chain mode (`chain=True`)**:\n-     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first, and then the group callback (`super().invoke(ctx)`) runs after the chain of subcommands completes.\n-     - If no subcommands are provided in chain mode, execution falls back appropriately.\n+     - When `invoke_without_command=True` and `invoke_without_command_order=\"after\"` and subcommands are provided, all subcommands execute first within the context block, and then the group callback (`super().invoke(ctx)`) runs *after* the chain of subcommands completes.\n+     - Otherwise, the group callback runs before the chain of subcommands.\n \n ### Examples\n \n",
+          "solver_reward_before": 0.8,
+          "solver_reward_after": 1.0,
+          "solver_class_after": "passed",
+          "name_audit_after_passed": true
+        }
+      ],
+      "spec_flagged": false,
+      "solver_reward": 1.0,
+      "solver_classification": "passed",
+      "harness_retry_count": 0,
+      "validated_at": "2026-11-28T08:09:13.528937+00:00",
+      "gates": [
+        {
+          "gate": "nop_oracle",
+          "passed": true,
+          "reason": "nop=0.0, oracle=1.0 (reused)",
+          "flagged": false,
+          "details": {
+            "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop --no-delete -y",
+            "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle --no-delete -y",
+            "nop_rewards": [
+              0.0
+            ],
+            "oracle_rewards": [
+              1.0
+            ],
+            "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop",
+            "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle",
+            "nop_grade": {
+              "reward": 0.0,
+              "fail_to_pass": {
+                "total": 5,
+                "passed": 0,
+                "failed": [
+                  "tests/test_feature_click_decorators_group_callback_order.py::test_chain_group_callback_order_after",
+                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after",
+                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after_without_command",
+                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_invalid",
+                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_decorator_accepts_order"
+                ]
+              },
+              "pass_to_pass": {
+                "total": 2435,
+                "failed": []
+              }
+            },
+            "oracle_grade": {
+              "reward": 1.0,
+              "fail_to_pass": {
+                "total": 5,
+                "passed": 5,
+                "failed": []
+              },
+              "pass_to_pass": {
+                "total": 2435,
+                "failed": []
+              }
+            },
+            "exceptions": []
+          }
+        },
+        {
+          "gate": "flake",
+          "passed": true,
+          "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
+          "flagged": false,
+          "details": {
+            "runs": 3,
+            "nop_rewards": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "oracle_rewards": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "gate": "mutation",
+          "passed": true,
+          "reason": "mutation_score=0.88 (14/16 killed; min_score=0.70, min_mutants=8)",
+          "flagged": false,
+          "details": {
+            "total_mutants": 16,
+            "killed": 14,
+            "survived": 2,
+            "mutation_score": 0.875,
+            "min_mutants": 8,
+            "min_score": 0.7,
+            "touched_lines": {
+              "src/click/core.py": [
+                1726,
+                1738,
+                1755,
+                1756,
+                1757,
+                1763,
+                2057,
+                2058,
+                2059,
+                2060,
+                2061,
+                2062,
+                2063,
+                2064,
+                2065,
+                2066,
+                2067,
+                2076,
+                2077,
+                2100,
+                2101,
+                2102,
+                2103
+              ]
+            },
+            "results": [
+              {
+                "id": 1,
+                "file": "src/click/core.py",
+                "line": 1738,
+                "kind": "mutate_str",
+                "description": "mutate str 'before' -> ''",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 2,
+                "file": "src/click/core.py",
+                "line": 1755,
+                "kind": "flip_compare",
+                "description": "flip `not in` -> `in`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 3,
+                "file": "src/click/core.py",
+                "line": 1755,
+                "kind": "invert_if",
+                "description": "invert `if invoke_without_command_order not in {\"be`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 4,
+                "file": "src/click/core.py",
+                "line": 1756,
+                "kind": "drop_raise",
+                "description": "suppress `raise` on L1756",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 5,
+                "file": "src/click/core.py",
+                "line": 1763,
+                "kind": "drop_stmt",
+                "description": "drop `self.invoke_without_command_order = invoke_wi`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 6,
+                "file": "src/click/core.py",
+                "line": 2057,
+                "kind": "flip_boolop",
+                "description": "flip `and` -> `or`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 7,
+                "file": "src/click/core.py",
+                "line": 2057,
+                "kind": "flip_compare",
+                "description": "flip `==` -> `!=`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 8,
+                "file": "src/click/core.py",
+                "line": 2057,
+                "kind": "invert_if",
+                "description": "invert `if self.invoke_without_command and self.inv`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 9,
+                "file": "src/click/core.py",
+                "line": 2058,
+                "kind": "drop_stmt",
+                "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 10,
+                "file": "src/click/core.py",
+                "line": 2060,
+                "kind": "drop_stmt",
+                "description": "drop `sub_rv = sub_ctx.command.invoke(sub_ctx)`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 11,
+                "file": "src/click/core.py",
+                "line": 2061,
+                "kind": "drop_stmt",
+                "description": "drop `rv = super().invoke(ctx)`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 12,
+                "file": "src/click/core.py",
+                "line": 2062,
+                "kind": "return_none",
+                "description": "replace return value with None",
+                "killed": false,
+                "status": "survived"
+              },
+              {
+                "id": 13,
+                "file": "src/click/core.py",
+                "line": 2064,
+                "kind": "drop_stmt",
+                "description": "drop `super().invoke(ctx)`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 14,
+                "file": "src/click/core.py",
+                "line": 2065,
+                "kind": "drop_stmt",
+                "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 15,
+                "file": "src/click/core.py",
+                "line": 2067,
+                "kind": "return_none",
+                "description": "replace return value with None",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 16,
+                "file": "src/click/core.py",
+                "line": 2076,
+                "kind": "flip_boolop",
+                "description": "flip `and` -> `or`",
+                "killed": false,
+                "status": "survived"
+              }
+            ]
+          }
+        },
+        {
+          "gate": "novelty",
+          "passed": true,
+          "reason": "0/5 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+          "flagged": false,
+          "details": {
+            "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+            "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+            "upstream_ahead_of_base": true,
+            "fail_to_pass_total": 5,
+            "passed_on_upstream": 0,
+            "passed_tests": [],
+            "semantic_check": {
+              "passed": true,
+              "reason": "no semantic overlap with existing Click public API",
+              "semantic_overlaps": [],
+              "symbol_collisions": []
+            }
+          }
+        },
+        {
+          "gate": "name_audit",
+          "passed": true,
+          "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+          "flagged": false,
+          "details": {
+            "passed": true,
+            "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+            "new_public_identifiers": [
+              "invoke_without_command_order"
+            ],
+            "checked_identifiers": [
+              "invoke_without_command_order"
+            ],
+            "missing_identifiers": []
+          }
+        },
+        {
+          "gate": "spec_check",
+          "passed": true,
+          "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+          "flagged": false,
+          "details": {
+            "solver_provider": "gemini",
+            "solver_model": "gemini-3-flash-preview",
+            "files_shown": [
+              "src/click/core.py",
+              "src/click/decorators.py"
+            ],
+            "solver_reward": 1.0,
+            "flagged": false,
+            "failure_classification": "passed",
+            "harness_retry_count": 0,
+            "harness_retries": [],
+            "grade": {
+              "reward": 1.0,
+              "fail_to_pass": {
+                "total": 5,
+                "passed": 5,
+                "failed": []
+              },
+              "pass_to_pass": {
+                "total": 2435,
+                "failed": []
+              }
+            },
+            "solver_notes": "Implemented `invoke_without_command_order` in `click.Group` and the `click.group` decorator. This parameter allows controlling whether the group callback runs before or after subcommands when `invoke_without_command=True`.\n\n- Added `invoke_without_command_order` to `Group.__init__` with validation.\n",
+            "repairs_applied": 2
+          }
+        }
+      ]
+    },
+    {
       "task_id": "click-termui-input-validator-retry",
       "title": "Add max attempts and retry predicate to prompt",
       "module": "termui",
@@ -1197,657 +1575,6 @@
       ]
     },
     {
-      "task_id": "click-commands-group-fallback-handler",
-      "title": "Add fallback command handler for unknown subcommands",
-      "module": "commands",
-      "behavior_type": "command-dispatch-hook",
-      "difficulty": "medium",
-      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler",
-      "fail_to_pass_count": 6,
-      "pass_to_pass_count": 2434,
-      "accepted": true,
-      "rejection_gate": null,
-      "rejection_reason": null,
-      "mutation_score": 0.8333,
-      "mutation_killed": 10,
-      "mutation_total": 12,
-      "name_audit_passed": true,
-      "repairs_count": 0,
-      "repairs": [],
-      "spec_flagged": false,
-      "solver_reward": 1.0,
-      "solver_classification": "passed",
-      "harness_retry_count": 0,
-      "validated_at": "2026-11-28T05:53:36.370723+00:00",
-      "gates": [
-        {
-          "gate": "nop_oracle",
-          "passed": true,
-          "reason": "nop=0.0, oracle=1.0 (reused) (reused)",
-          "flagged": false,
-          "details": {
-            "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop --no-delete -y",
-            "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle --no-delete -y",
-            "nop_rewards": [
-              0.0
-            ],
-            "oracle_rewards": [
-              1.0
-            ],
-            "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop",
-            "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle",
-            "nop_grade": {
-              "reward": 0.0,
-              "fail_to_pass": {
-                "total": 6,
-                "passed": 0,
-                "failed": [
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_options_help",
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_registered_commands",
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_invoked",
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_receives_context_and_tokens",
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_resilient_parsing",
-                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_with_result_callback"
-                ]
-              },
-              "pass_to_pass": {
-                "total": 2434,
-                "failed": []
-              }
-            },
-            "oracle_grade": {
-              "reward": 1.0,
-              "fail_to_pass": {
-                "total": 6,
-                "passed": 6,
-                "failed": []
-              },
-              "pass_to_pass": {
-                "total": 2434,
-                "failed": []
-              }
-            },
-            "exceptions": []
-          }
-        },
-        {
-          "gate": "flake",
-          "passed": true,
-          "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused) (reused)",
-          "flagged": false,
-          "details": {
-            "runs": 3,
-            "nop_rewards": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "oracle_rewards": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "gate": "mutation",
-          "passed": true,
-          "reason": "mutation_score=0.83 (10/12 killed; min_score=0.70, min_mutants=8)",
-          "flagged": false,
-          "details": {
-            "total_mutants": 12,
-            "killed": 10,
-            "survived": 2,
-            "mutation_score": 0.8333,
-            "min_mutants": 8,
-            "min_score": 0.7,
-            "touched_lines": {
-              "src/click/core.py": [
-                1729,
-                1742,
-                1746,
-                2052,
-                2053,
-                2054,
-                2055,
-                2056,
-                2119,
-                2120
-              ]
-            },
-            "results": [
-              {
-                "id": 1,
-                "file": "src/click/core.py",
-                "line": 1746,
-                "kind": "drop_stmt",
-                "description": "drop `self.fallback_command = fallback_command`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 2,
-                "file": "src/click/core.py",
-                "line": 2052,
-                "kind": "invert_if",
-                "description": "invert `if cmd is None`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 3,
-                "file": "src/click/core.py",
-                "line": 2052,
-                "kind": "flip_compare",
-                "description": "flip `is` -> `is not`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 4,
-                "file": "src/click/core.py",
-                "line": 2053,
-                "kind": "invert_if",
-                "description": "invert `if self.fallback_command is not None`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 5,
-                "file": "src/click/core.py",
-                "line": 2053,
-                "kind": "flip_compare",
-                "description": "flip `is not` -> `is`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 6,
-                "file": "src/click/core.py",
-                "line": 2054,
-                "kind": "drop_stmt",
-                "description": "drop `ctx.invoked_subcommand = cmd_name`",
-                "killed": false,
-                "status": "survived"
-              },
-              {
-                "id": 7,
-                "file": "src/click/core.py",
-                "line": 2055,
-                "kind": "drop_stmt",
-                "description": "drop `super().invoke(ctx)`",
-                "killed": false,
-                "status": "survived"
-              },
-              {
-                "id": 8,
-                "file": "src/click/core.py",
-                "line": 2056,
-                "kind": "return_none",
-                "description": "replace return value with None",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 9,
-                "file": "src/click/core.py",
-                "line": 2119,
-                "kind": "invert_if",
-                "description": "invert `if self.fallback_command is not None`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 10,
-                "file": "src/click/core.py",
-                "line": 2119,
-                "kind": "flip_compare",
-                "description": "flip `is not` -> `is`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 11,
-                "file": "src/click/core.py",
-                "line": 2120,
-                "kind": "return_none",
-                "description": "replace return value with None",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 12,
-                "file": "src/click/core.py",
-                "line": 2120,
-                "kind": "nudge_int",
-                "description": "change int `1` -> `0`",
-                "killed": true,
-                "status": "killed"
-              }
-            ]
-          }
-        },
-        {
-          "gate": "novelty",
-          "passed": true,
-          "reason": "0/6 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
-          "flagged": false,
-          "details": {
-            "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-            "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
-            "upstream_ahead_of_base": true,
-            "fail_to_pass_total": 6,
-            "passed_on_upstream": 0,
-            "passed_tests": [],
-            "semantic_check": {
-              "passed": true,
-              "reason": "no semantic overlap with existing Click public API",
-              "semantic_overlaps": [],
-              "symbol_collisions": []
-            }
-          }
-        },
-        {
-          "gate": "name_audit",
-          "passed": true,
-          "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
-          "flagged": false,
-          "details": {
-            "passed": true,
-            "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
-            "new_public_identifiers": [
-              "fallback_command"
-            ],
-            "checked_identifiers": [
-              "fallback_command"
-            ],
-            "missing_identifiers": []
-          }
-        },
-        {
-          "gate": "spec_check",
-          "passed": true,
-          "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
-          "flagged": false,
-          "details": {
-            "solver_provider": "gemini",
-            "solver_model": "gemini-3-flash-preview",
-            "files_shown": [
-              "src/click/core.py"
-            ],
-            "solver_reward": 1.0,
-            "flagged": false,
-            "failure_classification": "passed",
-            "harness_retry_count": 0,
-            "harness_retries": [],
-            "grade": {
-              "reward": 1.0,
-              "fail_to_pass": {
-                "total": 6,
-                "passed": 6,
-                "failed": []
-              },
-              "pass_to_pass": {
-                "total": 2434,
-                "failed": []
-              }
-            },
-            "solver_notes": "Implemented `fallback_command` in `click.Group`. This allows a group to handle unknown subcommands by delegating to a provided callback instead of raising `NoSuchCommand`.\n\n- Updated `Group.__init__` to accept and store `fallback_command`.\n- Modified `Group.resolve_command` to return `(None, None, a",
-            "repairs_applied": 0
-          }
-        }
-      ]
-    },
-    {
-      "task_id": "click-decorators-group-callback-order",
-      "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
-      "module": "decorators",
-      "behavior_type": "decorator-composition",
-      "difficulty": "medium",
-      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order",
-      "fail_to_pass_count": 5,
-      "pass_to_pass_count": 2435,
-      "accepted": true,
-      "rejection_gate": null,
-      "rejection_reason": null,
-      "mutation_score": 0.875,
-      "mutation_killed": 14,
-      "mutation_total": 16,
-      "name_audit_passed": true,
-      "repairs_count": 0,
-      "repairs": [],
-      "spec_flagged": true,
-      "solver_reward": 0.0,
-      "solver_classification": "edits_not_applied",
-      "harness_retry_count": 2,
-      "validated_at": "2026-11-28T05:56:04.788611+00:00",
-      "gates": [
-        {
-          "gate": "nop_oracle",
-          "passed": true,
-          "reason": "nop=0.0, oracle=1.0 (reused)",
-          "flagged": false,
-          "details": {
-            "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop --no-delete -y",
-            "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-decorators-group-callback-order -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle --no-delete -y",
-            "nop_rewards": [
-              0.0
-            ],
-            "oracle_rewards": [
-              1.0
-            ],
-            "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__nop",
-            "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-decorators-group-callback-order__oracle",
-            "nop_grade": {
-              "reward": 0.0,
-              "fail_to_pass": {
-                "total": 5,
-                "passed": 0,
-                "failed": [
-                  "tests/test_feature_click_decorators_group_callback_order.py::test_chain_group_callback_order_after",
-                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after",
-                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_after_without_command",
-                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_callback_order_invalid",
-                  "tests/test_feature_click_decorators_group_callback_order.py::test_group_decorator_accepts_order"
-                ]
-              },
-              "pass_to_pass": {
-                "total": 2435,
-                "failed": []
-              }
-            },
-            "oracle_grade": {
-              "reward": 1.0,
-              "fail_to_pass": {
-                "total": 5,
-                "passed": 5,
-                "failed": []
-              },
-              "pass_to_pass": {
-                "total": 2435,
-                "failed": []
-              }
-            },
-            "exceptions": []
-          }
-        },
-        {
-          "gate": "flake",
-          "passed": true,
-          "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused)",
-          "flagged": false,
-          "details": {
-            "runs": 3,
-            "nop_rewards": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "oracle_rewards": [
-              1.0,
-              1.0,
-              1.0
-            ]
-          }
-        },
-        {
-          "gate": "mutation",
-          "passed": true,
-          "reason": "mutation_score=0.88 (14/16 killed; min_score=0.70, min_mutants=8)",
-          "flagged": false,
-          "details": {
-            "total_mutants": 16,
-            "killed": 14,
-            "survived": 2,
-            "mutation_score": 0.875,
-            "min_mutants": 8,
-            "min_score": 0.7,
-            "touched_lines": {
-              "src/click/core.py": [
-                1726,
-                1738,
-                1755,
-                1756,
-                1757,
-                1763,
-                2057,
-                2058,
-                2059,
-                2060,
-                2061,
-                2062,
-                2063,
-                2064,
-                2065,
-                2066,
-                2067,
-                2076,
-                2077,
-                2100,
-                2101,
-                2102,
-                2103
-              ]
-            },
-            "results": [
-              {
-                "id": 1,
-                "file": "src/click/core.py",
-                "line": 1738,
-                "kind": "mutate_str",
-                "description": "mutate str 'before' -> ''",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 2,
-                "file": "src/click/core.py",
-                "line": 1755,
-                "kind": "flip_compare",
-                "description": "flip `not in` -> `in`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 3,
-                "file": "src/click/core.py",
-                "line": 1755,
-                "kind": "invert_if",
-                "description": "invert `if invoke_without_command_order not in {\"be`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 4,
-                "file": "src/click/core.py",
-                "line": 1756,
-                "kind": "drop_raise",
-                "description": "suppress `raise` on L1756",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 5,
-                "file": "src/click/core.py",
-                "line": 1763,
-                "kind": "drop_stmt",
-                "description": "drop `self.invoke_without_command_order = invoke_wi`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 6,
-                "file": "src/click/core.py",
-                "line": 2057,
-                "kind": "flip_boolop",
-                "description": "flip `and` -> `or`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 7,
-                "file": "src/click/core.py",
-                "line": 2057,
-                "kind": "flip_compare",
-                "description": "flip `==` -> `!=`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 8,
-                "file": "src/click/core.py",
-                "line": 2057,
-                "kind": "invert_if",
-                "description": "invert `if self.invoke_without_command and self.inv`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 9,
-                "file": "src/click/core.py",
-                "line": 2058,
-                "kind": "drop_stmt",
-                "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 10,
-                "file": "src/click/core.py",
-                "line": 2060,
-                "kind": "drop_stmt",
-                "description": "drop `sub_rv = sub_ctx.command.invoke(sub_ctx)`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 11,
-                "file": "src/click/core.py",
-                "line": 2061,
-                "kind": "drop_stmt",
-                "description": "drop `rv = super().invoke(ctx)`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 12,
-                "file": "src/click/core.py",
-                "line": 2062,
-                "kind": "return_none",
-                "description": "replace return value with None",
-                "killed": false,
-                "status": "survived"
-              },
-              {
-                "id": 13,
-                "file": "src/click/core.py",
-                "line": 2064,
-                "kind": "drop_stmt",
-                "description": "drop `super().invoke(ctx)`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 14,
-                "file": "src/click/core.py",
-                "line": 2065,
-                "kind": "drop_stmt",
-                "description": "drop `sub_ctx = cmd.make_context(cmd_name, args, pa`",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 15,
-                "file": "src/click/core.py",
-                "line": 2067,
-                "kind": "return_none",
-                "description": "replace return value with None",
-                "killed": true,
-                "status": "killed"
-              },
-              {
-                "id": 16,
-                "file": "src/click/core.py",
-                "line": 2076,
-                "kind": "flip_boolop",
-                "description": "flip `and` -> `or`",
-                "killed": false,
-                "status": "survived"
-              }
-            ]
-          }
-        },
-        {
-          "gate": "novelty",
-          "passed": true,
-          "reason": "0/5 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
-          "flagged": false,
-          "details": {
-            "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
-            "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
-            "upstream_ahead_of_base": true,
-            "fail_to_pass_total": 5,
-            "passed_on_upstream": 0,
-            "passed_tests": [],
-            "semantic_check": {
-              "passed": true,
-              "reason": "no semantic overlap with existing Click public API",
-              "semantic_overlaps": [],
-              "symbol_collisions": []
-            }
-          }
-        },
-        {
-          "gate": "name_audit",
-          "passed": true,
-          "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
-          "flagged": false,
-          "details": {
-            "passed": true,
-            "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
-            "new_public_identifiers": [
-              "invoke_without_command_order"
-            ],
-            "checked_identifiers": [
-              "invoke_without_command_order"
-            ],
-            "missing_identifiers": []
-          }
-        },
-        {
-          "gate": "spec_check",
-          "passed": true,
-          "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py",
-          "flagged": true,
-          "details": {
-            "solver_provider": "gemini",
-            "solver_model": "gemini-3-flash-preview",
-            "files_shown": [
-              "src/click/decorators.py"
-            ],
-            "solver_reward": 0.0,
-            "flagged": true,
-            "failure_classification": "edits_not_applied",
-            "harness_retry_count": 2,
-            "harness_retries": [
-              {
-                "retry": 1,
-                "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py"
-              },
-              {
-                "retry": 2,
-                "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py"
-              }
-            ],
-            "error": "solver edits failed to apply: edit #1 target not found verbatim in src/click/core.py",
-            "repairs_applied": 0
-          }
-        }
-      ]
-    }
-  ],
-  "reserve": [
-    {
       "task_id": "click-shell-completion-max-items",
       "title": "Limit completion item count with truncation indicator",
       "module": "shell_completion",
@@ -1865,11 +1592,11 @@
       "name_audit_passed": true,
       "repairs_count": 0,
       "repairs": [],
-      "spec_flagged": true,
-      "solver_reward": 0.0,
-      "solver_classification": "edits_not_applied",
-      "harness_retry_count": 2,
-      "validated_at": "2026-11-28T06:03:19.471167+00:00",
+      "spec_flagged": false,
+      "solver_reward": 1.0,
+      "solver_classification": "passed",
+      "harness_retry_count": 0,
+      "validated_at": "2026-11-28T08:09:23.389948+00:00",
       "gates": [
         {
           "gate": "nop_oracle",
@@ -2173,29 +1900,337 @@
         {
           "gate": "spec_check",
           "passed": true,
-          "reason": "FLAGGED [edits_not_applied]: solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
-          "flagged": true,
+          "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+          "flagged": false,
           "details": {
             "solver_provider": "gemini",
             "solver_model": "gemini-3-flash-preview",
             "files_shown": [
+              "src/click/core.py",
               "src/click/shell_completion.py"
             ],
-            "solver_reward": 0.0,
-            "flagged": true,
-            "failure_classification": "edits_not_applied",
-            "harness_retry_count": 2,
-            "harness_retries": [
+            "solver_reward": 1.0,
+            "flagged": false,
+            "failure_classification": "passed",
+            "harness_retry_count": 0,
+            "harness_retries": [],
+            "grade": {
+              "reward": 1.0,
+              "fail_to_pass": {
+                "total": 5,
+                "passed": 5,
+                "failed": []
+              },
+              "pass_to_pass": {
+                "total": 2434,
+                "failed": []
+              }
+            },
+            "solver_notes": "Implemented `max_completions` support in `ShellComplete.get_completions` and `ShellComplete.complete`. \nWhen `max_completions` is a positive integer and the number of completions exceeds this limit, the list is truncated to `max_completions - 1` items and a special truncation indicator (`...`) is ap",
+            "repairs_applied": 0
+          }
+        }
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "task_id": "click-commands-group-fallback-handler",
+      "title": "Add fallback command handler for unknown subcommands",
+      "module": "commands",
+      "behavior_type": "command-dispatch-hook",
+      "difficulty": "medium",
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler",
+      "fail_to_pass_count": 6,
+      "pass_to_pass_count": 2434,
+      "accepted": true,
+      "rejection_gate": null,
+      "rejection_reason": null,
+      "mutation_score": 0.8333,
+      "mutation_killed": 10,
+      "mutation_total": 12,
+      "name_audit_passed": true,
+      "repairs_count": 0,
+      "repairs": [],
+      "spec_flagged": false,
+      "solver_reward": 1.0,
+      "solver_classification": "passed",
+      "harness_retry_count": 0,
+      "validated_at": "2026-11-28T05:53:36.370723+00:00",
+      "gates": [
+        {
+          "gate": "nop_oracle",
+          "passed": true,
+          "reason": "nop=0.0, oracle=1.0 (reused) (reused)",
+          "flagged": false,
+          "details": {
+            "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop --no-delete -y",
+            "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-commands-group-fallback-handler -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle --no-delete -y",
+            "nop_rewards": [
+              0.0
+            ],
+            "oracle_rewards": [
+              1.0
+            ],
+            "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__nop",
+            "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-commands-group-fallback-handler__oracle",
+            "nop_grade": {
+              "reward": 0.0,
+              "fail_to_pass": {
+                "total": 6,
+                "passed": 0,
+                "failed": [
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_options_help",
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_does_not_intercept_registered_commands",
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_invoked",
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_receives_context_and_tokens",
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_resilient_parsing",
+                  "tests/test_feature_click_commands_group_fallback_handler.py::test_fallback_command_with_result_callback"
+                ]
+              },
+              "pass_to_pass": {
+                "total": 2434,
+                "failed": []
+              }
+            },
+            "oracle_grade": {
+              "reward": 1.0,
+              "fail_to_pass": {
+                "total": 6,
+                "passed": 6,
+                "failed": []
+              },
+              "pass_to_pass": {
+                "total": 2434,
+                "failed": []
+              }
+            },
+            "exceptions": []
+          }
+        },
+        {
+          "gate": "flake",
+          "passed": true,
+          "reason": "3/3 identical (nop=0.0, oracle=1.0) (reused) (reused)",
+          "flagged": false,
+          "details": {
+            "runs": 3,
+            "nop_rewards": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "oracle_rewards": [
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        },
+        {
+          "gate": "mutation",
+          "passed": true,
+          "reason": "mutation_score=0.83 (10/12 killed; min_score=0.70, min_mutants=8)",
+          "flagged": false,
+          "details": {
+            "total_mutants": 12,
+            "killed": 10,
+            "survived": 2,
+            "mutation_score": 0.8333,
+            "min_mutants": 8,
+            "min_score": 0.7,
+            "touched_lines": {
+              "src/click/core.py": [
+                1729,
+                1742,
+                1746,
+                2052,
+                2053,
+                2054,
+                2055,
+                2056,
+                2119,
+                2120
+              ]
+            },
+            "results": [
               {
-                "retry": 1,
-                "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+                "id": 1,
+                "file": "src/click/core.py",
+                "line": 1746,
+                "kind": "drop_stmt",
+                "description": "drop `self.fallback_command = fallback_command`",
+                "killed": true,
+                "status": "killed"
               },
               {
-                "retry": 2,
-                "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+                "id": 2,
+                "file": "src/click/core.py",
+                "line": 2052,
+                "kind": "invert_if",
+                "description": "invert `if cmd is None`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 3,
+                "file": "src/click/core.py",
+                "line": 2052,
+                "kind": "flip_compare",
+                "description": "flip `is` -> `is not`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 4,
+                "file": "src/click/core.py",
+                "line": 2053,
+                "kind": "invert_if",
+                "description": "invert `if self.fallback_command is not None`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 5,
+                "file": "src/click/core.py",
+                "line": 2053,
+                "kind": "flip_compare",
+                "description": "flip `is not` -> `is`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 6,
+                "file": "src/click/core.py",
+                "line": 2054,
+                "kind": "drop_stmt",
+                "description": "drop `ctx.invoked_subcommand = cmd_name`",
+                "killed": false,
+                "status": "survived"
+              },
+              {
+                "id": 7,
+                "file": "src/click/core.py",
+                "line": 2055,
+                "kind": "drop_stmt",
+                "description": "drop `super().invoke(ctx)`",
+                "killed": false,
+                "status": "survived"
+              },
+              {
+                "id": 8,
+                "file": "src/click/core.py",
+                "line": 2056,
+                "kind": "return_none",
+                "description": "replace return value with None",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 9,
+                "file": "src/click/core.py",
+                "line": 2119,
+                "kind": "invert_if",
+                "description": "invert `if self.fallback_command is not None`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 10,
+                "file": "src/click/core.py",
+                "line": 2119,
+                "kind": "flip_compare",
+                "description": "flip `is not` -> `is`",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 11,
+                "file": "src/click/core.py",
+                "line": 2120,
+                "kind": "return_none",
+                "description": "replace return value with None",
+                "killed": true,
+                "status": "killed"
+              },
+              {
+                "id": 12,
+                "file": "src/click/core.py",
+                "line": 2120,
+                "kind": "nudge_int",
+                "description": "change int `1` -> `0`",
+                "killed": true,
+                "status": "killed"
               }
+            ]
+          }
+        },
+        {
+          "gate": "novelty",
+          "passed": true,
+          "reason": "0/6 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+          "flagged": false,
+          "details": {
+            "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+            "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+            "upstream_ahead_of_base": true,
+            "fail_to_pass_total": 6,
+            "passed_on_upstream": 0,
+            "passed_tests": [],
+            "semantic_check": {
+              "passed": true,
+              "reason": "no semantic overlap with existing Click public API",
+              "semantic_overlaps": [],
+              "symbol_collisions": []
+            }
+          }
+        },
+        {
+          "gate": "name_audit",
+          "passed": true,
+          "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+          "flagged": false,
+          "details": {
+            "passed": true,
+            "reason": "all 1 new fail_to_pass identifiers appear in instruction.md",
+            "new_public_identifiers": [
+              "fallback_command"
             ],
-            "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
+            "checked_identifiers": [
+              "fallback_command"
+            ],
+            "missing_identifiers": []
+          }
+        },
+        {
+          "gate": "spec_check",
+          "passed": true,
+          "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+          "flagged": false,
+          "details": {
+            "solver_provider": "gemini",
+            "solver_model": "gemini-3-flash-preview",
+            "files_shown": [
+              "src/click/core.py"
+            ],
+            "solver_reward": 1.0,
+            "flagged": false,
+            "failure_classification": "passed",
+            "harness_retry_count": 0,
+            "harness_retries": [],
+            "grade": {
+              "reward": 1.0,
+              "fail_to_pass": {
+                "total": 6,
+                "passed": 6,
+                "failed": []
+              },
+              "pass_to_pass": {
+                "total": 2434,
+                "failed": []
+              }
+            },
+            "solver_notes": "Implemented `fallback_command` in `click.Group`. This allows a group to handle unknown subcommands by delegating to a provided callback instead of raising `NoSuchCommand`.\n\n- Updated `Group.__init__` to accept and store `fallback_command`.\n- Modified `Group.resolve_command` to return `(None, None, a",
             "repairs_applied": 0
           }
         }
@@ -2536,63 +2571,27 @@
       "title": "Add Custom Matcher Strategy to ShellCompletion",
       "module": "shell_completion",
       "behavior_type": "completion-filter",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_completion_prefix_filter.py::test_shell_complete_substring_matching']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_completion_prefix_filter.py::test_shell_complete_substring_matching']"
     },
     {
       "task_id": "click-confirm-timeout",
       "title": "Add timeout support to confirmation prompts",
       "module": "termui",
       "behavior_type": "prompt-control",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (2 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires', 'tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires_false_default']; patch breaks existing t",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (2 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires', 'tests/test_feature_click_confirm_timeout.py::test_confirm_timeout_expires_false_default']; patch breaks existing t"
     },
     {
       "task_id": "click-context-error-handler-hook",
       "title": "Custom context-level error handler callback hook",
       "module": "context",
       "behavior_type": "context-lifecycle",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #4 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #4 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-context-lifespan-hook",
@@ -2736,147 +2735,63 @@
       "title": "Command Alias Support for Groups",
       "module": "commands",
       "behavior_type": "command-dispatch-hook",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_custom_command_alias.py::test_alias_invoked_subcommand_context', 'tests/test_feature_click_custom_command_alias.py::test_help_does_not_list_aliases_as_separate_commands', 'tests/test_feature_click_custom_command_alias.py::test_shell_",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_custom_command_alias.py::test_alias_invoked_subcommand_context', 'tests/test_feature_click_custom_command_alias.py::test_help_does_not_list_aliases_as_separate_commands', 'tests/test_feature_click_custom_command_alias.py::test_shell_"
     },
     {
       "task_id": "click-decorator-command-group-deprecate",
       "title": "Add deprecation warning support to command and group decorators",
       "module": "decorators",
       "behavior_type": "decorator-composition",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (0 < 4; 6 already passed before patch)",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 6 already passed before patch)"
     },
     {
       "task_id": "click-decorators-command-alias",
       "title": "Add aliases support to command and group decorators",
       "module": "decorators",
       "behavior_type": "decorator-composition",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-decorators-group-command-template",
       "title": "Add default command creation template decorator for groups",
       "module": "decorators",
       "behavior_type": "decorator-composition",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-decorators-pass-config-group",
       "title": "Add pass_config decorator shortcut for accessing group state",
       "module": "decorators",
       "behavior_type": "decorator-composition",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py"
     },
     {
       "task_id": "click-formatter-custom-indent-char",
       "title": "Support custom indentation character in HelpFormatter",
       "module": "formatting",
       "behavior_type": "help-layout-control",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (3 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_formatter_custom_indent_char.py::test_cli_help_with_custom_formatter', 'tests/test_feature_click_formatter_custom_indent_char.py::test_help_formatter_custom_indent_ch",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_formatter_custom_indent_char.py::test_cli_help_with_custom_formatter', 'tests/test_feature_click_formatter_custom_indent_char.py::test_help_formatter_custom_indent_ch"
     },
     {
       "task_id": "click-formatting-custom-box-border",
       "title": "Add boxed section formatting method to HelpFormatter",
       "module": "formatting",
       "behavior_type": "help-layout-control",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_custom_box_border.py::test_click_command_integration_with_box']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_custom_box_border.py::test_click_command_integration_with_box']"
     },
     {
       "task_id": "click-formatting-dl-column-padding",
@@ -3577,42 +3492,18 @@
       "title": "Add visual section divider support to HelpFormatter",
       "module": "formatting",
       "behavior_type": "help-layout-control",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_section_separator.py::test_write_divider_with_indentation']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_formatting_section_separator.py::test_write_divider_with_indentation']"
     },
     {
       "task_id": "click-option-conflict-group",
       "title": "Exclusive Mutually Exclusive Option Group Validation",
       "module": "options",
       "behavior_type": "option-validation-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-options-envvar-delimiter-override",
@@ -3739,147 +3630,63 @@
       "title": "Add show_default_in_help parameter to Option for granular help display control",
       "module": "options",
       "behavior_type": "option-validation-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-options-mutually-exclusive-group",
       "title": "Add mutually exclusive option group validation",
       "module": "options",
       "behavior_type": "option-validation-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "rule violation: instruction.md is too short or empty",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "rule violation: instruction.md is too short or empty"
     },
     {
       "task_id": "click-options-required-if-any",
       "title": "Add required_if_any validation support for Option",
       "module": "options",
       "behavior_type": "option-validation-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_required_if_any.py::test_required_if_any_basic', 'tests/test_feature_click_options_required_if_any.py::test_required_if_any_with_default_dependent']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_required_if_any.py::test_required_if_any_basic', 'tests/test_feature_click_options_required_if_any.py::test_required_if_any_with_default_dependent']"
     },
     {
       "task_id": "click-options-value-transformer",
       "title": "Add value_transform option parameter for post-parsing transformation",
       "module": "options",
       "behavior_type": "option-validation-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_value_transformer.py::test_option_value_transform_basic', 'tests/test_feature_click_options_value_transformer.py::test_option_value_transform_default', 'tests",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_options_value_transformer.py::test_option_value_transform_basic', 'tests/test_feature_click_options_value_transformer.py::test_option_value_transform_default', 'tests"
     },
     {
       "task_id": "click-parser-allow-abbrev-options",
       "title": "Add allow_abbrev support to OptionParser for unambiguous long option prefix matching",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #3 target not found verbatim in src/click/core.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #3 target not found verbatim in src/click/core.py"
     },
     {
       "task_id": "click-parser-allow-single-dash-long-options",
       "title": "Add single-dash long option support in Parser",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (2 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_allow_single_dash_long_options.py::test_click_integration_allow_single_dash_long', 'tests/test_feature_click_parser_allow_single_dash_long_options.py::test_par",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (2 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_allow_single_dash_long_options.py::test_click_integration_allow_single_dash_long', 'tests/test_feature_click_parser_allow_single_dash_long_options.py::test_par"
     },
     {
       "task_id": "click-parser-argument-prefix-interceptor",
       "title": "Intercept and redirect argument prefixes during command parsing",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_chars_basic', 'tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_short_and_",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_chars_basic', 'tests/test_feature_click_parser_argument_prefix_interceptor.py::test_custom_prefix_short_and_"
     },
     {
       "task_id": "click-parser-custom-flag-prefix",
@@ -4009,63 +3816,27 @@
       "title": "Support custom assignment characters for long options in parser",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_assign_char_inside_value', 'tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_custom_assign_c",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_assign_char_inside_value', 'tests/test_feature_click_parser_custom_option_assign_char.py::test_parser_custom_assign_c"
     },
     {
       "task_id": "click-parser-stop-token-customizer",
       "title": "Support custom stop-parsing tokens alongside or replacing '--'",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_parser_stop_token_customizer.py::test_click_command_integration_custom_stop_token', 'tests/test_feature_click_parser_stop_token_customizer.py::test_custom_stop_token_multiple_occurrences']; patch breaks existing tests: ['tests/test_a",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_parser_stop_token_customizer.py::test_click_command_integration_custom_stop_token', 'tests/test_feature_click_parser_stop_token_customizer.py::test_custom_stop_token_multiple_occurrences']; patch breaks existing tests: ['tests/test_a"
     },
     {
       "task_id": "click-parser-value-transformer",
       "title": "Add value transform callback support during command line parsing",
       "module": "parser",
       "behavior_type": "parser-token-rule",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_value_transformer.py::test_click_option_integration_with_parser_transform', 'tests/test_feature_click_parser_value_transformer.py::test_parser_value_transforme",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_value_transformer.py::test_click_option_integration_with_parser_transform', 'tests/test_feature_click_parser_value_transformer.py::test_parser_value_transforme"
     },
     {
       "task_id": "click-prompt-default-display-formatter",
@@ -4202,21 +3973,9 @@
       "title": "Fuzzy-Matching Parameter Suggestion in UsageErrors",
       "module": "exceptions",
       "behavior_type": "error-formatting",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (3 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_rich_error_suggestions.py::test_bad_parameter_without_context_or_param']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 1 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_rich_error_suggestions.py::test_bad_parameter_without_context_or_param']"
     },
     {
       "task_id": "click-runner-env-context",
@@ -4523,42 +4282,18 @@
       "title": "Add case_insensitive_matching support to ShellComplete for flexible tab-completion",
       "module": "shell_completion",
       "behavior_type": "completion-filter",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete_case_insensitive_basic', 'tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete_case_insensitive_basic', 'tests/test_feature_click_shell_completion_case_insensitive.py::test_shell_complete"
     },
     {
       "task_id": "click-shell-completion-custom-sorter",
       "title": "Custom completion item sorting hook in ShellComplete",
       "module": "shell_completion",
       "behavior_type": "completion-filter",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (3 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_custom_sorter.py::test_shell_complete_cli_integration_with_sorter']",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (3 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_custom_sorter.py::test_shell_complete_cli_integration_with_sorter']"
     },
     {
       "task_id": "click-shell-completion-exclude-custom",
@@ -4688,84 +4423,36 @@
       "title": "Add category group headers to shell completion item output",
       "module": "shell_completion",
       "behavior_type": "completion-filter",
-      "difficulty": "hard",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (0 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_group_headers.py::test_fish_complete_format_with_group', 'tests/test_feature_click_shell_completion_group_headers.py::test_powershell_complete_format",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 2 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_shell_completion_group_headers.py::test_fish_complete_format_with_group', 'tests/test_feature_click_shell_completion_group_headers.py::test_powershell_complete_format"
     },
     {
       "task_id": "click-stream-line-filter",
       "title": "Add line-filtering capability to echo_via_pager and utils stream helpers",
       "module": "utils",
       "behavior_type": "path-stream-helper",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/termui.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/termui.py"
     },
     {
       "task_id": "click-table-column-align",
       "title": "Add Column Alignment and Width Constraints to HelpFormatter",
       "module": "formatting",
       "behavior_type": "help-layout-control",
-      "difficulty": "medium",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_table_column_align.py::test_write_dl_center_alignment', 'tests/test_feature_click_table_column_align.py::test_write_dl_click_command_integration', 'tests/test_feature",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (1 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_table_column_align.py::test_write_dl_center_alignment', 'tests/test_feature_click_table_column_align.py::test_write_dl_click_command_integration', 'tests/test_feature"
     },
     {
       "task_id": "click-termui-secure-choice-prompt",
       "title": "Add masked/hidden choice selection prompt",
       "module": "termui",
       "behavior_type": "prompt-control",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "synthesis",
-      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/__init__.py"
     },
     {
       "task_id": "click-testing-stream-tee",
@@ -5860,50 +5547,29 @@
       "title": "Add custom file permission mode option to open_file atomic writes",
       "module": "utils",
       "behavior_type": "path-stream-helper",
-      "difficulty": "easy",
       "accepted": false,
       "rejection_gate": "packaging",
-      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_atomic_file_mode', 'tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_init_file_mode', 'tests/t",
-      "mutation_score": null,
-      "mutation_killed": null,
-      "mutation_total": null,
-      "spec_flagged": false,
-      "solver_reward": null,
-      "solver_classification": null,
-      "harness_retry_count": 0,
-      "fail_to_pass_count": 0,
-      "pass_to_pass_count": 0,
-      "repairs_count": 0,
-      "repairs": []
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_atomic_file_mode', 'tests/test_feature_click_utils_atomic_file_mode.py::test_file_param_type_init_file_mode', 'tests/t"
     }
   ],
   "diversity_matrix": {
     "modules": [
-      "commands",
       "decorators",
       "exceptions",
+      "shell_completion",
       "termui",
       "types"
     ],
     "behavior_types": [
-      "command-dispatch-hook",
+      "completion-filter",
       "decorator-composition",
       "error-formatting",
       "new-param-type",
       "prompt-control"
     ],
     "grid": {
-      "commands": {
-        "command-dispatch-hook": [
-          "click-commands-group-fallback-handler"
-        ],
-        "decorator-composition": [],
-        "error-formatting": [],
-        "new-param-type": [],
-        "prompt-control": []
-      },
       "decorators": {
-        "command-dispatch-hook": [],
+        "completion-filter": [],
         "decorator-composition": [
           "click-decorators-group-callback-order"
         ],
@@ -5912,7 +5578,7 @@
         "prompt-control": []
       },
       "exceptions": {
-        "command-dispatch-hook": [],
+        "completion-filter": [],
         "decorator-composition": [],
         "error-formatting": [
           "click-exceptions-json-formatter"
@@ -5920,8 +5586,17 @@
         "new-param-type": [],
         "prompt-control": []
       },
+      "shell_completion": {
+        "completion-filter": [
+          "click-shell-completion-max-items"
+        ],
+        "decorator-composition": [],
+        "error-formatting": [],
+        "new-param-type": [],
+        "prompt-control": []
+      },
       "termui": {
-        "command-dispatch-hook": [],
+        "completion-filter": [],
         "decorator-composition": [],
         "error-formatting": [],
         "new-param-type": [],
@@ -5930,7 +5605,7 @@
         ]
       },
       "types": {
-        "command-dispatch-hook": [],
+        "completion-filter": [],
         "decorator-composition": [],
         "error-formatting": [],
         "new-param-type": [
@@ -5944,91 +5619,91 @@
     "task_ids": [
       "click-regex-param-type",
       "click-exceptions-json-formatter",
+      "click-decorators-group-callback-order",
       "click-termui-input-validator-retry",
-      "click-commands-group-fallback-handler",
-      "click-decorators-group-callback-order"
+      "click-shell-completion-max-items"
     ],
     "patch_similarity": {
       "metric": "0.5 * token_jaccard + 0.5 * sequence_ratio on added patch lines",
-      "max_off_diagonal": 0.1819,
-      "mean_off_diagonal": 0.0832,
+      "max_off_diagonal": 0.1175,
+      "mean_off_diagonal": 0.0806,
       "matrix": {
         "click-regex-param-type": {
           "click-regex-param-type": 1.0,
           "click-exceptions-json-formatter": 0.1175,
+          "click-decorators-group-callback-order": 0.0618,
           "click-termui-input-validator-retry": 0.0442,
-          "click-commands-group-fallback-handler": 0.0722,
-          "click-decorators-group-callback-order": 0.0618
+          "click-shell-completion-max-items": 0.0972
         },
         "click-exceptions-json-formatter": {
           "click-regex-param-type": 0.1175,
           "click-exceptions-json-formatter": 1.0,
+          "click-decorators-group-callback-order": 0.0693,
           "click-termui-input-validator-retry": 0.0663,
-          "click-commands-group-fallback-handler": 0.0802,
-          "click-decorators-group-callback-order": 0.0693
-        },
-        "click-termui-input-validator-retry": {
-          "click-regex-param-type": 0.0635,
-          "click-exceptions-json-formatter": 0.0824,
-          "click-termui-input-validator-retry": 1.0,
-          "click-commands-group-fallback-handler": 0.0825,
-          "click-decorators-group-callback-order": 0.0563
-        },
-        "click-commands-group-fallback-handler": {
-          "click-regex-param-type": 0.0847,
-          "click-exceptions-json-formatter": 0.0791,
-          "click-termui-input-validator-retry": 0.0781,
-          "click-commands-group-fallback-handler": 1.0,
-          "click-decorators-group-callback-order": 0.1819
+          "click-shell-completion-max-items": 0.1068
         },
         "click-decorators-group-callback-order": {
           "click-regex-param-type": 0.0693,
           "click-exceptions-json-formatter": 0.0717,
+          "click-decorators-group-callback-order": 1.0,
           "click-termui-input-validator-retry": 0.0548,
-          "click-commands-group-fallback-handler": 0.1781,
-          "click-decorators-group-callback-order": 1.0
+          "click-shell-completion-max-items": 0.0858
+        },
+        "click-termui-input-validator-retry": {
+          "click-regex-param-type": 0.0635,
+          "click-exceptions-json-formatter": 0.0824,
+          "click-decorators-group-callback-order": 0.0563,
+          "click-termui-input-validator-retry": 1.0,
+          "click-shell-completion-max-items": 0.102
+        },
+        "click-shell-completion-max-items": {
+          "click-regex-param-type": 0.0966,
+          "click-exceptions-json-formatter": 0.1042,
+          "click-decorators-group-callback-order": 0.0877,
+          "click-termui-input-validator-retry": 0.0888,
+          "click-shell-completion-max-items": 1.0
         }
       }
     },
     "instruction_similarity": {
       "metric": "word-token cosine similarity on instruction.md",
-      "max_off_diagonal": 0.5112,
-      "mean_off_diagonal": 0.2859,
+      "max_off_diagonal": 0.3607,
+      "mean_off_diagonal": 0.2847,
       "matrix": {
         "click-regex-param-type": {
           "click-regex-param-type": 1.0,
           "click-exceptions-json-formatter": 0.2898,
+          "click-decorators-group-callback-order": 0.3162,
           "click-termui-input-validator-retry": 0.3291,
-          "click-commands-group-fallback-handler": 0.3114,
-          "click-decorators-group-callback-order": 0.2491
+          "click-shell-completion-max-items": 0.2913
         },
         "click-exceptions-json-formatter": {
           "click-regex-param-type": 0.2898,
           "click-exceptions-json-formatter": 1.0,
+          "click-decorators-group-callback-order": 0.1875,
           "click-termui-input-validator-retry": 0.1748,
-          "click-commands-group-fallback-handler": 0.2895,
-          "click-decorators-group-callback-order": 0.1789
+          "click-shell-completion-max-items": 0.2328
+        },
+        "click-decorators-group-callback-order": {
+          "click-regex-param-type": 0.3162,
+          "click-exceptions-json-formatter": 0.1875,
+          "click-decorators-group-callback-order": 1.0,
+          "click-termui-input-validator-retry": 0.3298,
+          "click-shell-completion-max-items": 0.3353
         },
         "click-termui-input-validator-retry": {
           "click-regex-param-type": 0.3291,
           "click-exceptions-json-formatter": 0.1748,
+          "click-decorators-group-callback-order": 0.3298,
           "click-termui-input-validator-retry": 1.0,
-          "click-commands-group-fallback-handler": 0.3179,
-          "click-decorators-group-callback-order": 0.2073
+          "click-shell-completion-max-items": 0.3607
         },
-        "click-commands-group-fallback-handler": {
-          "click-regex-param-type": 0.3114,
-          "click-exceptions-json-formatter": 0.2895,
-          "click-termui-input-validator-retry": 0.3179,
-          "click-commands-group-fallback-handler": 1.0,
-          "click-decorators-group-callback-order": 0.5112
-        },
-        "click-decorators-group-callback-order": {
-          "click-regex-param-type": 0.2491,
-          "click-exceptions-json-formatter": 0.1789,
-          "click-termui-input-validator-retry": 0.2073,
-          "click-commands-group-fallback-handler": 0.5112,
-          "click-decorators-group-callback-order": 1.0
+        "click-shell-completion-max-items": {
+          "click-regex-param-type": 0.2913,
+          "click-exceptions-json-formatter": 0.2328,
+          "click-decorators-group-callback-order": 0.3353,
+          "click-termui-input-validator-retry": 0.3607,
+          "click-shell-completion-max-items": 1.0
         }
       }
     }
@@ -6042,5 +5717,5 @@
     "verified": true
   },
   "pinned_upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
-  "elapsed_sec": 625.14
+  "elapsed_sec": 0.01
 }

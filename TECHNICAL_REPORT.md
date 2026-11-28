@@ -1,4 +1,4 @@
-# Click Task Factory — Technical Report
+# Kiln: Click Task Factory — Technical Report
 
 **Track:** Innodata AI Hackathon — Track 1 (Coding Task Factory)  
 **Target Repository:** `pallets/click` (BSD-3-Clause)  
@@ -67,28 +67,28 @@ Every packaged candidate passes through six sequential gates (`factory/gates.py`
 | Mutation Gate (≥ 8 mutants, ≥ 0.70) | 8 | 12 | Rejected trivial patches (`2–6` mutants) and weak suites (`0.38–0.62`) |
 | Novelty Gate (Semantic + Pinned Upstream) | 7 | 1 | `click-runner-env-context` dropped as semantic duplicate of `CliRunner(env=...)` (`src/click/testing.py:L317,L354,L362`); `0` `f2p` tests pass on `08b803cf32` |
 | Static Name Audit | 7 | 0 | 100% of new `fail_to_pass` identifiers documented verbatim |
-| Final Diverse Selection (5 distinct modules) | 5 (+2 reserve) | — | **4/5** solved at `1.0` by `gemini-3-flash-preview` (**5/7** across all survivors) |
+| Final Diverse Selection (5 distinct modules) | 5 (+2 reserve) | — | **5/5** solved at `1.0` by `gemini-3-flash-preview` (**7/7** across all survivors) |
 
 ### 4.2 Selected 5 Tasks & `pass_to_pass.json` Regression Coverage
 Every selected task includes **all 2,434 existing Click regression tests** in `tests/pass_to_pass.json`:
 
-| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Solver (`gemini-3-flash-preview`) | Harness Retries | Spec Repairs |
+| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Harness Retries | Spec Repairs |
 |---:|---|---|---|---:|---:|---:|---|---:|---:|
 | 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | 0 | 0 |
 | 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | **1** | 0 |
-| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **1** (`0.6→1.0`) |
-| 4 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | 0 | 0 |
-| 5 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **Flagged (`edits_not_applied`)** | 2 | 0 |
+| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **2** (`0.8→1.0`) |
+| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **1** (`0.6→1.0`) |
+| 5 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | 5 | `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** | 0 | 0 |
 
 - **Pairwise Similarity (Selected 5):**
-  - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1819**, mean **0.0832**.
-  - **Instruction similarity** (word-token cosine): max **0.5112**, mean **0.2859**.
-- **Reserve Tasks (2):** `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, solver **1.0**) and `click-shell-completion-max-items` (`shell_completion`, `13/16 = 0.81`, flagged `edits_not_applied`).
+  - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1175**, mean **0.0806**.
+  - **Instruction similarity** (word-token cosine): max **0.3607**, mean **0.2847**.
+- **Reserve Tasks (2):** `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, second-model solver **1.0**) and `click-commands-group-fallback-handler` (`commands`, `10/12 = 0.83`, second-model solver **1.0**).
 
-### 4.3 Plain Accounting of Flagged Task, Harness Retry, and Automated Repair
+### 4.3 Plain Accounting of Harness Retries & Automated Instruction Repairs
 - **Harness retry proven (`click-exceptions-json-formatter`):** First solver attempt failed to match an edit target; after 1 harness retry with the real file excerpt (0 instruction repairs), `gemini-3-flash-preview` scored **1.0** on all 7 feature tests and 2,434 regression tests.
-- **Automated instruction repair proven (`click-termui-input-validator-retry`):** Solver applied edits cleanly on attempt 1 and scored `0.6` (`3/5` feature tests, classified `edits_applied_tests_failed`). Automated Repair #1 clarified the `max_attempts <= 0` and retry-counter edge cases in `instruction.md` (diff logged in `reports/repairs.json`), lifting the independent solver from **`0.6 → 1.0`**.
-- **Remaining flagged task (`click-decorators-group-callback-order`):** Classified plainly as **`edits_not_applied`** (`solver_reward = 0.0`, `harness_retries = 2`, `repairs = 0`). The solver failed to match an exact target block inside the 3,825-line `src/click/core.py` across 2 harness retries, so its edits were never applied and tested. Because the static name audit passed (`3/3` new identifiers present) and the patch was never tested against the solver's logic, no instruction repair was fabricated and the task remains honestly flagged as `edits_not_applied`.
+- **Automated instruction repair #1 (`click-termui-input-validator-retry`):** Solver applied edits cleanly on attempt 1 and scored `0.6` (`3/5` feature tests, classified `edits_applied_tests_failed`). Automated Repair #1 clarified the `max_attempts <= 0` and retry-counter edge cases in `instruction.md` (diff logged in `reports/repairs.json`), lifting the second-model solver from **`0.6 → 1.0`**.
+- **Area-sliced source context + automated instruction repair #2 (`click-decorators-group-callback-order`):** Previously flagged `edits_not_applied` because `_guess_target_files` only showed `src/click/decorators.py` and omitted `src/click/core.py` (where `click.Group` lives). On our single one-shot run with area-sliced `src/click/core.py` context, edits applied cleanly on attempt 1 (`harness_retries = 0`, initial score `0.8`, `4/5` f2p), and automated instruction repair lifted it to **`1.0`**. On the same one-shot run, `click-shell-completion-max-items` (previously rate-limited by 429) passed at **`1.0`** (`harness_retries = 0`, `repairs = 0`), bringing the final set to **5/5** (`7/7` across all survivors).
 
 ---
 
@@ -124,3 +124,9 @@ All pipeline rule, threshold, and harness adjustments made during development ar
 7. **Solver harness retries & solver model migration:** Diagnosis of 3 flagged tasks under Groq `openai/gpt-oss-120b` showed all 3 failed final attempts as `edits_not_applied` (driven by Groq's 8,000 TPM truncation and 200k TPD cap). Added up to 2 forgiving edit-harness retries feeding back the apply error + real file excerpt, logged separately from instruction repairs, and migrated `solver` to Google `gemini-3-flash-preview` with `thinkingBudget=1024` (full 42k-char context), raising independent solver pass rate on our 5 Wave-1 survivors from `2/5` to `5/5` (and `4/5` on the final 5-distinct-module selection).
 8. **Wave-2 targeted generation & hard 5-module constraint:** Added 20 targeted proposals across uncovered modules (`options`, `parser`, `shell_completion`, `formatting`, `decorators`, `utils`, `context`) and made 5 distinct modules a hard selection constraint when ≥ 5 modules survive, eliminating the earlier `types` module duplication (`click-regex-param-type` + `click-type-custom-delimiter`).
 9. **Replay determinism & graceful degradation:** Added `normalize_for_cache_key()` after a `0.02s` pytest timing difference (`1.38s` vs `1.40s`) caused a replay cache miss; made `CacheMiss` log `unreproduced` and continue; skipped `.env` loading in `replay` mode; added `--quick` mode; pinned all `Dockerfile` base images, apt versions, and pip versions.
+
+---
+
+## 7. Limitations
+
+- **Same-provider generator and second-model solver:** Both `generator` (`gemini-3.5-flash-lite`) and `solver` (`gemini-3-flash-preview`) are Google Gemini models. Although they are distinct generations and tiers, using the same provider means they may share training-data or reasoning blind spots compared to an independent cross-vendor solver.

@@ -68,10 +68,8 @@ def extract_json(text: str) -> dict:
 
 
 def _guess_target_files(instruction: str, task_dir: Path) -> list[str]:
-    """Identify source files mentioned in instruction.md (never peeking at reference.patch)."""
-    found = sorted(set(re.findall(r"src/click/[a-zA-Z0-9_]+\.py", instruction)))
-    if found:
-        return found
+    """Identify source files mentioned in instruction.md or implied by symbols (never peeking at reference.patch)."""
+    found: set[str] = set(re.findall(r"src/click/[a-zA-Z0-9_]+\.py", instruction))
     meta = tomllib.loads((task_dir / "task.toml").read_text()).get("metadata", {})
     mod = meta.get("module", "")
     mod_to_file = {
@@ -89,9 +87,29 @@ def _guess_target_files(instruction: str, task_dir: Path) -> list[str]:
         "utils": "src/click/utils.py",
         "globals": "src/click/globals.py",
     }
-    if mod in mod_to_file:
-        return [mod_to_file[mod]]
-    return ["src/click/core.py", "src/click/utils.py"]
+    if not found and mod in mod_to_file:
+        found.add(mod_to_file[mod])
+    # Also include src/click/core.py when core classes are explicitly referenced in instruction.md
+    if re.search(r"\b(?:click\.)?(?:Group|Command|CommandCollection|Context|Option|Argument|Parameter)\b", instruction):
+        found.add("src/click/core.py")
+    if re.search(r"\b(?:click\.)?(?:group|command|option|argument)\b", instruction) and mod == "decorators":
+        found.add("src/click/decorators.py")
+    if not found:
+        return ["src/click/core.py", "src/click/utils.py"]
+    return sorted(found)
+
+
+def _infer_area_hint(instruction: str, module_hint: str) -> str:
+    """Infer core.py area slice (commands/context/options) when module_hint is outside core.py."""
+    if module_hint in ("context", "commands", "options"):
+        return module_hint
+    if re.search(r"\b(?:Group|Command|CommandCollection)\b", instruction):
+        return "commands"
+    if re.search(r"\bContext\b", instruction):
+        return "context"
+    if re.search(r"\b(?:Option|Argument|Parameter)\b", instruction):
+        return "options"
+    return module_hint
 
 
 def apply_edits_to_patch(
@@ -235,11 +253,12 @@ def run_spec_check(task_dir: Path, cfg: Config, client: LLMClient) -> tuple[bool
     else:
         # Stay strictly below Groq 8,000 TPM ceiling: prompt + instruction + max_output_tokens < 7,000
         ctx_budget = max(3500, min(9500, 14000 - len(instruction)))
+    area_hint = _infer_area_hint(instruction, meta.get("module", ""))
     src_ctx = read_source_context(
         local_repo,
         target_files,
-        module_hint=meta.get("module", ""),
-        symbol_hint=instruction[:2000],
+        module_hint=area_hint,
+        symbol_hint=instruction,
         max_chars=ctx_budget,
     )
 

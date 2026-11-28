@@ -16,11 +16,11 @@
   "name_audit_passed": true,
   "repairs_count": 0,
   "repairs": [],
-  "spec_flagged": true,
-  "solver_reward": 0.0,
-  "solver_classification": "edits_not_applied",
-  "harness_retry_count": 2,
-  "validated_at": "2026-11-28T06:03:19.471167+00:00",
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-11-28T08:09:23.389948+00:00",
   "gates": [
     {
       "gate": "nop_oracle",
@@ -324,29 +324,33 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "FLAGGED [edits_not_applied]: solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
-      "flagged": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
       "details": {
         "solver_provider": "gemini",
         "solver_model": "gemini-3-flash-preview",
         "files_shown": [
+          "src/click/core.py",
           "src/click/shell_completion.py"
         ],
-        "solver_reward": 0.0,
-        "flagged": true,
-        "failure_classification": "edits_not_applied",
-        "harness_retry_count": 2,
-        "harness_retries": [
-          {
-            "retry": 1,
-            "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 5,
+            "passed": 5,
+            "failed": []
           },
-          {
-            "retry": 2,
-            "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h"
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
           }
-        ],
-        "error": "solver call failed: gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3-flash, description: Generate content requests per day limit exceeded on Free Tier. See h",
+        },
+        "solver_notes": "Implemented `max_completions` support in `ShellComplete.get_completions` and `ShellComplete.complete`. \nWhen `max_completions` is a positive integer and the number of completions exceeds this limit, the list is truncated to `max_completions - 1` items and a special truncation indicator (`...`) is ap",
         "repairs_applied": 0
       }
     }

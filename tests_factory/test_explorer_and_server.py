@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import threading
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from factory import server as srv_mod
 from factory.config import load_config
 from factory.explorer import build_explorer, collect_explorer_data
 from factory.server import LOCALHOST_ONLY, build_allowed_command, create_server
@@ -34,11 +36,19 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     out_html = build_explorer(cfg, out_path=tmp_path / "index.html")
     html = out_html.read_text(encoding="utf-8")
 
-    # Zero external scripts, stylesheets, or images
+    # Zero external scripts, stylesheets, or images (data: URIs allowed)
     assert not re.search(r"<script[^>]+src=", html, re.IGNORECASE)
-    assert not re.search(r"<link[^>]+href=", html, re.IGNORECASE)
+    assert not re.search(r"<link[^>]+href=[\"']https?://", html, re.IGNORECASE)
     assert not re.search(r"<img[^>]+src=[\"']https?://", html, re.IGNORECASE)
     assert "/Users/" not in html
+
+    # Polish & wording checks
+    assert "Kiln: Click Task Factory — Results Explorer" in html
+    assert "Second-model solver pass" in html
+    assert "Independent Solver Pass" not in html
+    assert "5 distinct modules required:" in html
+    assert "Run locally with <code>factory serve</code>" in html
+    assert "overflow-wrap: anywhere" in html
 
     # Embedded JSON parses cleanly
     m = re.search(
@@ -52,12 +62,23 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     assert len(embedded["rejections"]) == 43
 
 
-def test_server_allowlist_and_localhost_binding() -> None:
+def test_server_allowlist_and_container_binding(monkeypatch: pytest.MonkeyPatch) -> None:
     cfg = load_config()
 
-    # Refuses non-loopback host
+    # On host (not in container), 0.0.0.0 must be refused
+    monkeypatch.setattr(srv_mod, "is_running_in_container", lambda: False)
     with pytest.raises(ValueError):
         create_server(cfg, port=0, host="0.0.0.0")
+    with pytest.raises(ValueError):
+        create_server(cfg, port=0, host="192.168.1.5")
+
+    # Inside container, 0.0.0.0 is allowed
+    monkeypatch.setattr(srv_mod, "is_running_in_container", lambda: True)
+    s_ctr = create_server(cfg, port=0, host="0.0.0.0")
+    try:
+        assert s_ctr.server_address[0] == "0.0.0.0"
+    finally:
+        s_ctr.server_close()
 
     # Valid allowlisted commands
     argv, env, out_dir = build_allowed_command("nop", "click-regex-param-type", cfg)
@@ -83,15 +104,16 @@ def test_server_allowlist_and_localhost_binding() -> None:
         ("nop", ""),
         ("nop", "../click-regex-param-type"),
         ("nop", "click-regex-param-type; id"),
-        ("oracle", "click-type-custom-delimiter"),  # reserve, not in selected 5
+        ("oracle", "click-type-custom-delimiter"),
         ("unit_tests", "click-regex-param-type"),
     ]:
         with pytest.raises(ValueError):
             build_allowed_command(bad_action, bad_tid, cfg)
 
 
-def test_server_http_endpoints_on_localhost() -> None:
-    cfg = load_config()
+def test_server_host_headers_docker_error_and_status(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    cfg = load_config(out_dir=tmp_path)
+    monkeypatch.setattr(srv_mod, "is_running_in_container", lambda: False)
     server = create_server(cfg, port=0, host=LOCALHOST_ONLY)
     host, port = server.server_address[:2]
     assert host == LOCALHOST_ONLY
@@ -99,27 +121,54 @@ def test_server_http_endpoints_on_localhost() -> None:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        base = f"http://{host}:{port}"
+        # Both 127.0.0.1:<port> and localhost:<port> and [::1]:<port> Host headers accepted
+        for ok_host in (f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"):
+            conn = http.client.HTTPConnection(host, port, timeout=5)
+            conn.request("GET", "/api/commands", headers={"Host": ok_host})
+            resp = conn.getresponse()
+            assert resp.status == 200, f"expected 200 for Host={ok_host}, got {resp.status}"
+            resp.read()
+            conn.close()
 
+        # Disallowed Host header rejected with 403
+        conn = http.client.HTTPConnection(host, port, timeout=5)
+        conn.request("GET", "/api/commands", headers={"Host": f"evil.example:{port}"})
+        resp = conn.getresponse()
+        assert resp.status == 403
+        resp.read()
+        conn.close()
+
+        base = f"http://localhost:{port}"
         with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
             assert resp.status == 200
             body = resp.read().decode("utf-8")
             assert "const LIVE_MODE = true;" in body
-            assert "Click Task Factory" in body
+            assert "Kiln: Click Task Factory" in body
 
-        with urllib.request.urlopen(f"{base}/api/commands", timeout=5) as resp:
-            assert resp.status == 200
-            payload = json.loads(resp.read().decode("utf-8"))
-            assert payload["host"] == "127.0.0.1"
-            assert len(payload["selected_task_ids"]) == 5
-
+        # Disallowed POST action returns 403
+        req_bad = urllib.request.Request(
+            f"{base}/api/run",
+            data=json.dumps({"action": "evil", "task_id": "x"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         with pytest.raises(urllib.error.HTTPError) as exc_info:
-            urllib.request.urlopen(f"{base}/api/run?action=evil&task_id=x", timeout=5)
+            urllib.request.urlopen(req_bad, timeout=5)
         assert exc_info.value.code == 403
 
+        # Docker not running returns readable 503
+        monkeypatch.setattr(srv_mod, "check_docker_available", lambda: (False, "Docker is not running"))
+        req_nop = urllib.request.Request(
+            f"{base}/api/run",
+            data=json.dumps({"action": "nop", "task_id": "click-regex-param-type"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         with pytest.raises(urllib.error.HTTPError) as exc_info2:
-            urllib.request.urlopen(f"{base}/api/run?action=nop&task_id=../../etc/passwd", timeout=5)
-        assert exc_info2.value.code == 403
+            urllib.request.urlopen(req_nop, timeout=5)
+        assert exc_info2.value.code == 503
+        err_body = json.loads(exc_info2.value.read().decode("utf-8"))
+        assert "Docker is not running" in err_body["error"]
     finally:
         server.shutdown()
         server.server_close()

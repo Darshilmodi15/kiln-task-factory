@@ -1,4 +1,4 @@
-# Click Task Factory (Innodata AI Hackathon — Track 1)
+# Kiln: Click Task Factory (Innodata AI Hackathon — Track 1)
 
 An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection and automated repair, and selects **5 tasks across 5 distinct Click modules and 5 distinct behavior types**.
 
@@ -68,20 +68,20 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 - **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
 - **Selected 5 Tasks:**
 
-| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Independent Solver (`gemini-3-flash-preview`) | Harness Retries / Spec Repairs |
+| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Harness Retries / Spec Repairs |
 |---:|---|---|---|---:|---:|---|---:|
 | 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | `0` / `0` |
 | 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | `7` / `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | `1` / `0` |
-| 3 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `1` (`0.6 → 1.0`) |
-| 4 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | `0` / `0` |
-| 5 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | Flagged (`0.0`, `edits_not_applied`) | `2` / `0` |
+| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `2` (`0.8 → 1.0`) |
+| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `1` (`0.6 → 1.0`) |
+| 5 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** | `0` / `0` |
 
 - **Pairwise Similarity Across the Selected 5:**
-  - Patch similarity: max **0.182**, mean **0.083**
-  - Instruction similarity: max **0.511**, mean **0.286**
-- **Reserve Tasks (passed all hard gates, not selected):**
-  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, independent solver **1.0**)
-  - `click-shell-completion-max-items` (`shell_completion`, **13/16 = 0.81** mutants, flagged `edits_not_applied`)
+  - Patch similarity: max **0.117**, mean **0.081**
+  - Instruction similarity: max **0.361**, mean **0.285**
+- **Reserve Tasks (passed all hard gates & second-model solver `1.0`, not selected):**
+  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, second-model solver **1.0**)
+  - `click-commands-group-fallback-handler` (`commands`, **10/12 = 0.83** mutants, second-model solver **1.0**)
 
 ---
 
@@ -118,14 +118,28 @@ It is generated automatically from `reports/` and `tasks/` at the end of `factor
 
 ### Layer 2: Localhost Live Runner (`factory serve`, Optional)
 
-To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output:
+To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output inside Docker (recommended for judges):
 
 ```bash
-factory serve --port 8765
-# Open http://127.0.0.1:8765/
+docker run --rm \
+  -p 127.0.0.1:8765:8765 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$PWD:$PWD" -w "$PWD" \
+  click-task-factory:latest \
+  factory serve --port 8765
+# Open http://127.0.0.1:8765/ or http://localhost:8765/
 ```
 
-Security guarantees: binds strictly to `127.0.0.1` (refuses non-loopback hosts), executes with `shell=False`, and allows **only** a fixed command allowlist (`nop`/`oracle` for the 5 selected tasks, `--quick` offline replay, and `pytest tests_factory`).
+Security & UX guarantees:
+- Binds strictly to `127.0.0.1` on the host; allows `0.0.0.0` **only** inside a Docker container (paired with `-p 127.0.0.1:8765:8765` on the host) and enforces a strict `Host`-header allowlist (`127.0.0.1:<port>`, `localhost:<port>`, `[::1]:<port>`).
+- Executes with `shell=False` and allows **only** a fixed command allowlist (`nop`/`oracle` for the 5 selected tasks, `--quick` offline replay, and `pytest tests_factory`).
+- Runs one job at a time with a clear busy message, Cancel button, per-job timeout, readable error if Docker is not running, and a recent-runs list persisted across page refreshes.
+
+---
+
+## Limitations
+
+- **Same-provider generator and second-model solver:** Both `generator` (`gemini-3.5-flash-lite`) and `solver` (`gemini-3-flash-preview`) are Google Gemini models; while they are different generations and tiers, they may share provider-level blind spots compared to a cross-vendor solver.
 
 ---
 

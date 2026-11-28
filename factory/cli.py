@@ -384,8 +384,8 @@ def cmd_explorer(args, cfg) -> int:
 
 
 def cmd_serve(args, cfg) -> int:
-    """Start the localhost-only (127.0.0.1) live dashboard with a fixed command allowlist."""
-    return run_server(cfg, port=args.port)
+    """Start the local dashboard (127.0.0.1 on host; 0.0.0.0 allowed only inside Docker)."""
+    return run_server(cfg, port=args.port, host=args.host)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -448,8 +448,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default=None, help="output HTML path (default: <out-dir>/docs/index.html)")
     p.set_defaults(func=cmd_explorer)
 
-    p = sub.add_parser("serve", help="start localhost-only (127.0.0.1) dashboard with allowlisted run buttons")
+    p = sub.add_parser("serve", help="start localhost dashboard with allowlisted run buttons")
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--host", default=None, help="bind address (127.0.0.1 on host; 0.0.0.0 only inside Docker)")
     p.set_defaults(func=cmd_serve)
 
     args = parser.parse_args(argv)

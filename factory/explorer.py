@@ -1,21 +1,18 @@
 from __future__ import annotations
 
+import base64
 import json
-import re
 from pathlib import Path
 from typing import Any
 
 from .config import Config
 
-
-def _rel_cmd(cmd: str, root: Path, out_dir: Path) -> str:
-    """Replace machine-specific absolute paths with repo-relative paths."""
-    if not cmd:
-        return ""
-    for base in (out_dir.resolve(), root.resolve()):
-        prefix = str(base) + "/"
-        cmd = cmd.replace(prefix, "")
-    return cmd
+FALLBACK_FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' rx='7' fill='%230b162c'/>"
+    "<path d='M9 24V8h4v7l6-7h5l-7 8 7 8h-5l-6-7v7z' fill='%23f59e0b'/>"
+    "</svg>"
+)
 
 
 def _sanitize_str(text: str, root: Path, out_dir: Path) -> str:
@@ -31,6 +28,14 @@ def _read_json(path: Path) -> Any:
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _load_logo_data_uri(root: Path) -> str | None:
+    logo_path = root / "assets" / "kiln-logo-with-name.png"
+    if not logo_path.is_file():
+        return None
+    encoded = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
 
 
 def _load_task_artifacts(task_id: str, cfg: Config) -> dict[str, Any]:
@@ -109,9 +114,11 @@ def _summarize_task(rec: dict[str, Any], cfg: Config, tier: str) -> dict[str, An
             g_entry["upstream_commit"] = details.get("upstream_commit")
         elif name == "spec_check":
             g_entry["solver_model"] = details.get("solver_model")
-            g_entry["classification"] = details.get("classification")
+            g_entry["classification"] = details.get("failure_classification") or (
+                "passed" if not g.get("flagged") else "flagged"
+            )
             g_entry["harness_retry_count"] = details.get("harness_retry_count", 0)
-            g_entry["reward"] = details.get("reward")
+            g_entry["reward"] = details.get("solver_reward")
         gates_summary.append(g_entry)
 
     return {
@@ -264,12 +271,17 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
             "docker run --rm -v \"$PWD:$PWD\" -w \"$PWD\" "
             "click-task-factory:latest pytest -q -p no:cacheprovider tests_factory"
         ),
-        "serve_cmd": "factory serve --port 8765",
+        "serve_cmd": (
+            "docker run --rm -p 127.0.0.1:8765:8765 \\\n"
+            "  -v /var/run/docker.sock:/var/run/docker.sock \\\n"
+            "  -v \"$PWD:$PWD\" -w \"$PWD\" \\\n"
+            "  click-task-factory:latest factory serve --port 8765"
+        ),
     }
 
     return {
         "meta": {
-            "project": "Click Task Factory",
+            "project": "Kiln: Click Task Factory",
             "repo": cfg.repo.get("name", "pallets/click"),
             "base_tag": tag_info.get("exact_tag", cfg.repo.get("tag", "8.5.1")),
             "base_commit": tag_info.get("commit", cfg.repo.get("commit", "")),
@@ -285,9 +297,10 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
             "elapsed_sec": selection.get("elapsed_sec"),
             "source_command": "FACTORY_LLM_MODE=replay factory --out-dir \"$PWD/replay_full\" --seed 42 run --no-fetch",
             "ranking_policy": selection.get("ranking_policy", ""),
-            "distinct_modules_hard_constraint_met": selection.get(
-                "distinct_modules_hard_constraint_met", False
+            "distinct_modules_hard_constraint_met": bool(
+                selection.get("distinct_modules_hard_constraint_met", False)
             ),
+            "logo_data_uri": _load_logo_data_uri(cfg.root),
         },
         "counts": counts,
         "funnel": funnel,
@@ -310,16 +323,34 @@ def _safe_json_for_html(data: Any) -> str:
 
 def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> str:
     """Render a completely self-contained HTML explorer (navy & amber theme, zero external deps)."""
-    payload = _safe_json_for_html(data)
+    logo_uri = (data.get("meta") or {}).get("logo_data_uri")
+    # Avoid duplicating the base64 blob inside JSON payload when already embedded in HTML
+    data_copy = dict(data)
+    meta_copy = dict(data.get("meta") or {})
+    meta_copy.pop("logo_data_uri", None)
+    data_copy["meta"] = meta_copy
+
+    payload = _safe_json_for_html(data_copy)
     live_flag = "true" if live_mode else "false"
-    title_suffix = " (Localhost Live Runner)" if live_mode else " — Results Explorer"
+    page_title = (
+        "Kiln: Click Task Factory — Localhost Live Runner"
+        if live_mode
+        else "Kiln: Click Task Factory — Results Explorer"
+    )
+    favicon_href = logo_uri if logo_uri else f"data:image/svg+xml,{FALLBACK_FAVICON_SVG}"
+    header_brand = (
+        f'<img src="{logo_uri}" alt="Kiln logo" class="brand-logo">'
+        if logo_uri
+        else '<span class="brand-dot"></span>'
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Click Task Factory{title_suffix}</title>
+<title>{page_title}</title>
+<link rel="icon" href="{favicon_href}">
 <style>
   :root {{
     --navy-950: #071021;
@@ -348,8 +379,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }}
   * {{ box-sizing: border-box; }}
-  body {{
+  html, body {{
     margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
     background: var(--bg);
     color: var(--text);
     font-family: var(--sans);
@@ -360,7 +394,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
     color: #f8fafc;
     border-bottom: 3px solid var(--amber-400);
-    padding: 20px 24px 0 24px;
+    padding: 18px 18px 0 18px;
   }}
   .topbar-inner {{
     max-width: 1280px;
@@ -374,13 +408,27 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     gap: 12px;
     padding-bottom: 14px;
   }}
+  .brand {{
+    min-width: 0;
+    flex: 1 1 280px;
+  }}
   .brand h1 {{
     margin: 0;
-    font-size: 24px;
+    font-size: 22px;
     letter-spacing: -0.02em;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
+    overflow-wrap: anywhere;
+  }}
+  .brand-logo {{
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+    display: inline-block;
+    background: rgba(255,255,255,0.06);
+    padding: 2px 4px;
   }}
   .brand-dot {{
     width: 12px;
@@ -388,12 +436,14 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 3px;
     background: var(--amber-400);
     display: inline-block;
+    flex-shrink: 0;
     box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
   }}
   .brand-sub {{
     margin: 4px 0 0 0;
     font-size: 13px;
     color: #cbd5e1;
+    overflow-wrap: anywhere;
   }}
   .provenance-pill {{
     background: rgba(245, 158, 11, 0.14);
@@ -402,13 +452,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     padding: 7px 12px;
     border-radius: 8px;
     font-size: 12px;
-    max-width: 520px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }}
   .provenance-pill strong {{ color: #fff; }}
   .provenance-pill code {{
     color: #fef3c7;
     font-family: var(--mono);
     font-size: 11px;
+    overflow-wrap: anywhere;
   }}
   .tabs {{
     display: flex;
@@ -421,7 +473,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border: none;
     background: transparent;
     color: #cbd5e1;
-    padding: 10px 15px;
+    padding: 9px 13px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -454,7 +506,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .container {{
     max-width: 1280px;
     margin: 0 auto;
-    padding: 22px 24px 48px 24px;
+    padding: 20px 18px 44px 18px;
   }}
   .panel {{ display: none; }}
   .panel.active {{ display: block; }}
@@ -472,10 +524,37 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     justify-content: space-between;
     gap: 8px;
     align-items: center;
+    overflow-wrap: anywhere;
+  }}
+  .error-banner {{
+    background: var(--bad-bg);
+    border: 1px solid #fca5a5;
+    border-left: 4px solid #dc2626;
+    color: var(--bad-fg);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+  }}
+  .busy-banner {{
+    background: var(--amber-100);
+    border: 1px solid #fbbf24;
+    border-left: 4px solid var(--amber-600);
+    color: #78350f;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
   }}
   .kpi-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 12px;
     margin-bottom: 20px;
   }}
@@ -489,7 +568,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .kpi.accent {{ border-top-color: var(--amber-500); }}
   .kpi-val {{
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 800;
     color: var(--navy-900);
     line-height: 1.1;
@@ -504,15 +583,18 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 18px 20px;
+    padding: 16px 18px;
     margin-bottom: 18px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }}
   .card h2 {{
     margin: 0 0 12px 0;
     font-size: 17px;
     color: var(--navy-900);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -524,7 +606,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .funnel-row {{
     display: grid;
-    grid-template-columns: 210px 1fr 290px;
+    grid-template-columns: 200px 1fr 270px;
     align-items: center;
     gap: 12px;
     margin-bottom: 10px;
@@ -538,7 +620,6 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 7px;
     height: 28px;
     overflow: hidden;
-    position: relative;
   }}
   .funnel-fill {{
     height: 100%;
@@ -556,10 +637,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     background: linear-gradient(90deg, var(--amber-600), var(--amber-400));
     color: var(--navy-950);
   }}
-  .funnel-note {{ font-size: 12px; color: var(--muted); }}
+  .funnel-note {{ font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }}
   .meta-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 10px;
   }}
   .meta-item {{
@@ -568,16 +649,24 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 8px;
     padding: 9px 12px;
     font-size: 12px;
+    overflow-wrap: anywhere;
   }}
   .meta-item .k {{ color: var(--muted); display: block; font-weight: 600; }}
-  .meta-item .v {{ color: var(--navy-900); font-family: var(--mono); word-break: break-all; }}
+  .meta-item .v {{ color: var(--navy-900); font-family: var(--mono); overflow-wrap: anywhere; }}
   .task-cards {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
     margin-bottom: 18px;
+    align-items: stretch;
   }}
   .task-card {{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    width: 100%;
+    min-width: 0;
     background: var(--card);
     border: 2px solid var(--border);
     border-radius: 10px;
@@ -585,6 +674,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     cursor: pointer;
     transition: border-color 0.12s, transform 0.1s;
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }}
   .task-card:hover {{
     border-color: var(--navy-600);
@@ -599,13 +690,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     font-size: 12px;
     font-weight: 700;
     color: var(--navy-900);
-    word-break: break-word;
+    overflow-wrap: anywhere;
   }}
   .task-card-title {{
     font-size: 13px;
     color: var(--text);
-    margin: 5px 0 8px 0;
+    margin: 6px 0 10px 0;
     font-weight: 600;
+    flex-grow: 1;
+    overflow-wrap: anywhere;
   }}
   .pill-row {{ display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }}
   .pill {{
@@ -614,6 +707,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }}
   .pill-navy {{ background: var(--navy-900); color: #f8fafc; }}
   .pill-amber {{ background: var(--amber-100); color: var(--amber-600); border: 1px solid #fcd34d; }}
@@ -639,7 +734,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .gate-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 10px;
     margin-bottom: 14px;
   }}
@@ -649,16 +744,18 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     padding: 10px 12px;
     background: #f8fafc;
     font-size: 12px;
+    overflow-wrap: anywhere;
   }}
   .gate-box .gname {{ font-weight: 800; color: var(--navy-900); text-transform: uppercase; font-size: 11px; }}
-  .gate-box .greason {{ color: var(--muted); margin-top: 4px; word-break: break-word; }}
+  .gate-box .greason {{ color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }}
   .md-view {{
     background: #f8fafc;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 16px 18px;
+    padding: 14px 16px;
     font-size: 13.5px;
     line-height: 1.6;
+    overflow-wrap: anywhere;
   }}
   .md-view h1, .md-view h2, .md-view h3 {{ color: var(--navy-900); margin: 12px 0 6px 0; }}
   .md-view pre {{
@@ -693,6 +790,11 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .diff-del {{ background: rgba(220, 38, 38, 0.24); color: #fecaca; }}
   .diff-hunk {{ background: rgba(245, 158, 11, 0.2); color: #fde68a; font-weight: 700; }}
   .diff-hdr {{ color: #93c5fd; font-weight: 700; }}
+  .table-wrap {{
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }}
   table {{
     width: 100%;
     border-collapse: collapse;
@@ -703,6 +805,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     padding: 8px 10px;
     text-align: left;
     vertical-align: top;
+    overflow-wrap: anywhere;
   }}
   th {{
     background: var(--navy-900);
@@ -719,7 +822,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     margin-bottom: 14px;
   }}
   .search-input {{
-    flex: 1 1 260px;
+    flex: 1 1 220px;
+    min-width: 0;
     padding: 8px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
@@ -759,12 +863,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   }}
   .cmd-head {{
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
     margin-bottom: 6px;
   }}
-  .cmd-title {{ font-size: 13px; font-weight: 700; color: var(--navy-900); }}
+  .cmd-title {{ font-size: 13px; font-weight: 700; color: var(--navy-900); overflow-wrap: anywhere; }}
   .btn {{
     appearance: none;
     border: 1px solid var(--navy-800);
@@ -776,14 +881,24 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     font-weight: 700;
     cursor: pointer;
   }}
-  .btn:hover {{ background: var(--navy-700); }}
+  .btn:hover:not(:disabled) {{ background: var(--navy-700); }}
   .btn-amber {{
     background: var(--amber-500);
     border-color: var(--amber-600);
     color: var(--navy-950);
   }}
-  .btn-amber:hover {{ background: var(--amber-400); }}
-  .btn:disabled {{ opacity: 0.5; cursor: not-allowed; }}
+  .btn-amber:hover:not(:disabled) {{ background: var(--amber-400); }}
+  .btn-danger {{
+    background: #991b1b;
+    border-color: #7f1d1d;
+    color: #fff;
+  }}
+  .btn:disabled {{ opacity: 0.48; cursor: not-allowed; }}
+  .static-run-note {{
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }}
   .cmd-pre {{
     margin: 0;
     background: var(--navy-950);
@@ -803,8 +918,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     padding: 14px;
     font-family: var(--mono);
     font-size: 12px;
-    min-height: 260px;
-    max-height: 480px;
+    min-height: 240px;
+    max-height: 460px;
     overflow-y: auto;
     white-space: pre-wrap;
     word-break: break-word;
@@ -821,7 +936,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 8px;
+    gap: 8px 16px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }}
+  .footer span {{
+    min-width: 0;
+    overflow-wrap: anywhere;
   }}
 </style>
 </head>
@@ -830,7 +951,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   <div class="topbar-inner">
     <div class="brand-row">
       <div class="brand">
-        <h1><span class="brand-dot"></span>Click Task Factory</h1>
+        <h1>{header_brand}<span>Kiln: Click Task Factory</span></h1>
         <p class="brand-sub" id="brand-sub"></p>
       </div>
       <div class="provenance-pill" id="provenance-pill"></div>
@@ -869,7 +990,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     {{ id: "reproduce", label: "Reproduce" }}
   ];
   if (LIVE_MODE) {{
-    TABS.push({{ id: "live", label: "Live Run", badge: "127.0.0.1" }});
+    TABS.push({{ id: "live", label: "Live Run", badge: "local" }});
   }}
 
   const state = {{
@@ -881,7 +1002,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     rejGate: "all",
     mutantTaskId: (DATA.selected[0] && DATA.selected[0].task_id) || "",
     mutantFilter: "all",
-    liveSource: null
+    liveSource: null,
+    activeJob: null,
+    recentRuns: [],
+    liveError: ""
   }};
 
   function esc(s) {{
@@ -998,7 +1122,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       ")  |  Harbor 0.25.0  |  Seed " + m.seed;
 
     document.getElementById("provenance-pill").innerHTML = LIVE_MODE
-      ? '<strong>Localhost Live Runner</strong> (bound to <code>127.0.0.1</code> only) &middot; Fixed command allowlist &middot; Recorded run: <strong>' + esc(m.run_date) + '</strong>'
+      ? '<strong>Localhost Live Runner</strong> &middot; Fixed command allowlist &middot; Recorded run: <strong>' + esc(m.run_date) + '</strong>'
       : '<strong>Recorded Evidence</strong> &middot; Run date: <strong>' + esc(m.run_date) + '</strong><br>Reproduce: <code>' + esc(m.source_command) + '</code>';
 
     document.getElementById("notice-bar").innerHTML = LIVE_MODE
@@ -1020,7 +1144,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
 
     document.getElementById("footer").innerHTML =
-      '<span>Click Task Factory &middot; Innodata AI Hackathon (Track 1) &middot; Self-contained offline build</span>' +
+      '<span>Kiln: Click Task Factory &middot; Innodata AI Hackathon (Track 1) &middot; Self-contained offline build</span>' +
       '<span class="mono">Base tag: ' + esc(m.base_tag) + ' &middot; Pinned upstream: ' + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + '</span>';
   }}
 
@@ -1056,11 +1180,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     const quickCards = DATA.selected.map(function(t) {{
       const solPill = t.spec_flagged
-        ? '<span class="pill pill-warn">solver ' + esc(t.solver_reward) + ' (' + esc(t.solver_classification) + ')</span>'
-        : '<span class="pill pill-ok">solver ' + esc(t.solver_reward) + '</span>';
+        ? '<span class="pill pill-warn">second-model solver ' + esc(t.solver_reward) + ' (' + esc(t.solver_classification) + ')</span>'
+        : '<span class="pill pill-ok">second-model solver ' + esc(t.solver_reward) + '</span>';
       return '<button class="task-card" data-jump-task="' + esc(t.task_id) + '">' +
-        '<div class="task-card-id">' + esc(t.task_id) + '</div>' +
-        '<div class="task-card-title">' + esc(t.title) + '</div>' +
+        '<div>' +
+          '<div class="task-card-id">' + esc(t.task_id) + '</div>' +
+          '<div class="task-card-title">' + esc(t.title) + '</div>' +
+        '</div>' +
         '<div class="pill-row">' +
           '<span class="pill pill-navy">' + esc(t.module) + '</span>' +
           '<span class="pill pill-amber">' + esc(t.behavior_type) + '</span>' +
@@ -1076,7 +1202,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi"><div class="kpi-val">' + esc(c.total_candidates) + '</div><div class="kpi-lbl">Proposed Candidates</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(c.selected) + '</div><div class="kpi-lbl">Selected Tasks (+' + esc(c.reserve) + ' reserves)</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.distinct_modules_selected) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Distinct Modules</div></div>' +
-        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Independent Solver Pass</div></div>' +
+        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Second-model solver pass</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim</div></div>' +
       '</div>' +
@@ -1087,9 +1213,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<div class="meta-item"><span class="k">Target Repo &amp; Exact Tag</span><span class="v">' + esc(m.repo) + ' @ ' + esc(m.base_tag) + ' (' + (m.tag_verified ? 'verified' : 'unverified') + ')</span></div>' +
           '<div class="meta-item"><span class="k">Base Commit</span><span class="v">' + esc(m.base_commit) + '</span></div>' +
           '<div class="meta-item"><span class="k">Pinned Upstream (Novelty Gate)</span><span class="v">' + esc(m.pinned_upstream_commit) + '</span></div>' +
-          '<div class="meta-item"><span class="k">Generator / Solver Models</span><span class="v">' + esc(m.generator_model) + ' / ' + esc(m.solver_model) + '</span></div>' +
+          '<div class="meta-item"><span class="k">Generator / Second-Model Solver</span><span class="v">' + esc(m.generator_model) + ' / ' + esc(m.solver_model) + '</span></div>' +
           '<div class="meta-item"><span class="k">Recorded Run Date</span><span class="v">' + esc(m.run_date) + '</span></div>' +
-          '<div class="meta-item"><span class="k">Seed &amp; Hard Module Constraint</span><span class="v">seed=' + esc(m.seed) + ', 5-module=' + esc(m.distinct_modules_hard_constraint_met) + '</span></div>' +
+          '<div class="meta-item"><span class="k">Determinism &amp; Diversity Policy</span><span class="v">Seed ' + esc(m.seed) + ' &middot; 5 distinct modules required: ' + (m.distinct_modules_hard_constraint_met ? 'yes' : 'no') + '</span></div>' +
         '</div>' +
       '</div>';
 
@@ -1109,8 +1235,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       const isSel = t.task_id === task.task_id;
       const tierBadge = t.tier === "reserve" ? '<span class="pill pill-slate">reserve</span>' : '<span class="pill pill-amber">selected</span>';
       return '<button class="task-card' + (isSel ? ' selected-card' : '') + '" data-task-id="' + esc(t.task_id) + '">' +
-        '<div class="task-card-id">' + esc(t.task_id) + '</div>' +
-        '<div class="task-card-title">' + esc(t.title) + '</div>' +
+        '<div>' +
+          '<div class="task-card-id">' + esc(t.task_id) + '</div>' +
+          '<div class="task-card-title">' + esc(t.title) + '</div>' +
+        '</div>' +
         '<div class="pill-row">' +
           tierBadge +
           '<span class="pill pill-navy">' + esc(t.module) + '</span>' +
@@ -1150,12 +1278,22 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<ul>' + sampleP2p + '</ul>';
     }}
 
-    const liveButtons = (LIVE_MODE && task.tier === "selected")
-      ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="btn" data-live-run="nop" data-live-task="' + esc(task.task_id) + '">Run Harbor nop</button>' +
-          '<button class="btn btn-amber" data-live-run="oracle" data-live-task="' + esc(task.task_id) + '">Run Harbor oracle</button>' +
-        '</div>'
-      : '';
+    let runButtons = "";
+    if (task.tier === "selected") {{
+      if (LIVE_MODE) {{
+        const busy = !!state.activeJob;
+        runButtons = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button class="btn" data-live-run="nop" data-live-task="' + esc(task.task_id) + '"' + (busy ? ' disabled' : '') + '>Run Harbor nop</button>' +
+          '<button class="btn btn-amber" data-live-run="oracle" data-live-task="' + esc(task.task_id) + '"' + (busy ? ' disabled' : '') + '>Run Harbor oracle</button>' +
+        '</div>';
+      }} else {{
+        runButtons = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+          '<button class="btn" disabled title="Run locally with factory serve">Run Harbor nop</button>' +
+          '<button class="btn btn-amber" disabled title="Run locally with factory serve">Run Harbor oracle</button>' +
+          '<span class="static-run-note">Run locally with <code>factory serve</code></span>' +
+        '</div>';
+      }}
+    }}
 
     const el = document.getElementById("panel-tasks");
     el.innerHTML =
@@ -1167,7 +1305,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '</div>' +
       '<div class="task-cards">' + cardsHtml + '</div>' +
       '<div class="card">' +
-        '<h2><span>' + esc(task.title) + ' <span class="mono muted" style="font-weight:400">(' + esc(task.task_id) + ')</span></span>' + liveButtons + '</h2>' +
+        '<h2><span>' + esc(task.title) + ' <span class="mono muted" style="font-weight:400">(' + esc(task.task_id) + ')</span></span>' + runButtons + '</h2>' +
         '<div class="pill-row" style="margin-bottom:12px">' +
           '<span class="pill pill-navy">module: ' + esc(task.module) + '</span>' +
           '<span class="pill pill-amber">behavior: ' + esc(task.behavior_type) + '</span>' +
@@ -1242,7 +1380,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<input class="search-input" id="rej-search" type="search" placeholder="Search task id, module, or rejection reason..." value="' + esc(state.rejSearch) + '">' +
           pillsHtml +
         '</div>' +
-        '<div style="overflow-x:auto"><table>' +
+        '<div class="table-wrap"><table>' +
           '<thead><tr><th>Task ID</th><th>Module / Behavior</th><th>Gate</th><th>Reason</th></tr></thead>' +
           '<tbody>' + (rowsHtml || '<tr><td colspan="4" class="muted">No matching rejections.</td></tr>') + '</tbody>' +
         '</table></div>' +
@@ -1272,7 +1410,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     el.innerHTML = DATA.repairs.map(function(rep) {{
       return '<div class="card">' +
         '<h2><span>' + esc(rep.task_id) + ' (Attempt #' + esc(rep.attempt) + ')</span>' +
-          '<span class="pill pill-ok">Solver: ' + esc(rep.solver_reward_before) + ' &rarr; ' + esc(rep.solver_reward_after) + ' (' + esc(rep.solver_class_after) + ')</span>' +
+          '<span class="pill pill-ok">Second-model solver: ' + esc(rep.solver_reward_before) + ' &rarr; ' + esc(rep.solver_reward_after) + ' (' + esc(rep.solver_class_after) + ')</span>' +
         '</h2>' +
         '<p class="muted"><strong>Trigger:</strong> ' + esc(rep.trigger_reason) + '</p>' +
         '<h3>Unified Diff</h3>' +
@@ -1307,7 +1445,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     return '<div class="card">' +
       '<h2>' + esc(title) + ' <span class="pill pill-amber">max=' + Number(simObj.max_off_diagonal || 0).toFixed(3) + ' &middot; mean=' + Number(simObj.mean_off_diagonal || 0).toFixed(3) + '</span></h2>' +
       '<p class="muted">' + esc(simObj.metric || "") + '</p>' +
-      '<div style="overflow-x:auto"><table class="heatmap"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      '<div class="table-wrap"><table class="heatmap"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
     '</div>';
   }}
 
@@ -1315,7 +1453,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const dm = DATA.diversity_matrix || {{}};
     const mods = dm.modules || [];
     const behs = dm.behavior_types || [];
-    const cells = dm.cells || {{}};
+    const cells = dm.grid || dm.cells || {{}};
     let mHead = '<tr><th>Module \\ Behavior</th>' + behs.map(function(b) {{ return '<th>' + esc(b) + '</th>'; }}).join("") + '</tr>';
     let mBody = mods.map(function(m) {{
       return '<tr><th>' + esc(m) + '</th>' + behs.map(function(b) {{
@@ -1333,7 +1471,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '<div class="card">' +
         '<h2>Module &times; Behavior-Type Matrix <span class="pill pill-ok">' + mods.length + ' modules &times; ' + behs.length + ' behaviors</span></h2>' +
         '<p class="muted">Ranking policy: ' + esc(DATA.meta.ranking_policy || "") + '</p>' +
-        '<div style="overflow-x:auto"><table><thead>' + mHead + '</thead><tbody>' + mBody + '</tbody></table></div>' +
+        '<div class="table-wrap"><table><thead>' + mHead + '</thead><tbody>' + mBody + '</tbody></table></div>' +
       '</div>' +
       '<div class="split-2">' +
         renderHeatmap("Pairwise Patch Similarity", sim.patch_similarity, ids) +
@@ -1385,7 +1523,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<button class="filter-pill' + (state.mutantFilter === "killed" ? " active" : "") + '" data-mflt="killed">Killed (' + killedCount + ')</button>' +
           '<button class="filter-pill' + (state.mutantFilter === "survived" ? " active" : "") + '" data-mflt="survived">Survived (' + survCount + ')</button>' +
         '</div>' +
-        '<div style="overflow-x:auto"><table>' +
+        '<div class="table-wrap"><table>' +
           '<thead><tr><th>ID</th><th>File : Line</th><th>Operator</th><th>Mutation</th><th>Outcome</th></tr></thead>' +
           '<tbody>' + (rows || '<tr><td colspan="5" class="muted">No mutants match this filter.</td></tr>') + '</tbody>' +
         '</table></div>' +
@@ -1430,7 +1568,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         cmdCardHtml("2. Quick replay (final 5 tasks, ~4m 39s)", "8 cache hits, 0 API calls", r.quick_replay, "quick") +
         cmdCardHtml("3. Full 50-candidate replay (~25m 7s)", "144 cache hits, 0 API calls, identical selection", r.full_replay, "full") +
         cmdCardHtml("4. Run factory unit tests", "runs inside Docker", r.unit_tests, "utests") +
-        cmdCardHtml("5. Start localhost live dashboard (optional)", "127.0.0.1 only, fixed command allowlist", r.serve_cmd, "serve") +
+        cmdCardHtml("5. Start localhost live dashboard in Docker (optional)", "publishes on 127.0.0.1:8765 only", r.serve_cmd, "serve") +
       '</div>' +
       '<div class="card">' +
         '<h2>Per-Task Harbor Commands (Selected 5)</h2>' +
@@ -1451,30 +1589,68 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       el.innerHTML = "";
       return;
     }}
+    const busy = !!state.activeJob;
+    const busyBanner = busy
+      ? '<div class="busy-banner">' +
+          '<span><strong>Busy:</strong> Running <code>' + esc(state.activeJob.action) + '</code>' +
+          (state.activeJob.task_id ? ' on <code>' + esc(state.activeJob.task_id) + '</code>' : '') +
+          ' (only one job runs at a time).</span>' +
+          '<button class="btn btn-danger" id="btn-cancel-live">Cancel Job</button>' +
+        '</div>'
+      : '';
+    const errBanner = state.liveError
+      ? '<div class="error-banner"><strong>Error:</strong> ' + esc(state.liveError) + '</div>'
+      : '';
+
     const taskRows = DATA.selected.map(function(t) {{
       return '<tr>' +
         '<td class="mono" style="font-weight:700">' + esc(t.task_id) + '</td>' +
         '<td>' + esc(t.module) + '</td>' +
-        '<td><button class="btn" data-run-action="nop" data-run-task="' + esc(t.task_id) + '">Run nop (expect 0.0)</button> ' +
-            '<button class="btn btn-amber" data-run-action="oracle" data-run-task="' + esc(t.task_id) + '">Run oracle (expect 1.0)</button></td>' +
+        '<td style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button class="btn" data-run-action="nop" data-run-task="' + esc(t.task_id) + '"' + (busy ? ' disabled' : '') + '>Run nop (expect 0.0)</button>' +
+          '<button class="btn btn-amber" data-run-action="oracle" data-run-task="' + esc(t.task_id) + '"' + (busy ? ' disabled' : '') + '>Run oracle (expect 1.0)</button>' +
+        '</td>' +
       '</tr>';
     }}).join("");
 
+    const recentRows = (state.recentRuns || []).map(function(r) {{
+      const stCls = r.status === "done" ? "pill-ok" : (r.status === "cancelled" ? "pill-warn" : "pill-bad");
+      const rew = r.reward != null ? String(r.reward) : "-";
+      return '<tr>' +
+        '<td class="mono">' + esc(r.started_at || "") + '</td>' +
+        '<td class="mono">' + esc(r.action) + (r.task_id ? ' / ' + esc(r.task_id) : '') + '</td>' +
+        '<td><span class="pill ' + stCls + '">' + esc(r.status) + '</span></td>' +
+        '<td class="mono">' + esc(rew) + '</td>' +
+        '<td class="mono">' + esc(r.elapsed_sec != null ? r.elapsed_sec + 's' : '-') + '</td>' +
+      '</tr>';
+    }}).join("");
+
+    const prevTerm = document.getElementById("live-terminal") ? document.getElementById("live-terminal").textContent : "Waiting for command...";
+    const prevStatus = document.getElementById("live-status") ? document.getElementById("live-status").textContent : "Idle — click any button above to run.";
+
     el.innerHTML =
       '<div class="card">' +
-        '<h2>Localhost Live Runner <span class="pill pill-amber">127.0.0.1 only &middot; Fixed Allowlist</span></h2>' +
-        '<p class="muted">Runs only pre-approved Harbor and pytest commands locally with <code>shell=False</code> and streams live output below.</p>' +
+        '<h2>Localhost Live Runner <span class="pill pill-amber">Host-checked &middot; Fixed Allowlist</span></h2>' +
+        '<p class="muted">Runs only pre-approved Harbor and pytest commands locally with <code>shell=False</code>, one job at a time, with cancellation and timeout.</p>' +
+        busyBanner +
+        errBanner +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' +
-          '<button class="btn" data-run-action="unit_tests" data-run-task="">Run Factory Unit Tests</button>' +
-          '<button class="btn btn-amber" data-run-action="quick_replay" data-run-task="">Run Quick Offline Replay (--quick)</button>' +
-          '<button class="btn" id="btn-stop-live" style="background:#991b1b;border-color:#7f1d1d" disabled>Stop Stream</button>' +
+          '<button class="btn" data-run-action="unit_tests" data-run-task=""' + (busy ? ' disabled' : '') + '>Run Factory Unit Tests</button>' +
+          '<button class="btn btn-amber" data-run-action="quick_replay" data-run-task=""' + (busy ? ' disabled' : '') + '>Run Quick Offline Replay (--quick)</button>' +
         '</div>' +
-        '<div style="overflow-x:auto;margin-bottom:14px"><table>' +
+        '<div class="table-wrap" style="margin-bottom:14px"><table>' +
           '<thead><tr><th>Selected Task</th><th>Module</th><th>Allowlisted Actions</th></tr></thead>' +
           '<tbody>' + taskRows + '</tbody>' +
         '</table></div>' +
-        '<div id="live-status" class="muted" style="margin-bottom:6px;font-weight:700">Idle — click any button above to run.</div>' +
-        '<div id="live-terminal" class="live-terminal">Waiting for command...</div>' +
+        '<div id="live-status" class="muted" style="margin-bottom:6px;font-weight:700">' + esc(prevStatus) + '</div>' +
+        '<div id="live-terminal" class="live-terminal">' + esc(prevTerm) + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Recent Runs <span class="muted">Persisted on server across page refreshes</span></h2>' +
+        '<div class="table-wrap"><table>' +
+          '<thead><tr><th>Started (UTC)</th><th>Action / Task</th><th>Status</th><th>Reward</th><th>Elapsed</th></tr></thead>' +
+          '<tbody>' + (recentRows || '<tr><td colspan="5" class="muted">No runs recorded yet.</td></tr>') + '</tbody>' +
+        '</table></div>' +
       '</div>';
 
     el.querySelectorAll("[data-run-action]").forEach(function(btn) {{
@@ -1482,64 +1658,105 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         startLiveCommand(btn.getAttribute("data-run-action"), btn.getAttribute("data-run-task"));
       }});
     }});
-    document.getElementById("btn-stop-live").addEventListener("click", stopLiveStream);
+    const cancelBtn = document.getElementById("btn-cancel-live");
+    if (cancelBtn) {{
+      cancelBtn.addEventListener("click", cancelActiveJob);
+    }}
   }}
 
-  function stopLiveStream() {{
+  function closeLiveStream() {{
     if (state.liveSource) {{
       state.liveSource.close();
       state.liveSource = null;
     }}
-    const stopBtn = document.getElementById("btn-stop-live");
-    if (stopBtn) stopBtn.disabled = true;
-    const status = document.getElementById("live-status");
-    if (status && status.textContent.indexOf("Running") === 0) {{
-      status.textContent = "Stream closed by user.";
-    }}
   }}
 
-  function startLiveCommand(action, taskId) {{
-    if (!LIVE_MODE) return;
-    stopLiveStream();
-    const term = document.getElementById("live-terminal");
-    const status = document.getElementById("live-status");
-    const stopBtn = document.getElementById("btn-stop-live");
-    if (!term || !status) return;
-    term.textContent = "";
-    status.textContent = "Running " + action + (taskId ? " (" + taskId + ")" : "") + "...";
-    if (stopBtn) stopBtn.disabled = false;
+  function refreshLiveStatus() {{
+    if (!LIVE_MODE || typeof fetch !== "function") return;
+    fetch("/api/status").then(function(r) {{ return r.json(); }}).then(function(st) {{
+      state.activeJob = st.busy ? st.active_job : null;
+      state.recentRuns = st.recent_runs || [];
+      renderLive();
+      renderTasks();
+      if (state.activeJob && !state.liveSource) {{
+        attachStream("/api/jobs/" + state.activeJob.job_id + "/stream");
+      }}
+    }}).catch(function() {{}});
+  }}
 
-    const url = "/api/run?action=" + encodeURIComponent(action) + "&task_id=" + encodeURIComponent(taskId || "");
-    const es = new EventSource(url);
+  function cancelActiveJob() {{
+    if (!LIVE_MODE || !state.activeJob) return;
+    fetch("/api/jobs/" + state.activeJob.job_id + "/cancel", {{ method: "POST" }})
+      .then(function() {{ refreshLiveStatus(); }})
+      .catch(function() {{}});
+  }}
+
+  function attachStream(streamUrl) {{
+    closeLiveStream();
+    const es = new EventSource(streamUrl);
     state.liveSource = es;
 
     es.addEventListener("meta", function(ev) {{
-      term.textContent += "$ " + ev.data + "\\n\\n";
+      const term = document.getElementById("live-terminal");
+      if (!term) return;
+      try {{
+        const m = JSON.parse(ev.data);
+        term.textContent = "$ " + m.command + "\\n\\n";
+      }} catch (e) {{
+        term.textContent = "$ " + ev.data + "\\n\\n";
+      }}
     }});
     es.onmessage = function(ev) {{
+      const term = document.getElementById("live-terminal");
+      if (!term) return;
       term.textContent += ev.data + "\\n";
       term.scrollTop = term.scrollHeight;
     }};
     es.addEventListener("done", function(ev) {{
+      const status = document.getElementById("live-status");
       try {{
         const res = JSON.parse(ev.data);
         const rStr = res.reward != null ? " | reward=" + res.reward : "";
-        status.textContent = "Finished (exit=" + res.returncode + ", " + res.elapsed_sec + "s" + rStr + ")";
+        if (status) {{
+          status.textContent = "Finished (" + res.status + ", exit=" + res.returncode + ", " + res.elapsed_sec + "s" + rStr + ")";
+        }}
       }} catch (e) {{
-        status.textContent = "Finished: " + ev.data;
+        if (status) status.textContent = "Finished: " + ev.data;
       }}
-      es.close();
-      state.liveSource = null;
-      if (stopBtn) stopBtn.disabled = true;
+      closeLiveStream();
+      state.activeJob = null;
+      refreshLiveStatus();
     }});
     es.onerror = function() {{
-      if (state.liveSource) {{
-        status.textContent = "Connection closed or error.";
-        es.close();
-        state.liveSource = null;
-        if (stopBtn) stopBtn.disabled = true;
-      }}
+      closeLiveStream();
     }};
+  }}
+
+  function startLiveCommand(action, taskId) {{
+    if (!LIVE_MODE) return;
+    state.liveError = "";
+    fetch("/api/run", {{
+      method: "POST",
+      headers: {{ "Content-Type": "application/json" }},
+      body: JSON.stringify({{ action: action, task_id: taskId || "" }})
+    }}).then(function(resp) {{
+      return resp.json().then(function(body) {{ return {{ ok: resp.ok, status: resp.status, body: body }}; }});
+    }}).then(function(res) {{
+      if (!res.ok) {{
+        state.liveError = (res.body && res.body.error) || ("Request failed with HTTP " + res.status);
+        renderLive();
+        return;
+      }}
+      state.activeJob = res.body;
+      renderLive();
+      renderTasks();
+      const status = document.getElementById("live-status");
+      if (status) status.textContent = "Running " + action + (taskId ? " (" + taskId + ")" : "") + "...";
+      attachStream(res.body.stream_url);
+    }}).catch(function(err) {{
+      state.liveError = "Failed to contact local server: " + String(err);
+      renderLive();
+    }});
   }}
 
   renderHeader();
@@ -1552,6 +1769,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   renderReproduce();
   renderLive();
   switchTab("overview");
+  if (LIVE_MODE) {{
+    refreshLiveStatus();
+  }}
 }})();
 </script>
 </body>
