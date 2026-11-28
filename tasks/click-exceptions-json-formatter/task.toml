@@ -37,3 +37,20 @@ mcp_servers = []
 [environment.env]
 
 [solution.env]
+
+[metadata.trust_card]
+nop_reward = 0.0
+oracle_reward = 1.0
+flake_3x = "3/3 identical"
+mutation_killed = 15
+mutation_total = 16
+mutation_score = 0.9375
+name_audit = "PASS"
+second_model_solver = 1.0
+repairs = 0
+leak_audit = "PASS"
+tamper_audit = "PASS"
+cheater_audit = "PASS"
+pass_at_3 = "0/3"
+pass_at_3_model = "gemini-3.5-flash-lite"
+difficulty_flag = "flagged_0_of_3_hard"

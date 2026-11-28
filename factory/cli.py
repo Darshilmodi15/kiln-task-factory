@@ -13,8 +13,18 @@ from pathlib import Path
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
 from .explorer import build_explorer
-from .gates import validate_task
+from .gates import nop_oracle_gate, validate_task
 from .generator import generate_candidates
+from .integrity import (
+    build_trust_card,
+    compute_unit_economics,
+    harden_task_harness,
+    run_cheater_audit,
+    run_difficulty_probe,
+    run_leak_audit,
+    run_tamper_audit,
+    write_trust_card_to_task_toml,
+)
 from .llm import LLMClient
 from .package import Candidate, measure_test_lists, write_task
 from .repo_map import verify_base_commit_tag
@@ -61,6 +71,19 @@ def cmd_generate(args, cfg) -> int:
 def _finalize_reports(
     cfg, all_records: list[dict], k: int, tag_info: dict, client: LLMClient | None = None, elapsed_sec: float = 0.0
 ) -> dict:
+    integ_path = cfg.reports_dir / "integrity.json"
+    if not integ_path.exists():
+        integ_path = cfg.root / "reports" / "integrity.json"
+    if integ_path.exists():
+        integ_tasks = json.loads(integ_path.read_text(encoding="utf-8")).get("tasks") or {}
+        for r in all_records:
+            it = integ_tasks.get(r.get("task_id", ""))
+            if it:
+                r["integrity_passed"] = bool(
+                    (it.get("leak_audit") or {}).get("passed")
+                    and (it.get("tamper_audit") or {}).get("passed")
+                    and (it.get("cheater_audit") or {}).get("passed")
+                )
     selection = select_diverse_tasks(all_records, k=k)
     selection["seed"] = cfg.seed
     selection["llm_mode"] = cfg.llm.mode
@@ -388,6 +411,98 @@ def cmd_serve(args, cfg) -> int:
     return run_server(cfg, port=args.port, host=args.host)
 
 
+def cmd_harden(args, cfg) -> int:
+    """Harden survivor harnesses, run leak/tamper/cheater/pass@3 audits, verify Harbor nop/oracle, and write Trust Cards."""
+    t0 = time.monotonic()
+    sel_path = cfg.reports_dir / "selection.json"
+    if not sel_path.exists():
+        sel_path = cfg.root / "reports" / "selection.json"
+    selection = json.loads(sel_path.read_text(encoding="utf-8"))
+    selected_recs = selection.get("selected", [])
+    reserve_recs = selection.get("reserve", [])
+    selected_ids = {r["task_id"] for r in selected_recs}
+    survivors = selected_recs + reserve_recs
+
+    client = LLMClient(cfg.llm)
+    integrity_tasks: dict[str, dict] = {}
+    all_ok = True
+
+    for rec in survivors:
+        tid = rec["task_id"]
+        task_dir = cfg.tasks_dir / tid
+        if not task_dir.is_dir():
+            task_dir = cfg.root / "tasks" / tid
+        print(f"\n[harden] {tid} ({'selected' if tid in selected_ids else 'reserve'})", flush=True)
+        harden_task_harness(task_dir, cfg)
+
+        leak_ok, leak_reason, leak_det = run_leak_audit(task_dir, cfg, force_rebuild=True)
+        print(f"  leak_audit: {'PASS' if leak_ok else 'FAIL'} - {leak_reason}", flush=True)
+
+        tamper_ok, tamper_reason, tamper_det = run_tamper_audit(task_dir, cfg)
+        print(f"  tamper_audit: {'PASS' if tamper_ok else 'FAIL'} - {tamper_reason}", flush=True)
+
+        cheater_ok, cheater_reason, cheater_det = run_cheater_audit(task_dir, cfg, client)
+        print(f"  cheater_audit: {'PASS' if cheater_ok else 'FAIL'} - {cheater_reason}", flush=True)
+
+        diff_det = None
+        if tid in selected_ids and not args.skip_difficulty:
+            diff_det = run_difficulty_probe(task_dir, cfg, client, runs=args.difficulty_runs)
+            print(
+                f"  difficulty pass@{args.difficulty_runs} ({diff_det['model']}): "
+                f"{diff_det['pass_rate']} ({diff_det['flag']}) rewards={diff_det['rewards']}",
+                flush=True,
+            )
+
+        harbor_ok = True
+        harbor_reason = "skipped"
+        if not args.skip_harbor:
+            h_res = nop_oracle_gate(task_dir, cfg.jobs_dir, f"harden_{tid}")
+            harbor_ok, harbor_reason = h_res.passed, h_res.reason
+            print(f"  harbor_reverify: {'PASS' if harbor_ok else 'FAIL'} - {harbor_reason}", flush=True)
+
+        if not (leak_ok and tamper_ok and cheater_ok and harbor_ok):
+            all_ok = False
+
+        integrity_tasks[tid] = {
+            "task_id": tid,
+            "tier": "selected" if tid in selected_ids else "reserve",
+            "leak_audit": {"passed": leak_ok, "reason": leak_reason, "details": leak_det},
+            "tamper_audit": {"passed": tamper_ok, "reason": tamper_reason, "details": tamper_det},
+            "cheater_audit": {"passed": cheater_ok, "reason": cheater_reason, "details": cheater_det},
+            "difficulty_pass_at_3": diff_det,
+            "harbor_reverify": {"passed": harbor_ok, "reason": harbor_reason},
+        }
+
+    economics = compute_unit_economics(cfg, selection)
+    for rec in survivors:
+        tid = rec["task_id"]
+        task_dir = cfg.tasks_dir / tid
+        if not task_dir.is_dir():
+            task_dir = cfg.root / "tasks" / tid
+        tc = build_trust_card(rec, integrity_tasks[tid], economics)
+        integrity_tasks[tid]["trust_card"] = tc
+        write_trust_card_to_task_toml(task_dir, tc)
+
+    out_report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "elapsed_sec": round(time.monotonic() - t0, 2),
+        "all_integrity_passed": all_ok,
+        "llm_stats": client.stats,
+        "unit_economics": economics,
+        "tasks": integrity_tasks,
+    }
+    integ_path = cfg.reports_dir / "integrity.json"
+    integ_path.parent.mkdir(parents=True, exist_ok=True)
+    integ_path.write_text(json.dumps(out_report, indent=2), encoding="utf-8")
+
+    explorer_path = build_explorer(cfg)
+    print(
+        f"\n[harden] done in {out_report['elapsed_sec']}s | all_passed={all_ok} "
+        f"| llm_stats={client.stats} | saved: {integ_path} & {explorer_path}"
+    )
+    return 0 if all_ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="factory", description="Click Task Factory")
     parser.add_argument("--config", type=Path, default=None)
@@ -452,6 +567,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--host", default=None, help="bind address (127.0.0.1 on host; 0.0.0.0 only inside Docker)")
     p.set_defaults(func=cmd_serve)
+
+    p = sub.add_parser("harden", help="harden task harnesses, run leak/tamper/cheater/pass@3 audits & write Trust Cards")
+    p.add_argument("--skip-harbor", action="store_true", help="skip Harbor nop/oracle re-verification")
+    p.add_argument("--skip-difficulty", action="store_true", help="skip pass@3 difficulty probe")
+    p.add_argument("--difficulty-runs", type=int, default=3)
+    p.set_defaults(func=cmd_harden)
 
     args = parser.parse_args(argv)
     cfg = load_config(args.config, out_dir=args.out_dir)

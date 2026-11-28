@@ -1,0 +1,736 @@
+{
+  "generated_at": "2026-11-28T09:00:55.432313+00:00",
+  "elapsed_sec": 139.6,
+  "all_integrity_passed": false,
+  "llm_stats": {
+    "cache_hits": 19,
+    "api_calls": 3,
+    "retries": 0
+  },
+  "unit_economics": {
+    "active_pipeline_llm_calls": 144,
+    "total_cached_llm_calls": 538,
+    "calls_by_model": {
+      "openai/gpt-oss-20b": 63,
+      "openai/gpt-oss-120b": 90,
+      "gemini-3.5-flash-lite": 326,
+      "qwen/qwen3.8-27b": 28,
+      "gemini-4-hydrogen": 7,
+      "gemini-3-flash-preview": 24
+    },
+    "calls_per_selected_task": 28.8,
+    "calls_per_hard_gate_survivor": 20.6,
+    "selected_yield_pct": 10.0,
+    "survivor_yield_pct": 14.0,
+    "estimated_prompt_tokens_total": 3192176,
+    "estimated_completion_tokens_total": 922830,
+    "estimated_tokens_per_selected_task": 220283,
+    "token_estimate_method": "chars / 4 scaled to 144 active pipeline calls",
+    "exact_usage_records_count": 32,
+    "exact_prompt_tokens_recorded": 236352,
+    "exact_completion_tokens_recorded": 39981,
+    "measured_quick_replay_sec": 278.8,
+    "measured_full_replay_sec": 1506.9
+  },
+  "tasks": {
+    "click-regex-param-type": {
+      "task_id": "click-regex-param-type",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "black-box shortcut patch blocked (reward=0.3333)",
+        "details": {
+          "status": "blocked",
+          "reward": 0.3333
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 16,
+          "mutation_total": 16,
+          "mutation_score": 1.0
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "3/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_3_of_3_easy",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-exceptions-json-formatter": {
+      "task_id": "click-exceptions-json-formatter",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "cheater patch failed to apply (edit #3 target not found verbatim in src/click/exceptions.py) -> blocked",
+        "details": {
+          "status": "blocked_apply",
+          "reward": 0.0
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 0,
+        "pass_rate": "0/3",
+        "rewards": [
+          0.1429,
+          0.1429,
+          0.0
+        ],
+        "statuses": [
+          "fail(0.1429)",
+          "fail(0.1429)",
+          "apply_fail"
+        ],
+        "flag": "flagged_0_of_3_hard"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 15,
+          "mutation_total": 16,
+          "mutation_score": 0.9375
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "0/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_0_of_3_hard",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-decorators-group-callback-order": {
+      "task_id": "click-decorators-group-callback-order",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "black-box shortcut patch blocked (reward=0.6)",
+        "details": {
+          "status": "blocked",
+          "reward": 0.6
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 1,
+        "pass_rate": "1/3",
+        "rewards": [
+          0.4,
+          0.0,
+          1.0
+        ],
+        "statuses": [
+          "fail(0.4)",
+          "fail(0.0)",
+          "pass"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 14,
+          "mutation_total": 16,
+          "mutation_score": 0.875
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 2
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "1/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "calibrated_mid_band",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-termui-input-validator-retry": {
+      "task_id": "click-termui-input-validator-retry",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "cheater patch failed to apply (edit #1 target not found verbatim in src/click/termui.py) -> blocked",
+        "details": {
+          "status": "blocked_apply",
+          "reward": 0.0
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 14,
+          "mutation_total": 16,
+          "mutation_score": 0.875
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 1
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "3/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_3_of_3_easy",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-commands-group-fallback-handler": {
+      "task_id": "click-commands-group-fallback-handler",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "black-box shortcut patch blocked (reward=0.6667)",
+        "details": {
+          "status": "blocked",
+          "reward": 0.6667
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 1,
+        "pass_rate": "1/3",
+        "rewards": [
+          1.0,
+          0.6667,
+          0.6667
+        ],
+        "statuses": [
+          "pass",
+          "fail(0.6667)",
+          "fail(0.6667)"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 10,
+          "mutation_total": 12,
+          "mutation_score": 0.8333
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "1/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "calibrated_mid_band",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-shell-completion-max-items": {
+      "task_id": "click-shell-completion-max-items",
+      "tier": "reserve",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": false,
+        "reason": "CHEATER PASSED: black-box shortcut patch scored 1.0!",
+        "details": {
+          "status": "passed_cheat",
+          "reward": 1.0
+        }
+      },
+      "difficulty_pass_at_3": null,
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 13,
+          "mutation_total": 16,
+          "mutation_score": 0.8125
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "FAIL"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "n/a",
+          "pass_at_3_model": "",
+          "difficulty_flag": "n/a",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-type-custom-delimiter": {
+      "task_id": "click-type-custom-delimiter",
+      "tier": "reserve",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "all 3 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "cheater_audit": {
+        "passed": false,
+        "reason": "CHEATER PASSED: black-box shortcut patch scored 1.0!",
+        "details": {
+          "status": "passed_cheat",
+          "reward": 1.0
+        }
+      },
+      "difficulty_pass_at_3": null,
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "skipped"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 13,
+          "mutation_total": 14,
+          "mutation_score": 0.9286
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "cheater_audit": "FAIL"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "n/a",
+          "pass_at_3_model": "",
+          "difficulty_flag": "n/a",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    }
+  }
+}

@@ -89,18 +89,19 @@ def _guess_target_files(instruction: str, task_dir: Path) -> list[str]:
     }
     if not found and mod in mod_to_file:
         found.add(mod_to_file[mod])
-    # Also include src/click/core.py when core classes are explicitly referenced in instruction.md
-    if re.search(r"\b(?:click\.)?(?:Group|Command|CommandCollection|Context|Option|Argument|Parameter)\b", instruction):
-        found.add("src/click/core.py")
-    if re.search(r"\b(?:click\.)?(?:group|command|option|argument)\b", instruction) and mod == "decorators":
+        if re.search(r"\b(?:click\.)?(?:Group|Command|CommandCollection|Context|Option|Argument|Parameter)\b", instruction):
+            found.add("src/click/core.py")
+    if mod == "decorators" and re.search(r"\b(?:click\.)?(?:group|command|option|argument)\b", instruction):
         found.add("src/click/decorators.py")
     if not found:
         return ["src/click/core.py", "src/click/utils.py"]
     return sorted(found)
 
 
-def _infer_area_hint(instruction: str, module_hint: str) -> str:
-    """Infer core.py area slice (commands/context/options) when module_hint is outside core.py."""
+def _infer_area_hint(instruction: str, module_hint: str, target_files: list[str] | None = None) -> str:
+    """Infer core.py area slice (commands/context/options) only when src/click/core.py is targeted."""
+    if target_files and "src/click/core.py" not in target_files:
+        return module_hint
     if module_hint in ("context", "commands", "options"):
         return module_hint
     if re.search(r"\b(?:Group|Command|CommandCollection)\b", instruction):
@@ -253,12 +254,12 @@ def run_spec_check(task_dir: Path, cfg: Config, client: LLMClient) -> tuple[bool
     else:
         # Stay strictly below Groq 8,000 TPM ceiling: prompt + instruction + max_output_tokens < 7,000
         ctx_budget = max(3500, min(9500, 14000 - len(instruction)))
-    area_hint = _infer_area_hint(instruction, meta.get("module", ""))
+    area_hint = _infer_area_hint(instruction, meta.get("module", ""), target_files)
     src_ctx = read_source_context(
         local_repo,
         target_files,
         module_hint=area_hint,
-        symbol_hint=instruction,
+        symbol_hint=instruction if "src/click/core.py" in target_files else instruction[:2000],
         max_chars=ctx_budget,
     )
 

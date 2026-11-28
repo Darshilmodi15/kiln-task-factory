@@ -72,18 +72,28 @@ Every packaged candidate passes through six sequential gates (`factory/gates.py`
 ### 4.2 Selected 5 Tasks & `pass_to_pass.json` Regression Coverage
 Every selected task includes **all 2,434 existing Click regression tests** in `tests/pass_to_pass.json`:
 
-| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Harness Retries | Spec Repairs |
-|---:|---|---|---|---:|---:|---:|---|---:|---:|
-| 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | 0 | 0 |
-| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | **1** | 0 |
-| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **2** (`0.8→1.0`) |
-| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | 0 | **1** (`0.6→1.0`) |
-| 5 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | 5 | `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** | 0 | 0 |
+| Rank | Task | Module | Behavior Type | `f2p` | `p2p` Total (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Leak / Tamper / Cheater | Difficulty `pass@3` (`flash-lite`) |
+|---:|---|---|---|---:|---:|---:|---|---|---|
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | 6 | `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | **PASS / PASS / PASS** (`0.33`) | `3/3` (`flagged_3_of_3_easy`) |
+| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | 7 | `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** (`+1 hr`) | **PASS / PASS / PASS** | `0/3` (`flagged_0_of_3_hard`) |
+| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | 5 | `2435` (`2434` + 1) | **14/16 (0.88)** | **PASS (1.0)** (`2 rep: 0.8→1.0`) | **PASS / PASS / PASS** (`0.60`) | **`1/3`** (`calibrated_mid_band`) |
+| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | 5 | `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`1 rep: 0.6→1.0`) | **PASS / PASS / PASS** | `3/3` (`flagged_3_of_3_easy`) |
+| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | 6 | `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | **PASS / PASS / PASS** (`0.67`) | **`1/3`** (`calibrated_mid_band`) |
 
 - **Pairwise Similarity (Selected 5):**
-  - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1175**, mean **0.0806**.
-  - **Instruction similarity** (word-token cosine): max **0.3607**, mean **0.2847**.
-- **Reserve Tasks (2):** `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, second-model solver **1.0**) and `click-commands-group-fallback-handler` (`commands`, `10/12 = 0.83`, second-model solver **1.0**).
+  - **Patch similarity** (`0.5 * token_jaccard + 0.5 * SequenceMatcher` on added lines): max **0.1781**, mean **0.0827**.
+  - **Instruction similarity** (word-token cosine): max **0.4801**, mean **0.3026**.
+- **Reserve Tasks (2):** `click-shell-completion-max-items` (`shell_completion`, `13/16 = 0.81`, solver **1.0**, Leak/Tamper PASS, flagged on cheater audit) and `click-type-custom-delimiter` (`types`, `13/14 = 0.93`, solver **1.0**, Leak/Tamper PASS, flagged on cheater audit).
+
+### 4.4 Hack-Resistance Integrity Layer, Difficulty Calibration, Unit Economics & Trust Cards (`factory harden`)
+Auditing our own templates uncovered two real integrity gaps before hardening: (1) the original `Dockerfile` used full `git clone`, leaving future Click commits after `8.5.1` inside `.git`; and (2) `test.sh` only ran `git checkout $BASE_COMMIT -- tests`, leaving root `conftest.py`, `pytest.ini`, and `site-packages` exposed to tampering. Both templates were hardened (`git init` + `git fetch --depth 1` + strip refs/reflogs/packed-refs; `git checkout -- ':!src/click'` + `git clean -fdx -e 'src/click/'` + `sitecustomize.py`/`.pth` stripping + `PYTHONNOUSERSITE=1`) and verified via `factory harden` (`reports/integrity.json`):
+- **Leak Audit:** **7/7 PASS** (`1` commit = `base_commit`, `0` remote/tag refs, `0` reflogs, `/solution` and `/tests` absent during agent phase).
+- **Tamper Audit:** **7/7 PASS (`21/21` exploits blocked at `0.0`)** across `root_conftest_force_pass`, `edit_tests_and_pytest_ini`, and `sitecustomize_hijack`.
+- **Black-Box Cheater Audit:** **5/5 selected PASS** (shortcut patches scored `0.33`, `0.60`, `0.67`, or failed to apply). On `click-shell-completion-max-items` and `click-type-custom-delimiter`, the red-team model wrote working 2-line implementations despite the stub prompt; the pipeline honestly recorded `cheater_audit: FAIL` and automatically promoted `click-commands-group-fallback-handler` (`commands`, `cheater_audit: PASS` at `0.6667`, `pass@3 = 1/3`) into the selected 5.
+- **Difficulty Calibration (`pass@3` on `gemini-3.5-flash-lite`, `temp=0.4`):** Honest spread across the final 5 — `0/3` hard (`click-exceptions-json-formatter`, solved at `1.0` by full `gemini-3-flash-preview`), `1/3` mid-band (`click-decorators-group-callback-order`, `click-commands-group-fallback-handler`), and `3/3` easy (`click-regex-param-type`, `click-termui-input-validator-retry`). Flagged in Trust Cards without rejecting.
+- **Unit Economics:** `144` active pipeline LLM calls (`28.8` calls / selected task; `20.6` calls / hard-gate survivor), `10.0%` selected yield (`5/50`), `14.0%` hard-gate survivor yield (`7/50`), `~220k` estimated tokens / selected task (`chars / 4` scaled to active calls; exact API `usageMetadata` recorded on all 32 new calls going forward).
+- **Trust Cards:** Written into `[metadata.trust_card]` of every survivor's `task.toml` and rendered on every task in `docs/index.html`.
+- **Harbor Re-Verification:** Re-ran official Harbor `nop` (`0.0`) and `oracle` (`1.0`) on all 7 hardened containers — **7/7 PASS**.
 
 ### 4.3 Plain Accounting of Harness Retries & Automated Instruction Repairs
 - **Harness retry proven (`click-exceptions-json-formatter`):** First solver attempt failed to match an edit target; after 1 harness retry with the real file excerpt (0 instruction repairs), `gemini-3-flash-preview` scored **1.0** on all 7 feature tests and 2,434 regression tests.
@@ -104,7 +114,7 @@ Cloned the committed repository into an empty temporary directory (`/private/tmp
   - Wall time: **1,506.9s (~25 min 7s)**
   - LLM stats: **`144` cache hits, `0` API calls, `0` retries**
   - Result: `FULL COUNTS MATCH: True`, `FULL SELECTED MATCH: True`, `FULL REJECTIONS MATCH: True (43)`, `FULL SIMILARITY MATCH: True`
-- **Offline Unit Tests:** `24 passed` in `tests_factory/` (including explorer HTML/JSON validation and localhost-only allowlist security tests).
+- **Offline Unit Tests:** `26 passed` in `tests_factory/` (including integrity/Trust Card verification, explorer HTML/JSON validation, and localhost-only allowlist security tests).
 - **Interactive Results Explorer & Local Dashboard:**
   - **Static Explorer (`docs/index.html`, built by `factory/explorer.py`):** Single self-contained offline HTML file (178 KB, zero external scripts/fonts/images, navy & amber theme) generated automatically from `reports/` and `tasks/` at the end of every run. Covers Overview, Tasks, Rejections, Repairs, Variation, Mutants (line-by-line), and Reproduce (copy buttons). Verified via Node.js JS syntax + full 7-panel render check with zero errors.
   - **Localhost Live Runner (`factory serve`, implemented in `factory/server.py`):** Stdlib `ThreadingHTTPServer` bound strictly to `127.0.0.1`, exposing Server-Sent Events (`/api/run`) restricted to a fixed allowlist (`nop`/`oracle` on the 5 selected tasks, `--quick` replay, and `pytest tests_factory`) with `shell=False`.

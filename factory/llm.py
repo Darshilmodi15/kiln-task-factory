@@ -41,7 +41,7 @@ def normalize_for_cache_key(text: str) -> str:
     return text
 
 
-def request_key(role: RoleConfig, system: str, prompt: str) -> str:
+def request_key(role: RoleConfig, system: str, prompt: str, *, cache_salt: str | None = None) -> str:
     payload = {
         "provider": role.provider,
         "base_url": role.base_url,
@@ -52,6 +52,8 @@ def request_key(role: RoleConfig, system: str, prompt: str) -> str:
         "system": system,
         "prompt": normalize_for_cache_key(prompt),
     }
+    if cache_salt is not None:
+        payload["cache_salt"] = cache_salt
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
     return hashlib.sha256(blob).hexdigest()
 
@@ -63,9 +65,21 @@ class LLMClient:
         self.stats = {"cache_hits": 0, "api_calls": 0, "retries": 0}
 
     # ---- public -------------------------------------------------------------------------
-    def complete(self, role_name: str, prompt: str, system: str = "") -> str:
+    def complete(
+        self,
+        role_name: str,
+        prompt: str,
+        system: str = "",
+        *,
+        temperature_override: float | None = None,
+        cache_salt: str | None = None,
+    ) -> str:
         role = self.cfg.roles[role_name]
-        key = request_key(role, system, prompt)
+        if temperature_override is not None:
+            from dataclasses import replace as _dc_replace
+
+            role = _dc_replace(role, temperature=temperature_override)
+        key = request_key(role, system, prompt, cache_salt=cache_salt)
         path = self._cache_path(key)
 
         if self.cfg.mode != "refresh" and path.exists():
@@ -78,16 +92,16 @@ class LLMClient:
                 f"(expected {path.relative_to(self.cfg.cache_dir.parent.parent)})"
             )
 
-        text = self._call_with_retry(role, system, prompt)
+        text, usage = self._call_with_retry(role, system, prompt)
         self.stats["api_calls"] += 1
-        self._write_cache(path, key, role, system, prompt, text)
+        self._write_cache(path, key, role, system, prompt, text, usage=usage)
         return text
 
     # ---- cache --------------------------------------------------------------------------
     def _cache_path(self, key: str) -> Path:
         return self.cfg.cache_dir / key[:2] / f"{key}.json"
 
-    def _write_cache(self, path, key, role, system, prompt, text) -> None:
+    def _write_cache(self, path, key, role, system, prompt, text, usage: dict | None = None) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         role_info = {k: v for k, v in asdict(role).items() if k != "api_key_env"}
         record = {
@@ -98,12 +112,14 @@ class LLMClient:
             "prompt": prompt,
             "response": text,
         }
+        if usage:
+            record["usage"] = usage
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(record, indent=2, ensure_ascii=False))
         tmp.replace(path)
 
     # ---- network ------------------------------------------------------------------------
-    def _call_with_retry(self, role: RoleConfig, system: str, prompt: str) -> str:
+    def _call_with_retry(self, role: RoleConfig, system: str, prompt: str) -> tuple[str, dict | None]:
         api_key = os.environ.get(role.api_key_env)
         if not api_key:
             raise LLMError(
@@ -116,7 +132,7 @@ class LLMClient:
         for attempt in range(self.cfg.max_retries + 1):
             try:
                 raw = self._post(url, headers, body)
-                return self._parse_response(role, raw)
+                return self._parse_response(role, raw), self._parse_usage(role, raw)
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="replace")[:500]
                 if e.code not in RETRYABLE_STATUS or attempt == self.cfg.max_retries or _exceeds_tpm_limit(detail):
@@ -231,6 +247,26 @@ class LLMClient:
             return url, headers, body
 
         raise LLMError(f"unknown provider {role.provider!r}")
+
+    @staticmethod
+    def _parse_usage(role: RoleConfig, raw: dict) -> dict | None:
+        if role.provider == "gemini":
+            u = raw.get("usageMetadata")
+            if isinstance(u, dict):
+                return {
+                    "prompt_tokens": u.get("promptTokenCount"),
+                    "completion_tokens": u.get("candidatesTokenCount"),
+                    "total_tokens": u.get("totalTokenCount"),
+                }
+        else:
+            u = raw.get("usage")
+            if isinstance(u, dict):
+                return {
+                    "prompt_tokens": u.get("prompt_tokens"),
+                    "completion_tokens": u.get("completion_tokens"),
+                    "total_tokens": u.get("total_tokens"),
+                }
+        return None
 
     @staticmethod
     def _parse_response(role: RoleConfig, raw: dict) -> str:

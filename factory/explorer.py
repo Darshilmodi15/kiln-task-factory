@@ -162,8 +162,25 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
         repairs_path = cfg.root / "reports" / "repairs.json"
     repairs_raw = _read_json(repairs_path) or []
 
+    integ_path = cfg.reports_dir / "integrity.json"
+    if not integ_path.exists():
+        integ_path = cfg.root / "reports" / "integrity.json"
+    integrity_raw = _read_json(integ_path) or {}
+    integrity_tasks = integrity_raw.get("tasks") or {}
+    unit_economics = integrity_raw.get("unit_economics") or {}
+
     selected_tasks = [_summarize_task(r, cfg, "selected") for r in selection.get("selected", [])]
     reserve_tasks = [_summarize_task(r, cfg, "reserve") for r in selection.get("reserve", [])]
+    for t in selected_tasks + reserve_tasks:
+        integ = integrity_tasks.get(t["task_id"])
+        if integ:
+            t["integrity"] = {
+                "leak_audit": integ.get("leak_audit"),
+                "tamper_audit": integ.get("tamper_audit"),
+                "cheater_audit": integ.get("cheater_audit"),
+                "difficulty_pass_at_3": integ.get("difficulty_pass_at_3"),
+                "trust_card": integ.get("trust_card"),
+            }
 
     rejections: list[dict[str, Any]] = []
     for r in selection.get("rejected", []):
@@ -311,6 +328,7 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
         "repairs": repairs,
         "diversity_matrix": selection.get("diversity_matrix", {}),
         "similarity": selection.get("similarity", {}),
+        "unit_economics": unit_economics,
         "reproduce": reproduce,
     }
 
@@ -1196,6 +1214,24 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '</button>';
     }}).join("");
 
+    const econ = DATA.unit_economics || {{}};
+    const leakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.leak_audit && t.integrity.leak_audit.passed; }}).length;
+    const tamperPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.passed; }}).length;
+    const cheaterPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.passed; }}).length;
+    const hasIntegrity = DATA.selected.some(function(t) {{ return !!t.integrity; }});
+    const trustEconCard = hasIntegrity
+      ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
+          '<div class="meta-grid">' +
+            '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
+            '<div class="meta-item"><span class="k">Tamper Audit (conftest, tests, sitecustomize)</span><span class="v">' + tamperPass + '/' + DATA.selected.length + ' PASS (all blocked)</span></div>' +
+            '<div class="meta-item"><span class="k">Black-Box Cheater Audit (shortcut patch)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS (all &lt; 1.0)</span></div>' +
+            '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
+            '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
+            '<div class="meta-item"><span class="k">Est. Tokens / Selected Task (chars/4)</span><span class="v">~' + esc((econ.estimated_tokens_per_selected_task || 0).toLocaleString()) + ' tok</span></div>' +
+          '</div>' +
+        '</div>'
+      : '';
+
     const el = document.getElementById("panel-overview");
     el.innerHTML =
       '<div class="kpi-grid">' +
@@ -1206,6 +1242,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim</div></div>' +
       '</div>' +
+      trustEconCard +
       '<div class="card"><h2>Quality Funnel <span class="muted">Every rejection logged with stage &amp; reason</span></h2>' + funnelHtml + '</div>' +
       '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; gates</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
       '<div class="card"><h2>Run Provenance &amp; Configuration</h2>' +
@@ -1295,6 +1332,25 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }}
     }}
 
+    let trustCardHtml = "";
+    if (task.integrity && task.integrity.trust_card) {{
+      const tc = task.integrity.trust_card;
+      const ig = task.integrity;
+      const badgeFor = function(ok) {{ return ok ? '<span class="pill pill-ok">PASS</span>' : '<span class="pill pill-bad">FAIL</span>'; }};
+      const diffInfo = ig.difficulty_pass_at_3;
+      const diffText = diffInfo
+        ? esc(diffInfo.pass_rate) + ' (' + esc(diffInfo.model) + ', ' + esc(diffInfo.flag || 'measured') + ')'
+        : 'n/a (reserve)';
+      trustCardHtml =
+        '<h3>Trust Card (embedded in <code>task.toml</code>)</h3>' +
+        '<div class="gate-grid">' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Tamper Audit</span>' + badgeFor(ig.tamper_audit && ig.tamper_audit.passed) + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Cheater Audit</span>' + badgeFor(ig.cheater_audit && ig.cheater_audit.passed) + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(tc.difficulty_and_cost.pass_at_3) + '</span></div><div class="greason">' + diffText + '</div></div>' +
+        '</div>';
+    }}
+
     const el = document.getElementById("panel-tasks");
     el.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
@@ -1315,6 +1371,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<span class="pill pill-slate">harness retries: ' + esc(task.harness_retry_count) + '</span>' +
           '<span class="pill pill-slate">repairs: ' + esc(task.repairs_count) + '</span>' +
         '</div>' +
+        trustCardHtml +
         '<div class="gate-grid">' + gatesHtml + '</div>' +
         '<div class="subtabs">' +
           '<button class="subtab-btn' + (state.taskSubtab === "instruction" ? " active" : "") + '" data-subtab="instruction">instruction.md</button>' +

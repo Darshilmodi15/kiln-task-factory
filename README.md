@@ -68,20 +68,26 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 - **Funnel:** `50` proposed (`30` Wave 1 across all 13 mapped areas + `20` Wave 2 targeted at uncovered modules) → `20` packaged (`f2p`/`p2p` measured in Docker) → `20` passed official Harbor `nop=0.0` & `oracle=1.0` → `20` passed 3× flake → `8` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **12 rejected**) → `7` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`click-runner-env-context` rejected as duplicate of `CliRunner(env=...)`) → `7` passed static name audit → **`5` selected across 5 distinct modules and 5 distinct behavior types** (+ 2 reserves).
 - **Selected 5 Tasks:**
 
-| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Harness Retries / Spec Repairs |
-|---:|---|---|---|---:|---:|---|---:|
-| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | `0` / `0` |
-| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | `7` / `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** | `1` / `0` |
-| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `2` (`0.8 → 1.0`) |
-| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** | `0` / `1` (`0.6 → 1.0`) |
-| 5 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0)** | `0` / `0` |
+| # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Second-model solver (same provider, different model) | Leak / Tamper / Cheater | Difficulty `pass@3` (`flash-lite`, t=0.4) |
+|---:|---|---|---|---:|---:|---|---|---|
+| 1 | `click-regex-param-type` | `types` | `new-param-type` | `6` / `2434` (`2434`) | **16/16 (1.00)** | **PASS (1.0)** | **PASS / PASS / PASS** (`0.33`) | `3/3` (easy) |
+| 2 | `click-exceptions-json-formatter` | `exceptions` | `error-formatting` | `7` / `2434` (`2434`) | **15/16 (0.94)** | **PASS (1.0)** (`+1 hr`) | **PASS / PASS / PASS** | `0/3` (hard) |
+| 3 | `click-decorators-group-callback-order` | `decorators` | `decorator-composition` | `5` / `2435` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`2 rep: 0.8→1.0`) | **PASS / PASS / PASS** (`0.60`) | **`1/3` (mid-band)** |
+| 4 | `click-termui-input-validator-retry` | `termui` | `prompt-control` | `5` / `2434` (`2434`) | **14/16 (0.88)** | **PASS (1.0)** (`1 rep: 0.6→1.0`) | **PASS / PASS / PASS** | `3/3` (easy) |
+| 5 | `click-commands-group-fallback-handler` | `commands` | `command-dispatch-hook` | `6` / `2434` (`2434`) | **10/12 (0.83)** | **PASS (1.0)** | **PASS / PASS / PASS** (`0.67`) | **`1/3` (mid-band)** |
 
 - **Pairwise Similarity Across the Selected 5:**
-  - Patch similarity: max **0.117**, mean **0.081**
-  - Instruction similarity: max **0.361**, mean **0.285**
-- **Reserve Tasks (passed all hard gates & second-model solver `1.0`, not selected):**
-  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, second-model solver **1.0**)
-  - `click-commands-group-fallback-handler` (`commands`, **10/12 = 0.83** mutants, second-model solver **1.0**)
+  - Patch similarity: max **0.178**, mean **0.083**
+  - Instruction similarity: max **0.480**, mean **0.303**
+- **Hack-Resistance, Trust Cards & Unit Economics (`factory harden`, `reports/integrity.json`):**
+  - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
+  - **5/5 Tamper Audit PASS (`15/15` exploits blocked at `0.0`):** Verifier sanitizes all tracked/untracked files outside `src/click/`, strips injected `sitecustomize.py` / `.pth` files, and sets `PYTHONNOUSERSITE=1` — blocking root `conftest.py`, edited `tests/` + `pytest.ini`, and `sitecustomize.py` hijacks.
+  - **5/5 Black-Box Cheater Audit PASS:** Dummy-stub / shortcut patches from `instruction.md` only all score `< 1.0`. (`click-shell-completion-max-items` and `click-type-custom-delimiter` were demoted to reserves after the red-team model solved those simpler 2-line tasks, automatically promoting `click-commands-group-fallback-handler` into the final 5.)
+  - **Trust Card embedded in every `task.toml` (`[metadata.trust_card]`)** and displayed on every task in [docs/index.html](docs/index.html).
+  - **Unit Economics:** `144` active pipeline LLM calls (`28.8` calls / selected task; `10.0%` selected yield, `14.0%` hard-gate survivor yield; `~220k` estimated tokens / selected task from cached `chars / 4`).
+- **Reserve Tasks (2):**
+  - `click-shell-completion-max-items` (`shell_completion`, **13/16 = 0.81** mutants, second-model solver **1.0**, Leak/Tamper PASS, flagged on cheater audit)
+  - `click-type-custom-delimiter` (`types`, **13/14 = 0.93** mutants, second-model solver **1.0**, Leak/Tamper PASS, flagged on cheater audit)
 
 ---
 
@@ -92,7 +98,7 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
 uv tool install "harbor==0.25.0"
 uv sync --python 3.12 && uv pip install pytest==8.4.1
 
-# Run all 24 offline unit tests
+# Run all 26 offline unit tests
 .venv/bin/python -m pytest -q tests_factory
 
 # Live run (requires GEMINI_API_KEY in env or local .env — never commit .env)
@@ -159,7 +165,7 @@ Security & UX guarantees:
 ├── candidates/                 # Raw generator proposals, instructions, patches & tests
 ├── cache/llm/                  # Content-addressed normalized LLM response cache for offline replay
 ├── reports/                    # report.html, selection.json, rejections.json, repairs.json, models.json, gates/
-├── tests_factory/              # 24 offline unit tests
+├── tests_factory/              # 26 offline unit tests
 ├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations, development iterations & analysis
 └── README.md                   # This file
 ```

@@ -9,6 +9,10 @@ from pathlib import Path
 from .similarity import compute_similarity_report
 
 
+def _integrity_passed(r: dict) -> int:
+    return 1 if r.get("integrity_passed", True) else 0
+
+
 def _spec_passed(r: dict) -> int:
     return 1 if (not r.get("spec_flagged") and float(r.get("solver_reward") or 0.0) >= 1.0) else 0
 
@@ -36,6 +40,7 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
     rejected = [r for r in ordered if not r.get("accepted")]
 
     def score_combo(combo: tuple[dict, ...]) -> tuple:
+        integ_passes = sum(_integrity_passed(r) for r in combo)
         spec_passes = sum(_spec_passed(r) for r in combo)
         solver_sum = round(sum(float(r.get("solver_reward") or 0.0) for r in combo), 4)
         killed_sum = sum(_killed_mutants(r) for r in combo)
@@ -44,6 +49,7 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
         behaviors = {r["behavior_type"] for r in combo}
         pairs = {(r["module"], r["behavior_type"]) for r in combo}
         return (
+            integ_passes,
             spec_passes,
             solver_sum,
             killed_sum,
