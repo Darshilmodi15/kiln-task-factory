@@ -124,7 +124,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "PASS"
+          "cheater_audit": "PASS",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -135,6 +136,20 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       }
     },
@@ -229,7 +244,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "PASS"
+          "cheater_audit": "PASS",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -240,6 +256,20 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "flagged_0_of_3_hard",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       }
     },
@@ -334,7 +364,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "PASS"
+          "cheater_audit": "PASS",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -345,6 +376,27 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "calibrated_mid_band",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": true,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [
+              "L56: assert cmd is not None"
+            ],
+            "clean": false
+          }
         }
       }
     },
@@ -439,7 +491,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "PASS"
+          "cheater_audit": "PASS",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -450,6 +503,25 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "flagged_3_of_3_easy",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": true,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          }
         }
       }
     },
@@ -544,7 +616,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "PASS"
+          "cheater_audit": "PASS",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -555,6 +628,20 @@
           "pass_at_3_model": "gemini-3.5-flash-lite",
           "difficulty_flag": "calibrated_mid_band",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       }
     },
@@ -631,7 +718,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "FAIL"
+          "cheater_audit": "FAIL",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -642,6 +730,20 @@
           "pass_at_3_model": "",
           "difficulty_flag": "n/a",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       }
     },
@@ -718,7 +820,8 @@
         "integrity": {
           "leak_audit": "PASS",
           "tamper_audit": "PASS",
-          "cheater_audit": "FAIL"
+          "cheater_audit": "FAIL",
+          "instruction_leak_audit": "PASS"
         },
         "novelty": {
           "pinned_upstream": "PASS (0 f2p pass)",
@@ -729,6 +832,20 @@
           "pass_at_3_model": "",
           "difficulty_flag": "n/a",
           "calls_per_accepted_task": 28.8
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test function names, 0 test file paths, 0 assert lines",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null
         }
       }
     }

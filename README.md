@@ -83,6 +83,7 @@ On a cache miss in `replay` mode (e.g., if an architecture produces an unseen pr
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
   - **5/5 Tamper Audit PASS (`15/15` exploits blocked at `0.0`):** Verifier sanitizes all tracked/untracked files outside `src/click/`, strips injected `sitecustomize.py` / `.pth` files, and sets `PYTHONNOUSERSITE=1` — blocking root `conftest.py`, edited `tests/` + `pytest.ini`, and `sitecustomize.py` hijacks.
   - **5/5 Black-Box Cheater Audit PASS:** Dummy-stub / shortcut patches from `instruction.md` only all score `< 1.0`. (`click-shell-completion-max-items` and `click-type-custom-delimiter` were demoted to reserves after the red-team model solved those simpler 2-line tasks, automatically promoting `click-commands-group-fallback-handler` into the final 5.)
+  - **5/5 Instruction Leak Audit PASS:** Statically verified zero test function names, zero test file paths, and zero `assert` lines in every `instruction.md` (including before/after checks on all repaired instructions).
   - **Trust Card embedded in every `task.toml` (`[metadata.trust_card]`)** and displayed on every task in [docs/index.html](docs/index.html).
   - **Unit Economics:** `144` active pipeline LLM calls (`28.8` calls / selected task; `10.0%` selected yield, `14.0%` hard-gate survivor yield; `~220k` estimated tokens / selected task from cached `chars / 4`).
 - **Reserve Tasks (2):**

@@ -51,6 +51,7 @@ repairs = 0
 leak_audit = "PASS"
 tamper_audit = "PASS"
 cheater_audit = "PASS"
+instruction_leak_audit = "PASS"
 pass_at_3 = "0/3"
 pass_at_3_model = "gemini-3.5-flash-lite"
 difficulty_flag = "flagged_0_of_3_hard"

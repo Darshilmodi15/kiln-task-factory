@@ -547,6 +547,70 @@ def compute_unit_economics(cfg: Config, selection: dict[str, Any]) -> dict[str, 
     }
 
 
+def _scan_instruction_text(instr_text: str, test_fn_names: list[str]) -> dict[str, Any]:
+    leaked_fns = [
+        fn for fn in test_fn_names if re.search(rf"\b{re.escape(fn)}\b", instr_text)
+    ]
+    leaked_paths = sorted(set(re.findall(r"(?:tests/)?test_[a-zA-Z0-9_]+\.py", instr_text)))
+    assert_lines = [
+        f"L{i + 1}: {ln.strip()}"
+        for i, ln in enumerate(instr_text.splitlines())
+        if re.match(r"^\s*assert\b", ln)
+    ]
+    return {
+        "leaked_test_functions": leaked_fns,
+        "leaked_test_paths": leaked_paths,
+        "assert_lines": assert_lines,
+        "clean": not (leaked_fns or leaked_paths or assert_lines),
+    }
+
+
+def run_instruction_leak_audit(task_dir: Path, cfg: Config) -> tuple[bool, str, dict[str, Any]]:
+    """Statically verify instruction.md contains no test function names, test file paths, or assert lines."""
+    instr_path = task_dir / "instruction.md"
+    instr_text = instr_path.read_text(encoding="utf-8") if instr_path.exists() else ""
+
+    f2p_path = task_dir / "tests" / "fail_to_pass.json"
+    f2p = json.loads(f2p_path.read_text(encoding="utf-8")) if f2p_path.exists() else []
+    fn_names: set[str] = {n.split("::")[-1].split("[")[0] for n in f2p if "::" in n}
+    for tf in (task_dir / "tests").glob("test_feature_*.py"):
+        for m in re.finditer(r"^\s*def\s+(test_[A-Za-z0-9_]+)\s*\(", tf.read_text(encoding="utf-8"), re.M):
+            fn_names.add(m.group(1))
+    sorted_fns = sorted(fn_names)
+
+    after = _scan_instruction_text(instr_text, sorted_fns)
+    before_path = cfg.candidates_dir / task_dir.name / "instruction.md"
+    if not before_path.exists():
+        before_path = cfg.root / "candidates" / task_dir.name / "instruction.md"
+    before = None
+    repaired = False
+    if before_path.exists():
+        b_txt = before_path.read_text(encoding="utf-8")
+        if b_txt != instr_text:
+            repaired = True
+            before = _scan_instruction_text(b_txt, sorted_fns)
+
+    passed = bool(after["clean"])
+    if passed:
+        reason = "clean: 0 test function names, 0 test file paths, 0 assert lines"
+    else:
+        parts = []
+        if after["leaked_test_functions"]:
+            parts.append(f"test_fns={after['leaked_test_functions']}")
+        if after["leaked_test_paths"]:
+            parts.append(f"test_paths={after['leaked_test_paths']}")
+        if after["assert_lines"]:
+            parts.append(f"asserts={after['assert_lines']}")
+        prefix = "REPAIRED INSTRUCTION LEAK: " if repaired else "INSTRUCTION LEAK: "
+        reason = prefix + "; ".join(parts)
+
+    return passed, reason, {
+        "repaired": repaired,
+        "after": after,
+        "before": before,
+    }
+
+
 def build_trust_card(
     task_rec: dict[str, Any],
     integrity_rec: dict[str, Any] | None,
@@ -557,6 +621,7 @@ def build_trust_card(
     leak = integ.get("leak_audit") or {}
     tamper = integ.get("tamper_audit") or {}
     cheater = integ.get("cheater_audit") or {}
+    instr_leak = integ.get("instruction_leak_audit") or {}
     diff = integ.get("difficulty_pass_at_3") or {}
 
     return {
@@ -579,6 +644,7 @@ def build_trust_card(
             "leak_audit": "PASS" if leak.get("passed") else ("FAIL" if leak else "PENDING"),
             "tamper_audit": "PASS" if tamper.get("passed") else ("FAIL" if tamper else "PENDING"),
             "cheater_audit": "PASS" if cheater.get("passed") else ("FAIL" if cheater else "PENDING"),
+            "instruction_leak_audit": "PASS" if instr_leak.get("passed") else ("FLAGGED" if instr_leak else "PENDING"),
         },
         "novelty": {
             "pinned_upstream": "PASS (0 f2p pass)",
@@ -620,6 +686,7 @@ def write_trust_card_to_task_toml(task_dir: Path, trust_card: dict[str, Any]) ->
         f'leak_audit = "{ig["leak_audit"]}"\n'
         f'tamper_audit = "{ig["tamper_audit"]}"\n'
         f'cheater_audit = "{ig["cheater_audit"]}"\n'
+        f'instruction_leak_audit = "{ig["instruction_leak_audit"]}"\n'
         f'pass_at_3 = "{dc["pass_at_3"]}"\n'
         f'pass_at_3_model = "{dc["pass_at_3_model"]}"\n'
         f'difficulty_flag = "{dc["difficulty_flag"]}"\n'

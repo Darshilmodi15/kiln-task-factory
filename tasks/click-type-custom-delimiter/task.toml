@@ -51,6 +51,7 @@ repairs = 0
 leak_audit = "PASS"
 tamper_audit = "PASS"
 cheater_audit = "FAIL"
+instruction_leak_audit = "PASS"
 pass_at_3 = "n/a"
 pass_at_3_model = ""
 difficulty_flag = "n/a"

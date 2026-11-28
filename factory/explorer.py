@@ -179,6 +179,7 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
                 "leak_audit": integ.get("leak_audit"),
                 "tamper_audit": integ.get("tamper_audit"),
                 "cheater_audit": integ.get("cheater_audit"),
+                "instruction_leak_audit": integ.get("instruction_leak_audit"),
                 "difficulty_pass_at_3": integ.get("difficulty_pass_at_3"),
                 "trust_card": integ.get("trust_card"),
             }
@@ -1219,6 +1220,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const leakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.leak_audit && t.integrity.leak_audit.passed; }}).length;
     const tamperPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.tamper_audit && t.integrity.tamper_audit.passed; }}).length;
     const cheaterPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.passed; }}).length;
+    const instrLeakPass = DATA.selected.filter(function(t) {{ return t.integrity && t.integrity.instruction_leak_audit && t.integrity.instruction_leak_audit.passed; }}).length;
     const hasIntegrity = DATA.selected.some(function(t) {{ return !!t.integrity; }});
     const trustEconCard = hasIntegrity
       ? '<div class="card"><h2>Hack-Resistance Integrity &amp; Unit Economics <span class="pill pill-ok">Trust Card Verified</span></h2>' +
@@ -1226,9 +1228,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
             '<div class="meta-item"><span class="k">Leak Audit (1 commit, 0 refs, no /tests)</span><span class="v">' + leakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
             '<div class="meta-item"><span class="k">Tamper Audit (conftest, tests, sitecustomize)</span><span class="v">' + tamperPass + '/' + DATA.selected.length + ' PASS (all blocked)</span></div>' +
             '<div class="meta-item"><span class="k">Black-Box Cheater Audit (shortcut patch)</span><span class="v">' + cheaterPass + '/' + DATA.selected.length + ' PASS (all &lt; 1.0)</span></div>' +
+            '<div class="meta-item"><span class="k">Instruction Leak Audit (no test names/asserts)</span><span class="v">' + instrLeakPass + '/' + DATA.selected.length + ' PASS</span></div>' +
             '<div class="meta-item"><span class="k">Funnel Yield (Selected / Survivors)</span><span class="v">' + esc(econ.selected_yield_pct) + '% selected &middot; ' + esc(econ.survivor_yield_pct) + '% hard-gate</span></div>' +
             '<div class="meta-item"><span class="k">Pipeline LLM Calls / Selected Task</span><span class="v">' + esc(econ.calls_per_selected_task) + ' calls (' + esc(econ.active_pipeline_llm_calls || econ.total_cached_llm_calls) + ' active)</span></div>' +
-            '<div class="meta-item"><span class="k">Est. Tokens / Selected Task (chars/4)</span><span class="v">~' + esc((econ.estimated_tokens_per_selected_task || 0).toLocaleString()) + ' tok</span></div>' +
           '</div>' +
         '</div>'
       : '';
@@ -1348,6 +1350,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Leak Audit</span>' + badgeFor(ig.leak_audit && ig.leak_audit.passed) + '</div><div class="greason">' + esc(ig.leak_audit && ig.leak_audit.reason) + '</div></div>' +
           '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Tamper Audit</span>' + badgeFor(ig.tamper_audit && ig.tamper_audit.passed) + '</div><div class="greason">' + esc(ig.tamper_audit && ig.tamper_audit.reason) + '</div></div>' +
           '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Cheater Audit</span>' + badgeFor(ig.cheater_audit && ig.cheater_audit.passed) + '</div><div class="greason">' + esc(ig.cheater_audit && ig.cheater_audit.reason) + '</div></div>' +
+          '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Instruction Leak Audit</span>' + badgeFor(ig.instruction_leak_audit && ig.instruction_leak_audit.passed) + '</div><div class="greason">' + esc(ig.instruction_leak_audit && ig.instruction_leak_audit.reason) + '</div></div>' +
           '<div class="gate-box"><div style="display:flex;justify-content:space-between"><span class="gname">Difficulty pass@3</span><span class="pill pill-amber">' + esc(tc.difficulty_and_cost.pass_at_3) + '</span></div><div class="greason">' + diffText + '</div></div>' +
         '</div>';
     }}

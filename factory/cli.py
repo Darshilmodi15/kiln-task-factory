@@ -21,6 +21,7 @@ from .integrity import (
     harden_task_harness,
     run_cheater_audit,
     run_difficulty_probe,
+    run_instruction_leak_audit,
     run_leak_audit,
     run_tamper_audit,
     write_trust_card_to_task_toml,
@@ -444,6 +445,9 @@ def cmd_harden(args, cfg) -> int:
         cheater_ok, cheater_reason, cheater_det = run_cheater_audit(task_dir, cfg, client)
         print(f"  cheater_audit: {'PASS' if cheater_ok else 'FAIL'} - {cheater_reason}", flush=True)
 
+        ileak_ok, ileak_reason, ileak_det = run_instruction_leak_audit(task_dir, cfg)
+        print(f"  instruction_leak_audit: {'PASS' if ileak_ok else 'FLAGGED'} - {ileak_reason}", flush=True)
+
         diff_det = None
         if tid in selected_ids and not args.skip_difficulty:
             diff_det = run_difficulty_probe(task_dir, cfg, client, runs=args.difficulty_runs)
@@ -469,6 +473,7 @@ def cmd_harden(args, cfg) -> int:
             "leak_audit": {"passed": leak_ok, "reason": leak_reason, "details": leak_det},
             "tamper_audit": {"passed": tamper_ok, "reason": tamper_reason, "details": tamper_det},
             "cheater_audit": {"passed": cheater_ok, "reason": cheater_reason, "details": cheater_det},
+            "instruction_leak_audit": {"passed": ileak_ok, "reason": ileak_reason, "details": ileak_det},
             "difficulty_pass_at_3": diff_det,
             "harbor_reverify": {"passed": harbor_ok, "reason": harbor_reason},
         }

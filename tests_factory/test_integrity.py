@@ -8,6 +8,7 @@ from factory.config import load_config
 from factory.integrity import (
     build_trust_card,
     compute_unit_economics,
+    run_instruction_leak_audit,
     write_trust_card_to_task_toml,
 )
 
@@ -25,6 +26,7 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
         assert t_integ["leak_audit"]["passed"] is True
         assert t_integ["tamper_audit"]["passed"] is True
         assert t_integ["cheater_audit"]["passed"] is True
+        assert t_integ["instruction_leak_audit"]["passed"] is True
         assert t_integ["difficulty_pass_at_3"]["runs_completed"] == 3
 
         toml_data = tomllib.loads((cfg.root / "tasks" / tid / "task.toml").read_text(encoding="utf-8"))
@@ -32,8 +34,28 @@ def test_integrity_report_and_task_toml_trust_cards() -> None:
         assert tc["leak_audit"] == "PASS"
         assert tc["tamper_audit"] == "PASS"
         assert tc["cheater_audit"] == "PASS"
+        assert tc["instruction_leak_audit"] == "PASS"
         assert tc["nop_reward"] == 0.0
         assert tc["oracle_reward"] == 1.0
+
+
+def test_instruction_leak_audit_catches_leaks(tmp_path: Path) -> None:
+    cfg = load_config()
+    tdir = tmp_path / "leaky-task"
+    (tdir / "tests").mkdir(parents=True)
+    (tdir / "tests" / "fail_to_pass.json").write_text(
+        json.dumps(["tests/test_feature_leaky.py::test_secret_behavior"]), encoding="utf-8"
+    )
+    (tdir / "instruction.md").write_text(
+        "Make tests/test_feature_leaky.py pass (`test_secret_behavior`):\nassert result == 42\n",
+        encoding="utf-8",
+    )
+    ok, reason, details = run_instruction_leak_audit(tdir, cfg)
+    assert ok is False
+    assert "test_secret_behavior" in details["after"]["leaked_test_functions"]
+    assert "tests/test_feature_leaky.py" in details["after"]["leaked_test_paths"]
+    assert len(details["after"]["assert_lines"]) == 1
+    assert "INSTRUCTION LEAK" in reason
 
 
 def test_unit_economics_and_trust_card_writer(tmp_path: Path) -> None:
