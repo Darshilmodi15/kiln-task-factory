@@ -9,6 +9,7 @@ import time
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
@@ -348,7 +349,7 @@ def cmd_models(args, cfg) -> int:
     client = LLMClient(llm_cfg)
     out_path = cfg.reports_dir / "models.json"
     print(f"mode={cfg.llm.mode} cache={cfg.llm.cache_dir}")
-    report = {
+    report: dict[str, Any] = {
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "mode": cfg.llm.mode,
         "roles": {},
@@ -356,7 +357,7 @@ def cmd_models(args, cfg) -> int:
     ok = True
     for role in args.roles or list(cfg.llm.roles):
         rc = cfg.llm.roles[role]
-        entry = {
+        entry: dict[str, Any] = {
             "provider": rc.provider,
             "base_url": rc.base_url,
             "configured_model": rc.model,
