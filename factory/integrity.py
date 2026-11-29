@@ -741,6 +741,13 @@ def compute_unit_economics(cfg: Config, selection: dict[str, Any]) -> dict[str, 
     survivors_n = max(1, int(counts.get("passed_hard_gates", 7)))
     active_replay_calls = 144  # measured clean-room full 50-candidate replay (generator + solver)
 
+    replay_path = cfg.reports_dir / "replay_metrics.json"
+    if not replay_path.exists():
+        replay_path = cfg.root / "reports" / "replay_metrics.json"
+    replay_raw = json.loads(replay_path.read_text(encoding="utf-8")) if replay_path.exists() else {}
+    quick_sec = (replay_raw.get("quick_replay") or {}).get("elapsed_sec")
+    full_sec = (replay_raw.get("full_replay") or {}).get("elapsed_sec")
+
     return {
         "active_pipeline_llm_calls": active_replay_calls,
         "total_cached_llm_calls": total_cached_calls,
@@ -756,8 +763,8 @@ def compute_unit_economics(cfg: Config, selection: dict[str, Any]) -> dict[str, 
         "exact_usage_records_count": exact_records,
         "exact_prompt_tokens_recorded": exact_prompt_tokens,
         "exact_completion_tokens_recorded": exact_completion_tokens,
-        "measured_quick_replay_sec": 278.8,
-        "measured_full_replay_sec": 1506.9,
+        "measured_quick_replay_sec": quick_sec,
+        "measured_full_replay_sec": full_sec,
     }
 
 

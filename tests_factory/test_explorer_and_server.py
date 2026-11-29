@@ -44,7 +44,8 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
 
     # Polish & wording checks
     assert "Kiln: Click Task Factory — Results Explorer" in html
-    assert "Second-model solver pass" in html
+    assert "Active solver pass" in html
+    assert "Solver Evidence per Selected Task" in html
     assert "Independent Solver Pass" not in html
     assert "5 distinct modules required:" in html
     assert "Run locally with <code>factory serve</code>" in html

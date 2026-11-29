@@ -8,6 +8,7 @@ from typing import Any
 
 from .config import Config
 from .manifest import _build_test_patch
+from .metrics import EXPLORER_TABS, collect_canonical_metrics
 
 FALLBACK_FAVICON_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
@@ -320,7 +321,18 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
     tag_info = selection.get("base_tag_verification") or {}
     gen_role = cfg.llm.roles.get("generator")
     sol_role = cfg.llm.roles.get("solver")
+    despec_role = cfg.llm.roles.get("despec_solver")
     exp_cfg = getattr(cfg, "explorer", None) or {}
+    canonical = collect_canonical_metrics(cfg)
+    replay_metrics = canonical["replay"]
+    unit_tests_meta = canonical["unit_tests"]
+    solver_evidence = canonical["solver_evidence"]
+    if unit_economics:
+        unit_economics = dict(unit_economics)
+        if replay_metrics["quick_replay"].get("elapsed_sec") is not None:
+            unit_economics["measured_quick_replay_sec"] = replay_metrics["quick_replay"]["elapsed_sec"]
+        if replay_metrics["full_replay"].get("elapsed_sec") is not None:
+            unit_economics["measured_full_replay_sec"] = replay_metrics["full_replay"]["elapsed_sec"]
 
     reproduce = {
         "quick_replay": (
@@ -366,6 +378,8 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
             "llm_mode": selection.get("llm_mode", cfg.llm.mode),
             "generator_model": gen_role.model if gen_role else "gemini-3.5-flash-lite",
             "solver_model": sol_role.model if sol_role else "gemini-3-flash-preview",
+            "despec_solver_model": despec_role.model if despec_role else "gemini-3.1-flash-lite",
+            "tabs": list(EXPLORER_TABS),
             "run_date": run_date,
             "elapsed_sec": selection.get("elapsed_sec"),
             "source_command": "FACTORY_LLM_MODE=replay factory --out-dir \"$PWD/replay_full\" --seed 42 run --no-fetch",
@@ -396,6 +410,9 @@ def collect_explorer_data(cfg: Config) -> dict[str, Any]:
         "diversity_matrix": selection.get("diversity_matrix", {}),
         "similarity": selection.get("similarity", {}),
         "unit_economics": unit_economics,
+        "replay": replay_metrics,
+        "unit_tests": unit_tests_meta,
+        "solver_evidence": solver_evidence,
         "recorded_run": recorded_run,
         "reproduce": reproduce,
     }
@@ -1966,16 +1983,12 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     document.querySelectorAll(".js-kiln-logo").forEach(function(img) {{ img.src = LOGO_URI; }});
   }}
 
-  const TABS = [
-    {{ id: "overview", label: "Overview" }},
-    {{ id: "tasks", label: "Tasks", badge: String(DATA.selected.length) }},
-    {{ id: "rejections", label: "Rejections", badge: String(DATA.rejections.length) }},
-    {{ id: "quality", label: "Quality & Proofs" }},
-    {{ id: "criteria", label: "Criteria" }},
-    {{ id: "reproduce", label: "Reproduce" }},
-    {{ id: "report", label: "Report" }},
-    {{ id: "faq", label: "FAQ" }}
-  ];
+  const TABS = ((DATA.meta && DATA.meta.tabs) || []).map(function(t) {{
+    const item = {{ id: t.id, label: t.label }};
+    if (t.id === "tasks") item.badge = String(DATA.selected.length);
+    if (t.id === "rejections") item.badge = String(DATA.rejections.length);
+    return item;
+  }});
   if (LIVE_MODE) {{
     TABS.push({{ id: "live", label: "Live Run", badge: "local" }});
   }}
@@ -2343,8 +2356,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   /* ---------- Info Popovers & Floating Chart Tooltips ---------- */
   const INFO_DEFS = {{
     solver_pass: {{
-      title: "Second-model solver pass",
-      body: "An independent model (<code>gemini-3-flash-preview</code>, <code>t=0.0</code>) receives only <code>instruction.md</code> and unmodified Click source files &mdash; never tests or <code>reference.patch</code>. Passing proves the specification is clear and self-contained. Both generator and solver are Google Gemini models from different generations/tiers."
+      title: "Active solver pass (pre- vs. post-despec)",
+      body: "A solver model receives only <code>instruction.md</code> and unmodified Click source files &mdash; never tests or <code>reference.patch</code>. The 2 unchanged tasks (<code>decorators</code>, <code>shell_completion</code>) remain verified by <code>gemini-3-flash-preview</code> (full Flash tier). The 3 de-specified tasks (<code>regex</code>, <code>termui</code>, <code>commands</code>) were verified post-despec on <code>gemini-3.1-flash-lite</code> (same Flash-Lite tier as the generator, so independence is weaker than full Flash)."
     }},
     mutant_kill: {{
       title: "AST Mutation Kill Rate",
@@ -2364,7 +2377,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }},
     quality_vs_cheater: {{
       title: "Solver vs. Mutation vs. Cheater Margin",
-      body: "Compares three signals per task: legitimate <strong>Post-Polish Solver</strong> reward (100%), <strong>AST Mutation Kill %</strong> (&ge;70% gate floor), and the worst-case <strong>3-Strategy Cheater Max</strong> (&lt;100%). The dashed <code>50%</code> line marks the <code>leaky_partial_credit</code> disclosure threshold."
+      body: "Compares three signals per task: legitimate <strong>Active Solver</strong> reward (post-despec where re-polished, pre-despec where unchanged), <strong>AST Mutation Kill %</strong> (&ge;70% gate floor), and the worst-case <strong>3-Strategy Cheater Max</strong> (&lt;100%). The dashed <code>50%</code> line marks the <code>leaky_partial_credit</code> disclosure threshold."
     }},
     leak_audit: {{
       title: "Leak Audit (Container Isolation)",
@@ -2697,7 +2710,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }});
 
     return '<div class="bar-legend">' +
-      '<span><i class="legend-dot" style="background:#15803d"></i>Post-Polish Solver (higher is better)</span>' +
+      '<span><i class="legend-dot" style="background:#15803d"></i>Active Solver (higher is better)</span>' +
       '<span><i class="legend-dot" style="background:#1e293b"></i>AST Mutation Kill % (higher is better)</span>' +
       '<span><i class="legend-dot" style="background:#64748b"></i>Cheater Max &le;50% (<strong>lower is safer</strong>)</span>' +
       '<span><i class="legend-dot" style="background:#d97706"></i>Cheater Max &gt;50% leaky_partial_credit (<strong>lower is safer</strong>)</span>' +
@@ -2706,6 +2719,49 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Selected tasks quality vs cheater comparison">' +
         grid + bars +
       '</svg>' +
+    '</div>';
+  }}
+
+  function formatRewardsList(arr) {{
+    if (!arr || !arr.length) return "&mdash;";
+    return arr.map(function(v) {{
+      const n = Number(v);
+      return (n === 0 || n === 1) ? n.toFixed(1) : n.toFixed(2);
+    }}).join(" / ");
+  }}
+
+  function renderSolverEvidenceCardHtml() {{
+    const rows = DATA.solver_evidence || [];
+    if (!rows.length) return "";
+    const m = DATA.meta || {{}};
+    const tbody = rows.map(function(se) {{
+      const stagePill = se.despec_changed
+        ? '<span class="pill pill-amber">post-despec</span>'
+        : '<span class="pill pill-slate">pre-despec (unchanged)</span>';
+      const tierPill = String(se.active_model || "").indexOf("flash-lite") !== -1
+        ? '<span class="pill pill-warn">same Flash-Lite tier as generator</span>'
+        : '<span class="pill pill-ok">full Flash tier</span>';
+      const outcomePill = se.passed
+        ? '<span class="pill pill-ok">PASS (' + esc(formatRewardsList(se.active_rewards)) + ')</span>'
+        : '<span class="pill pill-warn">FLAGGED (' + esc(formatRewardsList(se.active_rewards)) + ')</span>';
+      const postTxt = se.despec_changed ? '<span class="mono">' + esc(formatRewardsList(se.post_despec_rewards)) + '</span>' : '<span class="muted">unchanged</span>';
+      return '<tr>' +
+        '<td class="mono"><strong>' + esc(se.task_id) + '</strong></td>' +
+        '<td class="mono">' + esc(se.module) + '</td>' +
+        '<td>' + stagePill + '</td>' +
+        '<td class="mono">' + esc(se.active_model) + ' ' + tierPill + '</td>' +
+        '<td class="mono">' + esc(formatRewardsList(se.pre_despec_rewards)) + '</td>' +
+        '<td>' + postTxt + '</td>' +
+        '<td>' + outcomePill + '</td>' +
+      '</tr>';
+    }}).join("");
+    return '<div class="card">' +
+      '<h2><span>Solver Evidence per Selected Task (Pre- vs. Post-Despec)</span><span class="muted">Model, stage &amp; rewards from reports/*.json</span></h2>' +
+      '<p class="muted" style="margin-bottom:10px">Plain disclosure: post-despecification verification for the 3 re-polished tasks used <code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code> after <code>' + esc(m.solver_model || "gemini-3-flash-preview") + '</code> hit its daily free-tier RPD cap. Because <code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code> is the <strong>same Flash-Lite tier as the generator</strong> (<code>' + esc(m.generator_model || "gemini-3.5-flash-lite") + '</code>), post-despec independence is weaker than the initial full-Flash pass (which still governs the 2 unchanged tasks).</p>' +
+      '<div class="table-wrap"><table>' +
+        '<thead><tr><th>Task</th><th>Module</th><th>Active Stage</th><th>Active Solver Model &amp; Tier</th><th>Pre-Despec (<code>' + esc(m.solver_model || "gemini-3-flash-preview") + '</code>)</th><th>Post-Despec (<code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code>)</th><th>Active Result</th></tr></thead>' +
+        '<tbody>' + tbody + '</tbody>' +
+      '</table></div>' +
     '</div>';
   }}
 
@@ -2795,6 +2851,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }}
 
     const el = document.getElementById("panel-overview");
+    const rp = DATA.replay || {{}};
+    const qr = rp.quick_replay || {{}};
+    const fr = rp.full_replay || {{}};
     el.innerHTML =
       '<div class="intro-hero">' +
         '<p>Kiln generates coding tasks for AI agents, then tries to break each one.<br>' +
@@ -2808,7 +2867,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<div class="kpi"><div class="kpi-val">' + esc(c.total_candidates) + '</div><div class="kpi-lbl">Proposed Candidates</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(c.selected) + '</div><div class="kpi-lbl">Selected Tasks (+' + esc(c.reserve) + ' reserves)</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.distinct_modules_selected) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Distinct Modules</div></div>' +
-        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Second-model solver pass' + infoBtn("solver_pass") + '</div></div>' +
+        '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Active solver pass' + infoBtn("solver_pass") + '</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')' + infoBtn("mutant_kill") + '</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim' + infoBtn("patch_sim") + '</div></div>' +
       '</div>' +
@@ -2818,6 +2877,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '</div>' +
       '<div class="card"><h2><span>Selected 5: Solver vs. Mutation Kill vs. 3-Strategy Cheater' + infoBtn("quality_vs_cheater") + '</span><span class="muted">Hover for breakdown &middot; click to inspect</span></h2>' + renderQualityVsCheaterSvg() + '</div>' +
       '<div class="card"><h2>Selected 5 Tasks <span class="muted">Click any card to inspect instruction, patch, tests &amp; Trust Card</span></h2><div class="task-cards">' + quickCards + '</div></div>' +
+      renderSolverEvidenceCardHtml() +
       trustEconCard +
       recordedBox +
       twoCmdBox +
@@ -2826,9 +2886,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<div class="meta-item"><span class="k">Target Repo &amp; Exact Tag</span><span class="v">' + esc(m.repo) + ' @ ' + esc(m.base_tag) + ' (' + (m.tag_verified ? 'verified' : 'unverified') + ')</span></div>' +
           '<div class="meta-item"><span class="k">Base Commit</span><span class="v">' + esc(m.base_commit) + '</span></div>' +
           '<div class="meta-item"><span class="k">Pinned Upstream (Novelty Gate)</span><span class="v">' + esc(m.pinned_upstream_commit) + '</span></div>' +
-          '<div class="meta-item"><span class="k">Generator / Second-Model Solver</span><span class="v">' + esc(m.generator_model) + ' / ' + esc(m.solver_model) + '</span></div>' +
+          '<div class="meta-item"><span class="k">Generator / Solver (pre / post-despec)</span><span class="v">' + esc(m.generator_model) + ' / ' + esc(m.solver_model) + ' (pre) &amp; ' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + ' (post, same tier as generator)</span></div>' +
           '<div class="meta-item"><span class="k">Determinism &amp; Diversity Policy</span><span class="v">Seed ' + esc(m.seed) + ' &middot; 5 distinct modules required: ' + (m.distinct_modules_hard_constraint_met ? 'yes' : 'no') + '</span></div>' +
-          '<div class="meta-item"><span class="k">Clean-Clone Offline Replay</span><span class="v">Quick: 315.6s (6 hits) &middot; Full 50: 1,827.2s (162 hits)</span></div>' +
+          '<div class="meta-item"><span class="k">Clean-Clone Offline Replay</span><span class="v">Quick: ' + esc(qr.elapsed_str || "n/a") + ' (' + esc(qr.cache_hits) + ' hits) &middot; Full 50: ' + esc(fr.elapsed_str || "n/a") + ' (' + esc(fr.cache_hits) + ' hits)</span></div>' +
         '</div>' +
       '</div>';
 
@@ -3298,6 +3358,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
   function renderReproduce() {{
     const r = DATA.reproduce || {{}};
+    const rp = DATA.replay || {{}};
+    const qr = rp.quick_replay || {{}};
+    const fr = rp.full_replay || {{}};
+    const ut = DATA.unit_tests || {{}};
     const taskCmds = DATA.selected.map(function(t, idx) {{
       return cmdCardHtml(t.task_id + " — Harbor nop (expect 0.0)", t.module, t.nop_cmd, "nop-" + idx) +
              cmdCardHtml(t.task_id + " — Harbor oracle (expect 1.0)", t.module, t.oracle_cmd, "ora-" + idx);
@@ -3309,9 +3373,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<h2>Reproduce Offline in Docker (Zero API Keys Required)</h2>' +
         '<p class="muted">Every LLM response is content-addressed under <code>cache/llm/</code>. Run quick or full 50-candidate replay into any empty folder with zero network calls or API keys.</p>' +
         cmdCardHtml("1. Build pinned Docker image", "click-task-factory:latest", r.build_image, "build") +
-        cmdCardHtml("2. Quick replay (final 5 tasks, ~5m 16s measured)", "6 cache hits, 0 API calls", r.quick_replay, "quick") +
-        cmdCardHtml("3. Full 50-candidate replay (~30m 27s measured)", "162 cache hits, 0 API calls, identical selection", r.full_replay, "full") +
-        cmdCardHtml("4. Run factory unit tests (28 tests)", "runs inside Docker", r.unit_tests, "utests") +
+        cmdCardHtml("2. Quick replay (final 5 tasks, ~" + esc(qr.duration_short || "5m") + " measured)", esc(qr.cache_hits) + " cache hits, " + esc(qr.api_calls || 0) + " API calls", r.quick_replay, "quick") +
+        cmdCardHtml("3. Full 50-candidate replay (~" + esc(fr.duration_short || "32m") + " measured)", esc(fr.cache_hits) + " cache hits, " + esc(fr.api_calls || 0) + " API calls, identical selection", r.full_replay, "full") +
+        cmdCardHtml("4. Run factory unit tests (" + esc(ut.total_collected || 0) + " tests)", esc(ut.docker_passed || 0) + " run inside Docker + " + esc(ut.docker_skipped_node_only || 0) + " Node.js host test", r.unit_tests, "utests") +
         cmdCardHtml("5. Start localhost live dashboard in Docker (optional)", "publishes on 127.0.0.1:8765 only", r.serve_cmd, "serve") +
       '</div>' +
       '<div class="card">' +
@@ -3335,11 +3399,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const mutPct = totalM ? Math.round((killedM / totalM) * 100) : 0;
     const maxPatch = sim.patch_similarity ? sim.patch_similarity.max_off_diagonal.toFixed(3) : "-";
     const econ = DATA.unit_economics || {{}};
+    const rp = DATA.replay || {{}};
+    const qr = rp.quick_replay || {{}};
+    const fr = rp.full_replay || {{}};
+    const ut = DATA.unit_tests || {{}};
 
     const cards = [
       {{
         title: "1. Task Quality & Requirement Clarity",
-        summary: c.selected_spec_passed + "/" + c.selected + " selected tasks pass the independent solver after de-specification; 0 hand-edits; 0 test/assert leaks; 0 hedging/marker violations; specificity gate removes pseudo-code.",
+        summary: c.selected_spec_passed + "/" + c.selected + " selected tasks pass the active solver after de-specification (2 unchanged on gemini-3-flash-preview, 3 post-despec on gemini-3.1-flash-lite); 0 hand-edits; 0 test/assert leaks; 0 hedging/marker violations; specificity gate removes pseudo-code.",
         links: [
           {{ label: "Inspect Tasks \u2192", tab: "tasks" }},
           {{ label: "Repairs & Polish Diffs \u2192", tab: "quality", qtab: "repairs" }}
@@ -3370,7 +3438,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         title: "5. Offline Reproducibility & Dataset Delivery",
-        summary: "Zero-API-key Docker replay (Quick ~5m, Full 50-candidate ~30m), " + (econ.calls_per_selected_task || 28.8) + " LLM calls/selected task (" + (econ.selected_yield_pct || 10) + "% yield), 30+ unit tests, and standard SWE-bench manifest (preview in-browser or export .jsonl / .json / .txt).",
+        summary: "Zero-API-key Docker replay (Quick " + (qr.elapsed_str || "n/a") + ", Full 50-candidate " + (fr.elapsed_str || "n/a") + "), " + (econ.calls_per_selected_task || 28.8) + " LLM calls/selected task (" + (econ.selected_yield_pct || 10) + "% yield), " + (ut.total_collected || 0) + " automated tests, and standard SWE-bench manifest (preview in-browser or export .jsonl / .json / .txt).",
         links: [
           {{ label: "Preview Manifest", action: "manifest-preview" }},
           {{ label: "Download .json \u2193", action: "manifest-json" }},
@@ -3455,6 +3523,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     const specTasks = (DATA.specificity && DATA.specificity.tasks) || [];
     const despecChanged = specTasks.filter(function(x) {{ return x.changed; }}).length;
+    const rp = DATA.replay || {{}};
+    const qr = rp.quick_replay || {{}};
+    const fr = rp.full_replay || {{}};
 
     return [
       {{
@@ -3487,7 +3558,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "8. How long does it take to verify this?",
-        a: "<strong>Explorer review:</strong> ~2 minutes right here (zero install). <strong>Quick offline Docker replay (final 5 tasks):</strong> ~5 minutes (315.6s measured, 6 cache hits, 0 API keys). <strong>Full 50-candidate offline Docker replay:</strong> ~30 minutes (1,827.2s measured, 162 cache hits, 0 API keys, identical selection and 43 rejections)."
+        a: "<strong>Explorer review:</strong> ~2 minutes right here (zero install). <strong>Quick offline Docker replay (final 5 tasks):</strong> ~" + esc(qr.duration_short || "5m") + " (" + esc(qr.elapsed_str || "n/a") + " measured, " + esc(qr.cache_hits) + " cache hits, " + esc(qr.api_calls || 0) + " API calls). <strong>Full 50-candidate offline Docker replay:</strong> ~" + esc(fr.duration_short || "32m") + " (" + esc(fr.elapsed_str || "n/a") + " measured, " + esc(fr.cache_hits) + " cache hits, " + esc(fr.api_calls || 0) + " API calls, identical selection and 43 rejections)."
       }},
       {{
         q: "9. What went wrong along the way?",
@@ -3495,7 +3566,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "10. What are the known limits, and what's next?",
-        a: "(1) <strong>Shared-container tamper boundary:</strong> static diff scanning blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>), but an obfuscated attack could bypass it; real isolation needs a separate verifier container. (2) <strong>Partial credit:</strong> " + leakyCount + " selected tasks allow dummy/partial stubs above 0.50 (<code>leaky_partial_credit</code>). (3) <strong>Same-provider models:</strong> generator and solver are both Google Gemini models (different generations/tiers); next step is a cross-vendor solver with full context. (4) <strong>De-specification tradeoff:</strong> <code>click-commands-group-fallback-handler</code> scored 0.67 once pseudo-code was removed, showing where behavioral specs still leave edge-case ambiguity."
+        a: "(1) <strong>Shared-container tamper boundary:</strong> static diff scanning blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>), but an obfuscated attack could bypass it; real isolation needs a separate verifier container. (2) <strong>Partial credit:</strong> " + leakyCount + " selected tasks allow dummy/partial stubs above 0.50 (<code>leaky_partial_credit</code>). (3) <strong>Same-provider models &amp; post-despec tier:</strong> all roles use Google Gemini models, and post-despec verification ran on <code>" + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + "</code> (the same Flash-Lite tier as the generator) after <code>" + esc(m.solver_model || "gemini-3-flash-preview") + "</code> hit its daily RPD cap, making post-despec independence weaker than full Flash or a cross-vendor solver. (4) <strong>De-specification tradeoff:</strong> <code>click-commands-group-fallback-handler</code> scored 0.67 once pseudo-code was removed, showing where behavioral specs still leave edge-case ambiguity."
       }}
     ];
   }}
@@ -3504,6 +3575,10 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const m = DATA.meta || {{}};
     const c = DATA.counts || {{}};
     const econ = DATA.unit_economics || {{}};
+    const rp = DATA.replay || {{}};
+    const qr = rp.quick_replay || {{}};
+    const fr = rp.full_replay || {{}};
+    const ut = DATA.unit_tests || {{}};
     const leakyCount = DATA.selected.filter(function(t) {{
       return t.integrity && t.integrity.cheater_audit && t.integrity.cheater_audit.details && t.integrity.cheater_audit.details.leaky_partial_credit;
     }}).length;
@@ -3537,16 +3612,16 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       "├── tasks/                      # Generated Harbor 0.25.x task packages (0 hand-edits, Trust Cards in task.toml)",
       "├── cache/llm/                  # Normalized SHA-256 LLM response cache for 0-key offline Docker replay",
       "├── reports/                    # selection.json, rejections.json, repairs.json, polish.json, specificity.json,",
-      "│                               # integrity.json, manifest.jsonl (SWE-bench format), gates/*.json",
+      "│                               # integrity.json, replay_metrics.json, manifest.jsonl (SWE-bench format), gates/*.json",
       "├── docs/index.html             # This self-contained offline explorer (GitHub Pages)",
-      "└── tests_factory/              # 31 automated tests (integrity, specificity, manifest, 20-Q Ask Kiln, server)"
+      "└── tests_factory/              # " + String(ut.total_collected || 0) + " automated tests (" + String(ut.docker_passed || 0) + " Docker + " + String(ut.docker_skipped_node_only || 0) + " Node.js host)"
     ].join("\\n");
 
     const el = document.getElementById("panel-report");
     el.innerHTML =
       '<div class="card">' +
         '<h2>Technical Report &amp; Architecture <span class="pill pill-amber">Complete On-Page Alternative to README &amp; TECHNICAL_REPORT.md</span></h2>' +
-        '<p class="muted">Everything documented in <code>README.md</code> and <code>TECHNICAL_REPORT.md</code> is summarized right here so you never have to leave the explorer.</p>' +
+        '<p class="muted">Everything documented in <code>README.md</code> and <code>TECHNICAL_REPORT.md</code> is generated from the same <code>reports/*.json</code> metrics and summarized right here so you never have to leave the explorer.</p>' +
         '<div class="arch-grid">' +
           archSteps.map(function(s) {{
             return '<div class="arch-step"><div class="step-num">' + esc(s.num) + '</div><h4>' + esc(s.title) + '</h4><p>' + esc(s.text) + '</p></div>';
@@ -3559,21 +3634,22 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<thead><tr><th>Role / Component</th><th>Provider / Version</th><th>Model / Spec</th><th>Purpose</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>generator</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.generator_model) + '</td><td>Wave 1 &amp; 2 proposals, synthesis, instruction repair, polish/de-spec, pass@3 difficulty probe (t=0.2 / 0.4)</td></tr>' +
-            '<tr><td><strong>solver</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.solver_model) + '</td><td>Initial independent second-model spec check (distinct generation &amp; full Flash tier, t=0.0)</td></tr>' +
-            '<tr><td><strong>despec_solver</strong></td><td>Google Gemini API</td><td class="mono">gemini-3.1-flash-lite</td><td>Post-despecification 2&times; solver verification (distinct 3.1 generation; avoided preview daily RPD cap)</td></tr>' +
+            '<tr><td><strong>solver</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.solver_model) + '</td><td>Initial second-model spec check (full Flash tier; governs the 2 unchanged selected tasks, t=0.0)</td></tr>' +
+            '<tr><td><strong>despec_solver</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</td><td>Post-despecification 2&times; solver check for the 3 re-polished tasks (<strong>same Flash-Lite tier as generator</strong>; used after preview hit daily RPD cap)</td></tr>' +
             '<tr><td><strong>Evaluation Harness</strong></td><td>Harbor + Docker</td><td class="mono">harbor==0.25.0, pytest==8.4.1</td><td>Official nop/oracle execution, 3&times; flake, network-isolated packaging, leak &amp; tamper verification</td></tr>' +
-            '<tr><td><strong>Target Repo</strong></td><td>pallets/click (BSD-3-Clause)</td><td class="mono">8.5.1 (' + esc(String(m.base_commit || "").slice(0, 10)) + ')</td><td>Verified via <code>git describe --tags --exact-match</code>; upstream novelty pinned at <code>' + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + '</code></td></tr>' +
+            '<tr><td><strong>Target Repo</strong></td><td>pallets/click (BSD-3-Clause)</td><td class="mono">' + esc(m.base_tag) + ' (' + esc(String(m.base_commit || "").slice(0, 10)) + ')</td><td>Verified via <code>git describe --tags --exact-match</code>; upstream novelty pinned at <code>' + esc(String(m.pinned_upstream_commit || "").slice(0, 10)) + '</code></td></tr>' +
             '<tr><td><strong>Coding Assistants</strong></td><td>Antigravity IDE</td><td class="mono">Claude Opus &amp; Gemini</td><td>Assisted with pipeline implementation, debugging, and documentation (0 hand-edits to generated tasks)</td></tr>' +
           '</tbody>' +
         '</table></div>' +
       '</div>' +
+      renderSolverEvidenceCardHtml() +
       '<div class="card">' +
         '<h2>Clean-Room Offline Replay &amp; Unit Economics</h2>' +
         '<div class="table-wrap"><table>' +
           '<thead><tr><th>Replay Mode</th><th>Measured Wall Time</th><th>Cache Hits / API Calls</th><th>Verified Outcome</th></tr></thead>' +
           '<tbody>' +
-            '<tr><td><strong>Quick Replay (<code>--quick</code>)</strong></td><td class="mono">299.0s (~5m 0s)</td><td class="mono">0 API calls</td><td>Identical 5 selected tasks &amp; exact solver rewards <code>[1.0, 1.0, 1.0, 1.0, 0.6667]</code></td></tr>' +
-            '<tr><td><strong>Full 50-Candidate Replay (<code>--no-fetch</code>)</strong></td><td class="mono">1,923.9s (~32m 4s)</td><td class="mono">173 hits / 0 API calls</td><td>Identical funnel (<code>50 &rarr; 7 &rarr; 5</code>), all 43 rejections, 3 repairs + polish + de-spec, identical selection</td></tr>' +
+            '<tr><td><strong>Quick Replay (<code>--quick</code>)</strong></td><td class="mono">' + esc(qr.elapsed_str || "n/a") + ' (~' + esc(qr.duration_short || "n/a") + ')</td><td class="mono">' + esc(qr.cache_hits) + ' hits / ' + esc(qr.api_calls || 0) + ' API calls</td><td>Identical ' + esc(qr.selected_count || c.selected) + ' selected tasks, ' + esc(qr.selected_spec_passed != null ? qr.selected_spec_passed : c.selected_spec_passed) + '/' + esc(qr.selected_count || c.selected) + ' active solver pass (<code>' + esc(JSON.stringify(qr.solver_rewards || [])) + '</code>)</td></tr>' +
+            '<tr><td><strong>Full 50-Candidate Replay (<code>--no-fetch</code>)</strong></td><td class="mono">' + esc(fr.elapsed_str || "n/a") + ' (~' + esc(fr.duration_short || "n/a") + ')</td><td class="mono">' + esc(fr.cache_hits) + ' hits / ' + esc(fr.api_calls || 0) + ' API calls</td><td>Identical funnel (<code>' + esc(c.total_candidates) + ' &rarr; ' + esc(c.passed_hard_gates) + ' &rarr; ' + esc(c.selected) + '</code>), ' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + ' active solver pass, all ' + esc(DATA.rejections.length) + ' rejections, identical selection</td></tr>' +
             '<tr><td><strong>Unit Economics</strong></td><td class="mono">' + esc(econ.calls_per_selected_task || 28.8) + ' calls/task</td><td class="mono">' + esc(econ.active_pipeline_llm_calls || 144) + ' active calls</td><td>' + esc(econ.selected_yield_pct || 10.0) + '% selected yield (' + esc(c.selected) + '/' + esc(c.total_candidates) + '), ' + esc(econ.survivor_yield_pct || 14.0) + '% hard-gate survivor yield</td></tr>' +
           '</tbody>' +
         '</table></div>' +
@@ -3587,7 +3663,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<ul class="iter-list">' +
           '<li><strong>Shared-container tamper boundary:</strong> Static diff scanning of <code>src/click/</code> blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>, 4/4* blocked), but an obfuscated attack could bypass static scanning; real isolation requires a separate verifier container.</li>' +
           '<li><strong>Partial credit on stubs (<code>leaky_partial_credit</code>):</strong> ' + leakyCount + ' selected tasks allow non-implementing/partial stubs to score 0.60&ndash;0.67 (still &lt;1.0); transparently flagged in every Trust Card.</li>' +
-          '<li><strong>Same-provider models:</strong> Generator and solver roles are Google Gemini models (distinct generations/tiers) and may share provider-level blind spots compared to a cross-vendor solver.</li>' +
+          '<li><strong>Same-provider models &amp; post-despec Flash-Lite tier:</strong> All roles use Google Gemini models, and post-despec verification for the 3 re-polished tasks used <code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code> (the same Flash-Lite tier as the generator) after <code>' + esc(m.solver_model || "gemini-3-flash-preview") + '</code> hit its daily RPD cap, making post-despec independence weaker than full Flash or a cross-vendor solver.</li>' +
           '<li><strong>SWE-bench manifest caution:</strong> <code>reports/manifest.jsonl</code> is a dataset deliverable that includes gold <code>patch</code> and <code>test_patch</code>; strip those fields before evaluating an agent.</li>' +
         '</ul>' +
       '</div>' +
@@ -3906,10 +3982,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }};
     }}
     if (/\\b(reproduce|replay|docker|api key|offline|harbor|manifest|jsonl|swe-bench)\\b/.test(q)) {{
+      const rp = DATA.replay || {{}};
+      const qr = rp.quick_replay || {{}};
+      const fr = rp.full_replay || {{}};
       return {{
         matched: true,
-        source: "reproduce commands, reports/manifest.jsonl",
-        html: "Reproduce <strong>100% offline with zero API keys</strong> via <code>FACTORY_LLM_MODE=replay</code> in Docker:<br>&bull; <strong>Quick Replay (5 tasks):</strong> ~5m 16s, 0 API calls.<br>&bull; <strong>Full 50-Candidate Replay:</strong> ~30m 27s, 0 API calls.<br>&bull; <strong>SWE-bench Manifest:</strong> downloadable <code>manifest.jsonl</code> with standard fields + Trust Cards.",
+        source: "replay_metrics.json, reports/manifest.jsonl",
+        html: "Reproduce <strong>100% offline with zero API keys</strong> via <code>FACTORY_LLM_MODE=replay</code> in Docker:<br>&bull; <strong>Quick Replay (5 tasks):</strong> " + esc(qr.elapsed_str || "n/a") + " (~" + esc(qr.duration_short || "5m") + ", " + esc(qr.cache_hits) + " cache hits, 0 API calls).<br>&bull; <strong>Full 50-Candidate Replay:</strong> " + esc(fr.elapsed_str || "n/a") + " (~" + esc(fr.duration_short || "32m") + ", " + esc(fr.cache_hits) + " cache hits, 0 API calls).<br>&bull; <strong>SWE-bench Manifest:</strong> inspectable in-browser or downloadable as <code>.jsonl</code> / <code>.json</code> / <code>.txt</code>.",
         actions: [{{ label: "Open in Explorer \u2192", tab: "reproduce" }}]
       }};
     }}

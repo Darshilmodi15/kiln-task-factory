@@ -410,6 +410,16 @@ def cmd_explorer(args, cfg) -> int:
     return 0
 
 
+def cmd_sync_docs(args, cfg) -> int:
+    """Regenerate README.md, TECHNICAL_REPORT.md, and docs/index.html from reports/*.json."""
+    from .sync_docs import sync_all_docs
+
+    outputs = sync_all_docs(cfg, rebuild_explorer=not getattr(args, "no_explorer", False))
+    for k, p in outputs.items():
+        print(f"synced {k}: {p} ({p.stat().st_size:,} bytes)")
+    return 0
+
+
 def cmd_serve(args, cfg) -> int:
     """Start the local dashboard (127.0.0.1 on host; 0.0.0.0 allowed only inside Docker)."""
     return run_server(cfg, port=args.port, host=args.host)
@@ -873,6 +883,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("explorer", help="build self-contained static HTML explorer (docs/index.html)")
     p.add_argument("--out", default=None, help="output HTML path (default: <out-dir>/docs/index.html)")
     p.set_defaults(func=cmd_explorer)
+
+    p = sub.add_parser("sync-docs", help="sync README.md, TECHNICAL_REPORT.md, and docs/index.html from reports/*.json")
+    p.add_argument("--no-explorer", action="store_true", help="skip rebuilding docs/index.html")
+    p.set_defaults(func=cmd_sync_docs)
 
     p = sub.add_parser("serve", help="start localhost dashboard with allowlisted run buttons")
     p.add_argument("--port", type=int, default=8765)
