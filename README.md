@@ -2,7 +2,7 @@
 
 *Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
 
-> ### Reviewing so many repos today? Your eyes probably hurt from scrolling markdown.
+> ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
 > I put the entire submission — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
