@@ -1130,7 +1130,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     padding: 9px 11px;
     text-align: left;
     vertical-align: top;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: normal;
   }}
   th {{
     background: var(--navy-900);
@@ -1140,10 +1141,30 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     white-space: nowrap;
   }}
   tr:nth-child(even) td {{ background: #f8fafc; }}
+  .th-sub {{
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }}
+  .solver-table th, .solver-table td {{ padding: 8px 9px; font-size: 12px; }}
+  .solver-table th {{ white-space: normal; line-height: 1.3; }}
+  .solver-table td.col-task {{ min-width: 220px; white-space: nowrap; }}
+  .solver-table td.col-mod {{ min-width: 100px; white-space: nowrap; }}
+  .solver-table td.col-stage {{ min-width: 130px; white-space: nowrap; }}
+  .solver-table td.col-model {{ min-width: 188px; }}
+  .solver-table td.col-rew {{ min-width: 92px; white-space: nowrap; }}
+  .solver-table td.col-res {{ min-width: 148px; white-space: nowrap; }}
+  .report-table td:nth-child(1) {{ min-width: 175px; white-space: nowrap; }}
+  .report-table td:nth-child(2) {{ min-width: 145px; white-space: nowrap; }}
+  .report-table td:nth-child(3) {{ min-width: 185px; }}
+  .report-table td:nth-child(4) {{ min-width: 260px; }}
   .rej-table td.col-tid {{ min-width: 220px; width: 240px; font-weight: 700; }}
   .rej-table td.col-mod {{ min-width: 155px; width: 165px; }}
   .rej-table td.col-gate {{ width: 120px; min-width: 112px; white-space: nowrap; }}
-  .rej-table td.col-reason {{ min-width: 280px; }}
+  .rej-table td.col-reason {{ min-width: 280px; overflow-wrap: anywhere; }}
   .filter-bar {{
     display: flex;
     flex-wrap: wrap;
@@ -1789,7 +1810,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
   .criteria-card p {{ margin: 0; font-size: 13px; color: var(--text); }}
   .arch-grid {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     gap: 12px;
     margin-top: 10px;
   }}
@@ -2746,20 +2767,20 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         : '<span class="pill pill-warn">FLAGGED (' + esc(formatRewardsList(se.active_rewards)) + ')</span>';
       const postTxt = se.despec_changed ? '<span class="mono">' + esc(formatRewardsList(se.post_despec_rewards)) + '</span>' : '<span class="muted">unchanged</span>';
       return '<tr>' +
-        '<td class="mono"><strong>' + esc(se.task_id) + '</strong></td>' +
-        '<td class="mono">' + esc(se.module) + '</td>' +
-        '<td>' + stagePill + '</td>' +
-        '<td class="mono">' + esc(se.active_model) + ' ' + tierPill + '</td>' +
-        '<td class="mono">' + esc(formatRewardsList(se.pre_despec_rewards)) + '</td>' +
-        '<td>' + postTxt + '</td>' +
-        '<td>' + outcomePill + '</td>' +
+        '<td class="mono col-task"><strong>' + esc(se.task_id) + '</strong></td>' +
+        '<td class="mono col-mod">' + esc(se.module) + '</td>' +
+        '<td class="col-stage">' + stagePill + '</td>' +
+        '<td class="col-model"><div class="mono">' + esc(se.active_model) + '</div><div style="margin-top:4px">' + tierPill + '</div></td>' +
+        '<td class="mono col-rew">' + esc(formatRewardsList(se.pre_despec_rewards)) + '</td>' +
+        '<td class="col-rew">' + postTxt + '</td>' +
+        '<td class="col-res">' + outcomePill + '</td>' +
       '</tr>';
     }}).join("");
     return '<div class="card">' +
       '<h2><span>Solver Evidence per Selected Task (Pre- vs. Post-Despec)</span><span class="muted">Model, stage &amp; rewards from reports/*.json</span></h2>' +
       '<p class="muted" style="margin-bottom:10px">Plain disclosure: post-despecification verification for the 3 re-polished tasks used <code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code> after <code>' + esc(m.solver_model || "gemini-3-flash-preview") + '</code> hit its daily free-tier RPD cap. Because <code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code> is the <strong>same Flash-Lite tier as the generator</strong> (<code>' + esc(m.generator_model || "gemini-3.5-flash-lite") + '</code>), post-despec independence is weaker than the initial full-Flash pass (which still governs the 2 unchanged tasks).</p>' +
-      '<div class="table-wrap"><table>' +
-        '<thead><tr><th>Task</th><th>Module</th><th>Active Stage</th><th>Active Solver Model &amp; Tier</th><th>Pre-Despec (<code>' + esc(m.solver_model || "gemini-3-flash-preview") + '</code>)</th><th>Post-Despec (<code>' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</code>)</th><th>Active Result</th></tr></thead>' +
+      '<div class="table-wrap"><table class="solver-table">' +
+        '<thead><tr><th>Task</th><th>Module</th><th>Active Stage</th><th>Active Solver Model &amp; Tier</th><th>Pre-Despec<span class="th-sub">' + esc(m.solver_model || "gemini-3-flash-preview") + '</span></th><th>Post-Despec<span class="th-sub">' + esc(m.despec_solver_model || "gemini-3.1-flash-lite") + '</span></th><th>Active Result</th></tr></thead>' +
         '<tbody>' + tbody + '</tbody>' +
       '</table></div>' +
     '</div>';
@@ -3630,7 +3651,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '</div>' +
       '<div class="card">' +
         '<h2>Models, Tools &amp; Coding Assistants Declaration</h2>' +
-        '<div class="table-wrap"><table>' +
+        '<div class="table-wrap"><table class="report-table">' +
           '<thead><tr><th>Role / Component</th><th>Provider / Version</th><th>Model / Spec</th><th>Purpose</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>generator</strong></td><td>Google Gemini API</td><td class="mono">' + esc(m.generator_model) + '</td><td>Wave 1 &amp; 2 proposals, synthesis, instruction repair, polish/de-spec, pass@3 difficulty probe (t=0.2 / 0.4)</td></tr>' +
@@ -3645,7 +3666,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       renderSolverEvidenceCardHtml() +
       '<div class="card">' +
         '<h2>Clean-Room Offline Replay &amp; Unit Economics</h2>' +
-        '<div class="table-wrap"><table>' +
+        '<div class="table-wrap"><table class="report-table">' +
           '<thead><tr><th>Replay Mode</th><th>Measured Wall Time</th><th>Cache Hits / API Calls</th><th>Verified Outcome</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>Quick Replay (<code>--quick</code>)</strong></td><td class="mono">' + esc(qr.elapsed_str || "n/a") + ' (~' + esc(qr.duration_short || "n/a") + ')</td><td class="mono">' + esc(qr.cache_hits) + ' hits / ' + esc(qr.api_calls || 0) + ' API calls</td><td>Identical ' + esc(qr.selected_count || c.selected) + ' selected tasks, ' + esc(qr.selected_spec_passed != null ? qr.selected_spec_passed : c.selected_spec_passed) + '/' + esc(qr.selected_count || c.selected) + ' active solver pass (<code>' + esc(JSON.stringify(qr.solver_rewards || [])) + '</code>)</td></tr>' +
