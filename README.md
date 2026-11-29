@@ -79,6 +79,12 @@ docker run --rm \
 
 On a cache miss in `replay` mode (e.g., if an architecture produces an unseen prompt), the pipeline logs the candidate as `unreproduced` and continues cleanly instead of crashing.
 
+### Verbatim Terminal Proof (Docker 29.9.3 · Harbor 0.25.0 · Zero API Keys)
+
+| Official Harbor `nop` (`0.0`) & `oracle` (`1.0`) Live Check | Automated Test Suite (`33/33`) & Clean-Clone Zero-Key Replay |
+|---|---|
+| ![Verbatim Harbor nop 0.0 and oracle 1.0 terminal output](assets/proof-terminal-harbor.png) | ![Verbatim pytest and clean-clone replay terminal output](assets/proof-terminal-tests-replay.png) |
+
 ---
 
 ## Verified 50-Candidate Funnel & Final 5 Tasks

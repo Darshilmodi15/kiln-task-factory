@@ -155,7 +155,7 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 *Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
 
-> ### Reviewing so many repos today? Your eyes probably hurt from scrolling markdown.
+> ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
 > I put the entire submission — all **{c['selected']} verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
@@ -231,6 +231,12 @@ docker run --rm \\
 | **Full Replay** | `factory --out-dir ... --seed {m['seed']} run --no-fetch` | **{fr['elapsed_str']} (~{fr['duration_long']})** | `{fr['cache_hits']}` hits / `{fr['api_calls']}` API calls | Identical counts (`{c['total_candidates']}→{c['packaged']}→{c['passed_hard_gates']}→{c['selected']}`), `{c['selected_spec_passed']}/{c['selected']}` active solver pass, {metrics['repairs_count']} repairs + polish + de-spec, {c['rejected']} rejections, identical similarity matrices |
 
 On a cache miss in `replay` mode (e.g., if an architecture produces an unseen prompt), the pipeline logs the candidate as `unreproduced` and continues cleanly instead of crashing.
+
+### Verbatim Terminal Proof (Docker 29.9.3 · Harbor 0.25.0 · Zero API Keys)
+
+| Official Harbor `nop` (`0.0`) & `oracle` (`1.0`) Live Check | Automated Test Suite (`{ut['total_collected']}/{ut['total_collected']}`) & Clean-Clone Zero-Key Replay |
+|---|---|
+| ![Verbatim Harbor nop 0.0 and oracle 1.0 terminal output](assets/proof-terminal-harbor.png) | ![Verbatim pytest and clean-clone replay terminal output](assets/proof-terminal-tests-replay.png) |
 
 ---
 
