@@ -1,9 +1,9 @@
 {
-  "measured_at": "2026-11-28T19:42:00+00:00",
+  "measured_at": "2026-11-29T05:53:09.915365+00:00",
   "environment": "macOS Apple Silicon, Docker Engine 29.9.3",
   "quick_replay": {
-    "elapsed_sec": 299.0,
-    "cache_hits": 5,
+    "elapsed_sec": 314.9,
+    "cache_hits": 7,
     "api_calls": 0,
     "retries": 0,
     "selected_count": 5,
@@ -18,7 +18,7 @@
     "verified_identical": true
   },
   "full_replay": {
-    "elapsed_sec": 1923.9,
+    "elapsed_sec": 1964.2,
     "cache_hits": 173,
     "api_calls": 0,
     "retries": 0,

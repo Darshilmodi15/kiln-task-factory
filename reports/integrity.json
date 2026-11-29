@@ -30,8 +30,8 @@
     "exact_usage_records_count": 144,
     "exact_prompt_tokens_recorded": 987480,
     "exact_completion_tokens_recorded": 160647,
-    "measured_quick_replay_sec": 299.0,
-    "measured_full_replay_sec": 1923.9
+    "measured_quick_replay_sec": 314.9,
+    "measured_full_replay_sec": 1964.2
   },
   "tasks": {
     "click-regex-param-type": {

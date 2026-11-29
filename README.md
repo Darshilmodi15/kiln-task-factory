@@ -42,7 +42,7 @@ Build the pinned factory image (`docker:27.5.1-cli`, `python:3.12.16-slim`, `har
 docker build -t click-task-factory:latest .
 ```
 
-### Option A: Quick Replay — Final 5 Selected Tasks (~4m 59s measured)
+### Option A: Quick Replay — Final 5 Selected Tasks (~5m 15s measured)
 
 Revalidates only the 5 selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, specificity check, and solver check) into an empty folder with **zero API keys**:
 
@@ -56,7 +56,7 @@ docker run --rm \
   factory --out-dir "$PWD/replay_quick" --seed 42 run --quick
 ```
 
-### Option B: Full Replay — All 50 Candidates from an Empty Folder (~32m 4s measured)
+### Option B: Full Replay — All 50 Candidates from an Empty Folder (~32m 44s measured)
 
 Reproduces the entire 50-candidate generation, Docker `f2p`/`p2p` measurement, all 6 quality gates across all 20 packaged tasks, automated instruction repair, polish, and de-specification, 43 logged rejections, and identical 5-task selection into an empty folder with **zero API keys**:
 
@@ -74,8 +74,8 @@ docker run --rm \
 
 | Mode | Command | Measured Wall Time | LLM Cache Hits / API Calls | Verification Result |
 |---|---|---:|---:|---|
-| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **299.0s (~4 min 59s)** | `5` hits / `0` API calls | Identical 5 selected tasks, `4/5` solver pass (`[1.0, 1.0, 1.0, 1.0, 0.6667]`), zero regressions |
-| **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,923.9s (~32 min 4s)** | `173` hits / `0` API calls | Identical counts (`50→20→7→5`), `4/5` active solver pass, 3 repairs + polish + de-spec, 43 rejections, identical similarity matrices |
+| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **314.9s (~5 min 15s)** | `7` hits / `0` API calls | Identical 5 selected tasks, `4/5` solver pass (`[1.0, 1.0, 1.0, 1.0, 0.6667]`), zero regressions |
+| **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,964.2s (~32 min 44s)** | `173` hits / `0` API calls | Identical counts (`50→20→7→5`), `4/5` active solver pass, 3 repairs + polish + de-spec, 43 rejections, identical similarity matrices |
 
 On a cache miss in `replay` mode (e.g., if an architecture produces an unseen prompt), the pipeline logs the candidate as `unreproduced` and continues cleanly instead of crashing.
 

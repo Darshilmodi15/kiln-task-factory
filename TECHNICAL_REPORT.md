@@ -131,11 +131,11 @@ Auditing my own templates and generated specs uncovered three real quality/integ
 Cloned the committed repository into an empty temporary directory (confirmed no `.env` file), cloned `pallets/click` at `8.5.1`, built `Dockerfile`, and ran both modes with `/var/run/docker.sock` mounted, `FACTORY_LLM_MODE=replay`, `--seed 42`, and **zero API keys** (macOS Apple Silicon, Docker Engine 29.9.3):
 
 - **Quick Replay (`factory --out-dir .../replay_quick --seed 42 run --quick`):**
-  - Wall time: **299.0s (~4 min 59s)**
-  - LLM stats: **`5` cache hits, `0` API calls, `0` retries**
+  - Wall time: **314.9s (~5 min 15s)**
+  - LLM stats: **`7` cache hits, `0` API calls, `0` retries**
   - Result: identical 5 selected hardened tasks, `4/5` active solver pass (`[1.0, 1.0, 1.0, 1.0, 0.6667]`), identical mutation counts & similarity
 - **Full 50-Candidate Replay (`factory --out-dir .../replay_full --seed 42 run --no-fetch`):**
-  - Wall time: **1,923.9s (~32 min 4s)**
+  - Wall time: **1,964.2s (~32 min 44s)**
   - LLM stats: **`173` cache hits, `0` API calls, `0` retries**
   - Result: identical counts (`50→20→7→5`, `selected_spec_passed=4`), identical 5 selected tasks, identical 43 rejections, identical similarity matrices
 - **Offline Unit Tests:** **33 automated tests** in `tests_factory/` (`32 passed, 1 Node.js-only skipped` inside Docker; all `33 passed` on host with Node.js — covering integrity/Trust Cards, instruction leak + lint + specificity gates, 3-strategy cheater + 4/4 tamper verification, SWE-bench manifest schema, 20-question Ask Kiln check, cross-doc stale-figure/consistency checks, explorer HTML/JSON validation, and localhost-only allowlist security tests).
