@@ -3734,7 +3734,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     if (url) {{
       document.getElementById("demo-float-tag").textContent = "Demo Video";
-      document.getElementById("demo-bar-label").textContent = "2-min walkthrough video";
+      document.getElementById("demo-bar-label").textContent = "3:40 walkthrough video";
       document.getElementById("demo-bar-cta").textContent = "Watch \u2197";
       document.getElementById("demo-modal-tag").textContent = "Demo Video";
       modalBody.innerHTML =

@@ -70,7 +70,7 @@ solver_max_harness_retries = 2
 
 [explorer]
 # Paste your recorded YouTube / Loom / Drive demo URL here and run `factory explorer` to link it live.
-demo_video_url = ""
+demo_video_url = "https://youtu.be/N1PNW9S9vJg"
 github_repo = "https://github.com/Darshilmodi15/kiln-task-factory"
 github_author = "Darshil Modi"
 github_handle = "Darshilmodi15"

@@ -159,7 +159,7 @@ def render_readme(metrics: dict[str, Any]) -> str:
 >
 > I put the entire submission — all **{c['selected']} verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
-> **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)**
+> **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
 > *(Static & zero-network — works offline via `docs/index.html` too.)*
 
