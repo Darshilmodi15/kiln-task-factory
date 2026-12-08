@@ -51,6 +51,18 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     assert "Run locally with <code>factory serve</code>" in html
     assert "overflow-wrap: anywhere" in html
 
+    # No leftover demo placeholder strings
+    for forbidden in ("Demo Video Space", "Video slot ready", "Recording Coming Soon", "Placeholder"):
+        assert forbidden not in html, f"Leftover demo placeholder string found: {forbidden!r}"
+
+    # Prototype banner + anchor to Run It Yourself box
+    assert (
+        "Prototype: the Kiln pipeline, which runs in Docker with no API keys "
+        "(quick replay takes about 5 minutes). This page is its recorded evidence."
+    ) in html
+    assert 'href="#run-it-yourself"' in html
+    assert 'id="run-it-yourself"' in html
+
     # Embedded JSON parses cleanly
     m = re.search(
         r'<script id="explorer-data" type="application/json">(.*?)</script>',
@@ -61,6 +73,7 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     embedded = json.loads(m.group(1))
     assert len(embedded["selected"]) == 5
     assert len(embedded["rejections"]) == 43
+    assert embedded["meta"]["demo_video_url"] == "https://youtu.be/N1PNW9S9vJg"
 
 
 def test_server_allowlist_and_container_binding(monkeypatch: pytest.MonkeyPatch) -> None:

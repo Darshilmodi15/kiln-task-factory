@@ -906,6 +906,41 @@
     align-items: center;
   }
 
+  /* Prototype Banner (top of Overview, above the fold) */
+  .proto-banner {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-left: 4px solid var(--amber-500);
+    color: var(--navy-950);
+    border-radius: 10px;
+    padding: 11px 16px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .proto-banner .proto-jump {
+    color: var(--navy-900);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .proto-banner .proto-jump:hover {
+    color: var(--amber-600);
+  }
+  #run-it-yourself {
+    scroll-margin-top: 16px;
+  }
+  .demo-float-link,
+  .demo-poster-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .demo-float-link:hover,
+  .demo-poster-link:hover {
+    text-decoration: none;
+  }
+
   /* Floating Dismissible Demo Video Card (bottom-left) */
   .demo-float {
     position: fixed;
@@ -1437,39 +1472,41 @@
 </main>
 
 <!-- Dismissible Floating Demo Video Preview Card -->
-<aside class="demo-float" id="demo-float" aria-label="Demo video preview">
+<aside class="demo-float hidden" id="demo-float" aria-label="Demo video preview" hidden>
   <button class="demo-close" id="demo-float-close" title="Dismiss preview" aria-label="Dismiss demo video preview">&times;</button>
-  <div class="demo-poster" id="demo-float-poster" role="button" tabindex="0">
-    <div class="poster-top">
-      <img alt="Kiln" class="poster-logo js-kiln-logo">
-      <span class="poster-tag" id="demo-float-tag">Demo Video Space</span>
+  <a class="demo-float-link" id="demo-float-link" href="#" target="_blank" rel="noopener noreferrer">
+    <div class="demo-poster" id="demo-float-poster">
+      <div class="poster-top">
+        <img alt="Kiln" class="poster-logo js-kiln-logo">
+        <span class="poster-tag" id="demo-float-tag">Demo Video</span>
+      </div>
+      <div class="poster-play" aria-hidden="true">&#9654;</div>
+      <div class="poster-bottom">
+        <div class="poster-title">Kiln Walkthrough Demo</div>
+        <div class="poster-sub" id="demo-float-sub">50 candidates &rarr; 5 verified Click tasks</div>
+      </div>
     </div>
-    <div class="poster-play" aria-hidden="true">&#9654;</div>
-    <div class="poster-bottom">
-      <div class="poster-title">Kiln Walkthrough Demo</div>
-      <div class="poster-sub" id="demo-float-sub">50 candidates &rarr; 5 verified Click tasks</div>
+    <div class="demo-bar">
+      <span id="demo-bar-label">3:40 walkthrough video</span>
+      <span style="color:var(--amber-300);font-weight:700" id="demo-bar-cta">Watch &#8599;</span>
     </div>
-  </div>
-  <div class="demo-bar">
-    <span id="demo-bar-label">Video slot ready &middot; click to preview</span>
-    <span style="color:var(--amber-300);font-weight:700" id="demo-bar-cta">Open &rarr;</span>
-  </div>
+  </a>
 </aside>
 
 <!-- Demo Video Modal -->
 <div class="modal-backdrop" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
   <div class="modal-card">
-    <div class="demo-poster modal-poster-lg" id="demo-modal-poster">
+    <a class="demo-poster modal-poster-lg demo-poster-link" id="demo-modal-poster" href="#" target="_blank" rel="noopener noreferrer">
       <div class="poster-top">
         <img alt="Kiln" class="poster-logo js-kiln-logo">
-        <span class="poster-tag" id="demo-modal-tag">Demo Video Space &middot; Placeholder</span>
+        <span class="poster-tag" id="demo-modal-tag">Demo Video</span>
       </div>
       <div class="poster-play" aria-hidden="true">&#9654;</div>
       <div class="poster-bottom">
         <div class="poster-title" style="font-size:20px" id="demo-modal-title">Kiln: Click Task Factory — Demo Walkthrough</div>
         <div class="poster-sub" style="font-size:13px">End-to-end 6-gate validation, Trust Cards, and offline zero-key Docker replay</div>
       </div>
-    </div>
+    </a>
     <div class="modal-body" id="demo-modal-body"></div>
   </div>
 </div>
@@ -1705,11 +1742,14 @@
     const ghAuthor = m.github_author || "Darshil Modi";
     const ghHandle = m.github_handle || "Darshilmodi15";
 
-    document.getElementById("header-actions").innerHTML =
-      '<button class="hdr-btn hdr-btn-amber" id="btn-header-demo">&#9654; Watch Demo</button>' +
-      '<a class="hdr-btn" href="' + esc(ghRepo) + '" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>';
+    const demoUrl = String(m.demo_video_url || "").trim();
+    const demoBtnHtml = demoUrl
+      ? '<a class="hdr-btn hdr-btn-amber" id="btn-header-demo" href="' + esc(demoUrl) + '" target="_blank" rel="noopener noreferrer">&#9654; Watch Demo &#8599;</a>'
+      : '<a class="hdr-btn hdr-btn-amber" id="btn-header-demo" href="#" target="_blank" rel="noopener noreferrer" style="display:none" hidden>&#9654; Watch Demo &#8599;</a>';
 
-    document.getElementById("btn-header-demo").addEventListener("click", openDemoModal);
+    document.getElementById("header-actions").innerHTML =
+      demoBtnHtml +
+      '<a class="hdr-btn" href="' + esc(ghRepo) + '" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>';
 
     const noticeEl = document.getElementById("notice-bar");
     if (LIVE_MODE) {
@@ -2388,7 +2428,7 @@
 
     const r = DATA.reproduce || {};
     const twoCmdBox =
-      '<div class="card"><h2>Run It Yourself in Two Commands <span class="pill pill-amber">Local Docker &middot; Zero API Keys</span></h2>' +
+      '<div class="card" id="run-it-yourself"><h2>Run It Yourself in Two Commands <span class="pill pill-amber">Local Docker &middot; Zero API Keys</span></h2>' +
         '<p class="muted">Build the pinned container and launch the localhost live dashboard (<code>http://127.0.0.1:8765/</code>) to run Harbor <code>nop</code>/<code>oracle</code> checks yourself:</p>' +
         cmdCardHtml("Command 1 — Build the pinned image", "docker build", r.build_image, "ov-build") +
         cmdCardHtml("Command 2 — Launch localhost live runner", "127.0.0.1:8765 only", r.serve_cmd, "ov-serve") +
@@ -2422,6 +2462,9 @@
     const qr = rp.quick_replay || {};
     const fr = rp.full_replay || {};
     el.innerHTML =
+      '<div class="proto-banner" id="proto-banner" role="note">' +
+        '<span>Prototype: the Kiln pipeline, which runs in Docker with no API keys (quick replay takes about 5 minutes). This page is its recorded evidence. <a class="proto-jump" id="btn-proto-jump" href="#run-it-yourself">Run it yourself in two commands &darr;</a></span>' +
+      '</div>' +
       '<div class="intro-hero">' +
         '<p>Kiln generates coding tasks for AI agents, then tries to break each one.<br>' +
         '<span>' + esc(c.total_candidates) + ' candidates in, ' + esc(c.selected) + ' survive. Here&rsquo;s the proof.</span></p>' +
@@ -2487,6 +2530,14 @@
         renderOverview();
       });
     });
+    const protoJump = document.getElementById("btn-proto-jump");
+    if (protoJump) {
+      protoJump.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        const target = document.getElementById("run-it-yourself");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
     const dlBtn = document.getElementById("btn-preview-manifest");
     if (dlBtn) dlBtn.addEventListener("click", openManifestModal);
     const crBtn = document.getElementById("btn-jump-criteria");
@@ -3275,73 +3326,69 @@
     const m = DATA.meta || {};
     const url = (m.demo_video_url || "").trim();
     const floatEl = document.getElementById("demo-float");
+    const floatLink = document.getElementById("demo-float-link");
     const modalEl = document.getElementById("demo-modal");
+    const modalPoster = document.getElementById("demo-modal-poster");
     const modalBody = document.getElementById("demo-modal-body");
+    const headerDemoBtn = document.getElementById("btn-header-demo");
 
-    if (url) {
-      document.getElementById("demo-float-tag").textContent = "Demo Video";
-      document.getElementById("demo-bar-label").textContent = "3:40 walkthrough video";
-      document.getElementById("demo-bar-cta").textContent = "Watch ↗";
-      document.getElementById("demo-modal-tag").textContent = "Demo Video";
-      modalBody.innerHTML =
-        '<h3>Watch the Kiln Walkthrough</h3>' +
-        '<p>See how Kiln generates 50 candidates on <code>pallets/click 8.5.1</code>, filters them through 6 hard gates + Trust Card audits, and reproduces offline in Docker.</p>' +
-        '<div class="modal-actions">' +
-          '<a class="hdr-btn hdr-btn-amber" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">&#9654; Open Demo Video &#8599;</a>' +
-          '<button class="btn btn-soft" id="demo-modal-close">Close</button>' +
-        '</div>';
-    } else {
-      modalBody.innerHTML =
-        '<h3>Demo Video Space (Recording Coming Soon)</h3>' +
-        '<p>This slot is reserved for the walkthrough demo video. Once recorded, setting <code>demo_video_url</code> in <code>config.toml</code> links the poster directly to the video.</p>' +
-        '<p style="font-size:12.5px;color:#94a3b8">In the meantime, you can inspect the verbatim clean-clone Docker <code>nop</code> (0.0) &amp; <code>oracle</code> (1.0) terminal output right on the Overview tab.</p>' +
-        '<div class="modal-actions">' +
-          '<button class="hdr-btn hdr-btn-amber" id="demo-jump-recorded">Jump to Recorded Run &rarr;</button>' +
-          '<button class="btn btn-soft" id="demo-modal-close">Close</button>' +
-        '</div>';
+    if (!url) {
+      if (floatEl) {
+        floatEl.classList.add("hidden");
+        floatEl.hidden = true;
+      }
+      if (headerDemoBtn) {
+        headerDemoBtn.style.display = "none";
+        headerDemoBtn.hidden = true;
+      }
+      if (modalBody) modalBody.innerHTML = "";
+      return;
     }
 
+    if (floatLink) {
+      floatLink.href = url;
+      floatLink.target = "_blank";
+      floatLink.rel = "noopener noreferrer";
+    }
+    if (modalPoster) {
+      modalPoster.href = url;
+      modalPoster.target = "_blank";
+      modalPoster.rel = "noopener noreferrer";
+    }
+    document.getElementById("demo-float-tag").textContent = "Demo Video";
+    document.getElementById("demo-bar-label").textContent = "3:40 walkthrough video";
+    document.getElementById("demo-bar-cta").textContent = "Watch ↗";
+    document.getElementById("demo-modal-tag").textContent = "Demo Video";
+    modalBody.innerHTML =
+      '<h3>Watch the Kiln Walkthrough</h3>' +
+      '<p>See how Kiln generates 50 candidates on <code>pallets/click 8.5.1</code>, filters them through 6 hard gates + Trust Card audits, and reproduces offline in Docker.</p>' +
+      '<div class="modal-actions">' +
+        '<a class="hdr-btn hdr-btn-amber" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">&#9654; Open Demo Video &#8599;</a>' +
+        '<button class="btn btn-soft" id="demo-modal-close">Close</button>' +
+      '</div>';
+
+    let dismissed = false;
     try {
-      if (sessionStorage.getItem("kiln_demo_dismissed") === "1" || String(window.location.search || "").indexOf("preview=1") !== -1) {
-        floatEl.classList.add("hidden");
-      }
+      dismissed = sessionStorage.getItem("kiln_demo_dismissed") === "1" || String(window.location.search || "").indexOf("preview=1") !== -1;
     } catch (e) {}
+    if (!dismissed && floatEl) {
+      floatEl.classList.remove("hidden");
+      floatEl.hidden = false;
+    }
 
     document.getElementById("demo-float-close").addEventListener("click", function(ev) {
+      ev.preventDefault();
       ev.stopPropagation();
       floatEl.classList.add("hidden");
+      floatEl.hidden = true;
       try { sessionStorage.setItem("kiln_demo_dismissed", "1"); } catch (e) {}
     });
 
-    function onPosterActivate() {
-      if (url) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      } else {
-        openDemoModal();
-      }
-    }
-    document.getElementById("demo-float-poster").addEventListener("click", onPosterActivate);
-    document.getElementById("demo-float-poster").addEventListener("keydown", function(ev) {
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPosterActivate(); }
-    });
-    document.querySelector(".demo-bar").addEventListener("click", onPosterActivate);
-    document.getElementById("demo-modal-poster").addEventListener("click", function() {
-      if (url) window.open(url, "_blank", "noopener,noreferrer");
-    });
     modalEl.addEventListener("click", function(ev) {
       if (ev.target === modalEl) closeDemoModal();
     });
     const closeBtn = document.getElementById("demo-modal-close");
     if (closeBtn) closeBtn.addEventListener("click", closeDemoModal);
-    const recBtn = document.getElementById("demo-jump-recorded");
-    if (recBtn) {
-      recBtn.addEventListener("click", function() {
-        closeDemoModal();
-        switchTab("overview");
-        const rc = document.getElementById("recorded-run-card");
-        if (rc) rc.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
   }
 
   function openDemoModal() {
