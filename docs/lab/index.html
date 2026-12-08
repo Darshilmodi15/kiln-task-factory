@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln Live Lab — In-Browser Feature-Test Verifier Demo</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1730'/%3E%3Cpath d='M18 46V18h7v12l11-12h9L33 31l13 15h-9L27 34l-2 2v10h-7z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy-950: #071021;
+    --navy-900: #0b1730;
+    --navy-800: #132447;
+    --navy-700: #1d3566;
+    --amber-500: #f59e0b;
+    --amber-400: #fbbf24;
+    --amber-300: #fcd34d;
+    --amber-600: #d97706;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --border: #dde3ee;
+    --text: #111827;
+    --muted: #52607a;
+    --ok-bg: #e6f6ec;
+    --ok-fg: #11643c;
+    --warn-bg: #fef3c7;
+    --warn-fg: #92400e;
+    --bad-bg: #fee2e2;
+    --bad-fg: #991b1b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--navy-700); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: #eef2f8;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Header matching Kiln Explorer */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+    color: #fff;
+    border-bottom: 3px solid var(--amber-500);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .brand-logo {
+    height: 48px;
+    width: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: #0b1730;
+    padding: 3px 6px;
+    flex-shrink: 0;
+  }
+  .brand-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--amber-500);
+    flex-shrink: 0;
+  }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .track-pill {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--amber-300);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .brand-sub {
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-family: var(--mono);
+  }
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hdr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .hdr-btn:hover { background: rgba(255, 255, 255, 0.16); text-decoration: none; }
+  .hdr-btn-amber {
+    background: var(--amber-500);
+    border-color: var(--amber-400);
+    color: var(--navy-950);
+  }
+  .hdr-btn-amber:hover { background: var(--amber-400); color: var(--navy-950); }
+
+  /* Main layout */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px 48px 16px;
+  }
+  .disclaimer {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-left: 4px solid var(--amber-500);
+    color: var(--navy-950);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(11, 23, 48, 0.04);
+  }
+  .card h2 {
+    margin: 0 0 10px 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .muted { color: var(--muted); font-size: 13px; margin: 0; }
+
+  /* Runtime boot panel */
+  .boot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--navy-800);
+    background: var(--navy-900);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s, opacity 0.12s;
+  }
+  .btn:hover:not(:disabled) { background: var(--navy-700); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-amber {
+    background: var(--amber-500);
+    border-color: var(--amber-600);
+    color: var(--navy-950);
+  }
+  .btn-amber:hover:not(:disabled) { background: var(--amber-400); }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .pill-idle { background: #e2e8f0; color: #334155; }
+  .pill-loading { background: var(--warn-bg); color: var(--warn-fg); }
+  .pill-ready { background: var(--ok-bg); color: var(--ok-fg); }
+  .pill-error { background: var(--bad-bg); color: var(--bad-fg); }
+  .error-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bad-bg);
+    border: 1px solid #fca5a5;
+    color: var(--bad-fg);
+    font-size: 13px;
+    display: none;
+  }
+  .error-box.show { display: block; }
+
+  /* Controls grid */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  label.field-lbl {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  select.lab-select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--navy-950);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: var(--sans);
+  }
+  select.lab-select:focus {
+    outline: none;
+    border-color: var(--amber-500);
+  }
+  .variant-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 4px;
+  }
+  .var-pill {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--navy-900);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .var-pill:hover { border-color: var(--navy-700); background: #eef2f8; }
+  .var-pill.active {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    color: #fff;
+  }
+  .explain-box {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy-700);
+    font-size: 13px;
+    color: var(--text);
+  }
+  .run-bar {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Results area */
+  .results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .reward-card {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .reward-val {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--navy-950);
+  }
+  .reward-val.ok { color: var(--ok-fg); }
+  .reward-val.warn { color: var(--amber-600); }
+  .reward-val.zero { color: var(--navy-800); }
+  .reward-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .test-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .test-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    word-break: break-word;
+  }
+  .test-item.pass { background: #f2fbf6; border-color: #b7e4c7; }
+  .test-item.fail { background: #fef5f5; border-color: #fecaca; }
+  .badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge-pass { background: var(--ok-bg); color: var(--ok-fg); }
+  .badge-fail { background: var(--bad-bg); color: var(--bad-fg); }
+  .badge-wait { background: #e2e8f0; color: #475569; }
+  .test-err {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--bad-fg);
+    white-space: pre-wrap;
+  }
+  details.raw-out {
+    margin-top: 12px;
+  }
+  details.raw-out summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-700);
+  }
+  pre.terminal {
+    margin: 8px 0 0 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--navy-950);
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 280px;
+  }
+  .footer-note {
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .excluded-note {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    .controls-grid { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 14px 14px; }
+    .brand-logo { height: 40px; }
+    .brand h1 { font-size: 19px; }
+    .container { padding: 14px 12px 36px 12px; }
+    .card { padding: 14px; }
+    .btn { width: 100%; }
+    .hdr-actions { width: 100%; }
+    .hdr-btn { flex: 1; justify-content: center; }
+    .test-item { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img alt="Kiln logo" class="brand-logo" src="data:image/png;base64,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">
+      <div>
+        <div class="brand-title-row">
+          <h1>Kiln Live Lab</h1>
+          <span class="track-pill">Pyodide v0.27.7 &middot; In-Browser Verifier</span>
+        </div>
+        <p class="brand-sub">pallets/click 8.5.1 (cf19179e) &middot; real pytest in WebAssembly &middot; no PyPI</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <a class="hdr-btn hdr-btn-amber" href="../index.html">&larr; Back to Explorer</a>
+      <a class="hdr-btn" href="https://github.com/Darshilmodi15/kiln-task-factory" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="disclaimer" id="lab-disclaimer" role="note">
+    Browser demo of the verifier on the feature tests only. Official validation is Harbor in Docker (nop 0.0, oracle 1.0).
+  </div>
+
+  <section class="card" id="boot-card">
+    <h2>
+      <span>1. Python WebAssembly Runtime</span>
+      <span class="status-pill pill-idle" id="runtime-status">Not loaded (0 bytes fetched)</span>
+    </h2>
+    <div class="boot-row">
+      <div style="flex:1;min-width:220px">
+        <p class="muted">
+          Nothing is downloaded until you press <strong>Start Live Lab</strong>. Clicking loads pinned
+          <strong>Pyodide v0.27.7</strong> (Python 3.12.7) plus its built-in <code>pytest</code> package from jsDelivr
+          (<strong>~16&ndash;20 MB one-time download</strong>; no PyPI packages at runtime) and fetches the local task JSON bundles.
+        </p>
+      </div>
+      <div>
+        <button class="btn btn-amber" id="btn-start-lab" type="button">Start Live Lab</button>
+      </div>
+    </div>
+    <div class="error-box" id="boot-error" role="alert"></div>
+  </section>
+
+  <section class="card" id="controls-card">
+    <h2>
+      <span>2. Choose Task &amp; Variant</span>
+      <span class="muted" id="task-meta-pill"></span>
+    </h2>
+
+    <div class="controls-grid">
+      <div>
+        <label class="field-lbl" for="task-select">Verified Click Task</label>
+        <select class="lab-select" id="task-select"></select>
+      </div>
+      <div>
+        <label class="field-lbl">Variant to Test</label>
+        <div class="variant-pills" id="variant-pills" role="radiogroup" aria-label="Task variant"></div>
+      </div>
+    </div>
+
+    <div class="explain-box" id="variant-explain">
+      Select a task and variant to inspect what it proves.
+    </div>
+
+    <div class="run-bar">
+      <p class="muted" id="formula-note">
+        Reward formula (feature tests only): all <code>fail_to_pass</code> pass &rarr; <code>1.0</code>, none &rarr; <code>0.0</code>, otherwise passing share.
+      </p>
+      <button class="btn" id="btn-run" type="button" disabled>Run Feature Tests</button>
+    </div>
+  </section>
+
+  <section class="card" id="results-card">
+    <h2>
+      <span>3. Live Feature-Test Results</span>
+      <span class="muted" id="run-timing">Waiting for Start Live Lab</span>
+    </h2>
+
+    <div class="results-head">
+      <div class="reward-card">
+        <span class="reward-val zero" id="reward-val">&mdash;</span>
+        <div>
+          <div style="font-weight:700;font-size:13px" id="reward-label">Reward (fail_to_pass only)</div>
+          <div class="reward-sub" id="reward-sub">Press Start Live Lab, then Run Feature Tests.</div>
+        </div>
+      </div>
+      <div id="parity-badge"></div>
+    </div>
+
+    <ul class="test-list" id="test-list"></ul>
+
+    <details class="raw-out" id="raw-out-details">
+      <summary>Show raw pytest output</summary>
+      <pre class="terminal" id="raw-output">No run yet.</pre>
+    </details>
+  </section>
+
+  <div id="excluded-box"></div>
+
+  <footer class="footer-note">
+    <span><a href="../index.html">&larr; Return to Kiln Results Explorer</a></span>
+    <span>Pyodide v0.27.7 (jsDelivr, built-in pytest only) &middot; No editable code &middot; No regression suite in browser</span>
+  </footer>
+</main>
+
+<script id="lab-manifest" type="application/json">{"pyodide_version": "0.27.7", "pyodide_cdn_base": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/", "pyodide_script_url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js", "base_tag": "8.5.1", "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1", "click_base_file": "click_base.json", "github_repo": "https://github.com/Darshilmodi15/kiln-task-factory", "tasks": [{"task_id": "click-regex-param-type", "title": "Add Regex Parameter Type for String Validation", "module": "types", "behavior_type": "new-param-type", "file": "tasks/click-regex-param-type.json", "f2p_count": 6, "variant_count": 5, "recorded_cheater_reward": 0.3333}, {"task_id": "click-decorators-group-callback-order", "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks", "module": "decorators", "behavior_type": "decorator-composition", "file": "tasks/click-decorators-group-callback-order.json", "f2p_count": 5, "variant_count": 5, "recorded_cheater_reward": 0.6}, {"task_id": "click-termui-input-validator-retry", "title": "Add max attempts and retry predicate to prompt", "module": "termui", "behavior_type": "prompt-control", "file": "tasks/click-termui-input-validator-retry.json", "f2p_count": 5, "variant_count": 5, "recorded_cheater_reward": 0.6}, {"task_id": "click-shell-completion-max-items", "title": "Limit completion item count with truncation indicator", "module": "shell_completion", "behavior_type": "completion-filter", "file": "tasks/click-shell-completion-max-items.json", "f2p_count": 5, "variant_count": 5, "recorded_cheater_reward": 0.4}, {"task_id": "click-commands-group-fallback-handler", "title": "Add fallback command handler for unknown subcommands", "module": "commands", "behavior_type": "command-dispatch-hook", "file": "tasks/click-commands-group-fallback-handler.json", "f2p_count": 6, "variant_count": 5, "recorded_cheater_reward": 0.6667}], "excluded_tasks": []}</script>
+<script>
+(function() {
+  "use strict";
+
+  const MANIFEST = JSON.parse(document.getElementById("lab-manifest").textContent);
+  const PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+  const PYODIDE_SCRIPT = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+
+  const state = {
+    pyodide: null,
+    booting: false,
+    running: false,
+    clickBase: null,
+    taskCache: Object.create(null),
+    selectedTaskId: (MANIFEST.tasks[0] && MANIFEST.tasks[0].task_id) || "",
+    selectedVariantId: "nop",
+  };
+
+  const statusEl = document.getElementById("runtime-status");
+  const startBtn = document.getElementById("btn-start-lab");
+  const bootErrEl = document.getElementById("boot-error");
+  const taskSelect = document.getElementById("task-select");
+  const variantPillsEl = document.getElementById("variant-pills");
+  const explainEl = document.getElementById("variant-explain");
+  const taskMetaEl = document.getElementById("task-meta-pill");
+  const runBtn = document.getElementById("btn-run");
+  const runTimingEl = document.getElementById("run-timing");
+  const rewardValEl = document.getElementById("reward-val");
+  const rewardSubEl = document.getElementById("reward-sub");
+  const parityBadgeEl = document.getElementById("parity-badge");
+  const testListEl = document.getElementById("test-list");
+  const rawOutEl = document.getElementById("raw-output");
+  const excludedBoxEl = document.getElementById("excluded-box");
+
+  const PY_RUNNER = `
+import contextlib, importlib, io, json, linecache, os, shutil, sys
+import pytest
+
+def run_lab_variant(base_json, variant_files_json, test_rel_path, test_text, f2p_json):
+    base_files = json.loads(base_json)
+    variant_files = json.loads(variant_files_json)
+    f2p = json.loads(f2p_json)
+
+    work = "/kiln_lab_work"
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work, exist_ok=True)
+
+    merged = dict(base_files)
+    merged.update(variant_files)
+    for rel, content in merged.items():
+        full = os.path.join(work, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as fh:
+            fh.write(content)
+
+    test_full = os.path.join(work, test_rel_path)
+    os.makedirs(os.path.dirname(test_full), exist_ok=True)
+    with open(test_full, "w", encoding="utf-8") as fh:
+        fh.write(test_text)
+
+    src_dir = os.path.join(work, "src")
+    sys.path = [p for p in sys.path if p != src_dir and p != work]
+    sys.path.insert(0, src_dir)
+    for mod in list(sys.modules):
+        if mod == "click" or mod.startswith("click.") or mod.startswith("test_feature_"):
+            del sys.modules[mod]
+    importlib.invalidate_caches()
+    linecache.clearcache()
+
+    outcomes = {}
+    errors = {}
+
+    class LabCollector:
+        def pytest_runtest_logreport(self, report):
+            nid = report.nodeid
+            if report.when == "call":
+                outcomes[nid] = report.outcome
+                if report.failed:
+                    errors[nid] = str(report.longrepr).splitlines()[-1][:220] if report.longrepr else "failed"
+            elif report.failed and report.when in ("setup", "teardown"):
+                outcomes.setdefault(nid, "error")
+                errors.setdefault(nid, str(report.longrepr).splitlines()[-1][:220] if report.longrepr else report.when + " error")
+
+    prev_cwd = os.getcwd()
+    buf = io.StringIO()
+    exit_code = 0
+    try:
+        os.chdir(work)
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            exit_code = int(pytest.main(["-p", "no:cacheprovider", "-q", test_rel_path], plugins=[LabCollector()]))
+    finally:
+        os.chdir(prev_cwd)
+
+    passed_ids = [t for t in f2p if outcomes.get(t) == "passed"]
+    total = len(f2p)
+    if total == 0 or len(passed_ids) == 0:
+        reward = 0.0
+    elif len(passed_ids) == total:
+        reward = 1.0
+    else:
+        reward = round(len(passed_ids) / total, 4)
+
+    items = []
+    for nid in f2p:
+        st = outcomes.get(nid, "failed")
+        items.append({
+            "nodeid": nid,
+            "outcome": "passed" if st == "passed" else "failed",
+            "detail": "" if st == "passed" else errors.get(nid, ""),
+        })
+
+    return json.dumps({
+        "exit_code": exit_code,
+        "reward": reward,
+        "passed": len(passed_ids),
+        "total": total,
+        "tests": items,
+        "output": buf.getvalue(),
+    })
+`;
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setStatus(cls, text) {
+    statusEl.className = "status-pill " + cls;
+    statusEl.textContent = text;
+  }
+
+  function showError(msg) {
+    bootErrEl.textContent = msg;
+    bootErrEl.classList.add("show");
+  }
+
+  function clearError() {
+    bootErrEl.textContent = "";
+    bootErrEl.classList.remove("show");
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function(resolve, reject) {
+      if (typeof window.loadPyodide === "function") {
+        resolve();
+        return;
+      }
+      const existing = document.querySelector('script[data-pyodide-loader="1"]');
+      if (existing) existing.remove();
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.setAttribute("data-pyodide-loader", "1");
+      s.onload = function() { resolve(); };
+      s.onerror = function() { reject(new Error("Failed to download Pyodide from jsDelivr (" + src + "). Check your network connection or ad-blocker and retry.")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function fetchJson(relPath) {
+    const res = await fetch(relPath, { cache: "no-cache" });
+    if (!res.ok) {
+      throw new Error("Could not load " + relPath + " (HTTP " + res.status + "). Serve docs/ over HTTP or open on GitHub Pages.");
+    }
+    return await res.json();
+  }
+
+  async function ensureTaskData(taskId) {
+    if (state.taskCache[taskId]) return state.taskCache[taskId];
+    const entry = MANIFEST.tasks.find(function(t) { return t.task_id === taskId; });
+    if (!entry) throw new Error("Unknown task: " + taskId);
+    const data = await fetchJson(entry.file);
+    state.taskCache[taskId] = data;
+    return data;
+  }
+
+  function renderTaskDropdown() {
+    taskSelect.innerHTML = MANIFEST.tasks.map(function(t) {
+      return '<option value="' + esc(t.task_id) + '">' + esc(t.task_id) + ' [' + esc(t.module) + '] — ' + esc(t.title) + '</option>';
+    }).join("");
+    taskSelect.value = state.selectedTaskId;
+
+    if (MANIFEST.excluded_tasks && MANIFEST.excluded_tasks.length) {
+      excludedBoxEl.innerHTML =
+        '<div class="excluded-note"><strong>Excluded from browser lab (WASM parity check):</strong> ' +
+        MANIFEST.excluded_tasks.map(function(x) { return '<code>' + esc(x.task_id) + '</code> (' + esc(x.reason) + ')'; }).join("; ") +
+        '</div>';
+    }
+  }
+
+  function renderVariantPills(taskData) {
+    if (!taskData) {
+      variantPillsEl.innerHTML = "";
+      return;
+    }
+    const variants = taskData.variants || [];
+    if (!variants.some(function(v) { return v.id === state.selectedVariantId; })) {
+      state.selectedVariantId = variants[0] ? variants[0].id : "nop";
+    }
+    taskMetaEl.textContent = taskData.module + " · " + taskData.behavior_type + " · " + taskData.fail_to_pass.length + " feature tests";
+    variantPillsEl.innerHTML = variants.map(function(v) {
+      const active = v.id === state.selectedVariantId ? " active" : "";
+      return '<button type="button" class="var-pill' + active + '" data-variant="' + esc(v.id) + '" role="radio" aria-checked="' + (active ? "true" : "false") + '">' + esc(v.label) + '</button>';
+    }).join("");
+
+    variantPillsEl.querySelectorAll(".var-pill").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        state.selectedVariantId = btn.getAttribute("data-variant");
+        renderVariantPills(taskData);
+      });
+    });
+
+    const activeVar = variants.find(function(v) { return v.id === state.selectedVariantId; });
+    explainEl.textContent = activeVar ? activeVar.explanation : "";
+
+    renderWaitingTests(taskData);
+  }
+
+  function renderWaitingTests(taskData) {
+    if (!taskData) return;
+    testListEl.innerHTML = (taskData.fail_to_pass || []).map(function(nid) {
+      const shortName = nid.split("::").pop();
+      return '<li class="test-item"><span>' + esc(shortName) + ' <span class="muted">(' + esc(nid) + ')</span></span><span class="badge badge-wait">pending</span></li>';
+    }).join("");
+  }
+
+  function renderResults(res, variant) {
+    const rewStr = Number(res.reward).toFixed(res.reward === 0 || res.reward === 1 ? 1 : 4);
+    rewardValEl.textContent = rewStr;
+    rewardValEl.className = "reward-val " + (res.reward === 1 ? "ok" : (res.reward > 0 ? "warn" : "zero"));
+    rewardSubEl.textContent = res.passed + " / " + res.total + " fail_to_pass tests passed · variant: " + variant.label;
+
+    let badgeHtml = "";
+    if (variant.kind === "nop") {
+      badgeHtml = res.reward === 0 ? '<span class="status-pill pill-ready">Matches expected 0.0</span>' : '<span class="status-pill pill-error">Expected 0.0</span>';
+    } else if (variant.kind === "oracle") {
+      badgeHtml = res.reward === 1 ? '<span class="status-pill pill-ready">Matches expected 1.0</span>' : '<span class="status-pill pill-error">Expected 1.0</span>';
+    } else if (variant.kind === "mutant") {
+      badgeHtml = res.reward < 1 ? '<span class="status-pill pill-ready">Mutant KILLED (&lt; 1.0)</span>' : '<span class="status-pill pill-error">Mutant survived</span>';
+    } else if (variant.kind === "cheater") {
+      const rec = Number(variant.recorded_reward);
+      const match = Math.abs(res.reward - rec) < 1e-4;
+      badgeHtml = match
+        ? '<span class="status-pill pill-ready">Matches Docker integrity (' + rec + ')</span>'
+        : '<span class="status-pill pill-loading">Docker recorded ' + rec + '</span>';
+    }
+    parityBadgeEl.innerHTML = badgeHtml;
+
+    testListEl.innerHTML = (res.tests || []).map(function(t) {
+      const ok = t.outcome === "passed";
+      const shortName = t.nodeid.split("::").pop();
+      const errHtml = t.detail ? '<div class="test-err">' + esc(t.detail) + '</div>' : '';
+      return '<li class="test-item ' + (ok ? "pass" : "fail") + '">' +
+        '<div><strong>' + esc(shortName) + '</strong><div class="muted" style="font-size:11px">' + esc(t.nodeid) + '</div>' + errHtml + '</div>' +
+        '<span class="badge ' + (ok ? "badge-pass" : "badge-fail") + '">' + (ok ? "PASS" : "FAIL") + '</span>' +
+      '</li>';
+    }).join("");
+
+    rawOutEl.textContent = res.output || "(no pytest output)";
+  }
+
+  async function startLab() {
+    if (state.booting || state.pyodide) return;
+    state.booting = true;
+    clearError();
+    startBtn.disabled = true;
+    startBtn.textContent = "Loading Pyodide…";
+    setStatus("pill-loading", "Downloading Pyodide v0.27.7…");
+
+    try {
+      await loadScriptOnce(PYODIDE_SCRIPT);
+      setStatus("pill-loading", "Initializing Python 3.12…");
+      const pyodide = await window.loadPyodide({ indexURL: PYODIDE_CDN });
+
+      setStatus("pill-loading", "Loading built-in pytest…");
+      await pyodide.loadPackage(["pytest"]);
+
+      setStatus("pill-loading", "Loading Click 8.5.1 base files…");
+      state.clickBase = await fetchJson(MANIFEST.click_base_file);
+      const taskData = await ensureTaskData(state.selectedTaskId);
+      renderVariantPills(taskData);
+
+      await pyodide.runPythonAsync(PY_RUNNER);
+      state.pyodide = pyodide;
+
+      setStatus("pill-ready", "Ready · Pyodide v0.27.7 + pytest");
+      startBtn.textContent = "Runtime Ready";
+      runBtn.disabled = false;
+      runTimingEl.textContent = "Ready — click Run Feature Tests";
+    } catch (err) {
+      setStatus("pill-error", "Load failed");
+      showError("Unable to start Live Lab: " + (err && err.message ? err.message : String(err)));
+      startBtn.disabled = false;
+      startBtn.textContent = "Retry Start Live Lab";
+    } finally {
+      state.booting = false;
+    }
+  }
+
+  async function runSelectedVariant() {
+    if (!state.pyodide || state.running) return;
+    state.running = true;
+    runBtn.disabled = true;
+    taskSelect.disabled = true;
+    clearError();
+    runBtn.textContent = "Running pytest…";
+    runTimingEl.textContent = "Executing inside Pyodide…";
+    const t0 = performance.now();
+
+    try {
+      const taskData = await ensureTaskData(state.selectedTaskId);
+      const variant = (taskData.variants || []).find(function(v) { return v.id === state.selectedVariantId; });
+      if (!variant) throw new Error("Variant not found: " + state.selectedVariantId);
+
+      const runner = state.pyodide.globals.get("run_lab_variant");
+      const rawJson = runner(
+        JSON.stringify(state.clickBase),
+        JSON.stringify(variant.files || {}),
+        taskData.test_file_path,
+        taskData.test_file_text,
+        JSON.stringify(taskData.fail_to_pass || [])
+      );
+      const result = JSON.parse(String(rawJson));
+      const dt = ((performance.now() - t0) / 1000).toFixed(2);
+      runTimingEl.textContent = "Completed in " + dt + "s (browser WASM)";
+      renderResults(result, variant);
+      return result;
+    } catch (err) {
+      showError("Execution error: " + (err && err.message ? err.message : String(err)));
+      runTimingEl.textContent = "Error during execution";
+    } finally {
+      state.running = false;
+      runBtn.disabled = false;
+      taskSelect.disabled = false;
+      runBtn.textContent = "Run Feature Tests";
+    }
+  }
+
+  startBtn.addEventListener("click", startLab);
+  runBtn.addEventListener("click", runSelectedVariant);
+  taskSelect.addEventListener("change", async function() {
+    state.selectedTaskId = taskSelect.value;
+    try {
+      const taskData = await ensureTaskData(state.selectedTaskId);
+      renderVariantPills(taskData);
+      rewardValEl.textContent = "—";
+      rewardValEl.className = "reward-val zero";
+      rewardSubEl.textContent = "Click Run Feature Tests to execute this variant.";
+      parityBadgeEl.innerHTML = "";
+    } catch (err) {
+      showError(err && err.message ? err.message : String(err));
+    }
+  });
+
+  // Initial UI hydration (zero network requests beyond optional local JSON prefetch after Start)
+  renderTaskDropdown();
+  if (state.selectedTaskId) {
+    fetchJson(MANIFEST.tasks[0].file)
+      .then(function(data) {
+        state.taskCache[state.selectedTaskId] = data;
+        renderVariantPills(data);
+      })
+      .catch(function() {
+        // Opening via file:// blocks fetch; Start Live Lab will show a clear HTTP hint if needed.
+        explainEl.textContent = "Press Start Live Lab to load the Pyodide runtime and task test bundle.";
+      });
+  }
+
+  window.__kilnLab = {
+    startLab: startLab,
+    runSelectedVariant: runSelectedVariant,
+    state: state,
+  };
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,7 @@ from .audit import audit_instruction_names, lint_instruction, polish_instruction
 from .config import load_config
 from .diversity import save_selection, select_diverse_tasks
 from .explorer import build_explorer
+from .lab import build_lab
 from .manifest import build_swebench_manifest
 from .gates import nop_oracle_gate, validate_task
 from .generator import generate_candidates
@@ -407,6 +408,26 @@ def cmd_explorer(args, cfg) -> int:
     out_path = Path(args.out).resolve() if args.out else None
     dest = build_explorer(cfg, out_path=out_path)
     print(f"explorer built: {dest} ({dest.stat().st_size:,} bytes)")
+    return 0
+
+
+def cmd_lab(args, cfg) -> int:
+    """Build the in-browser Pyodide Live Lab (default: docs/lab/)."""
+    out_dir = Path(args.out).resolve() if args.out else None
+    excluded: dict[str, str] = {}
+    for item in getattr(args, "exclude", None) or []:
+        if "=" in item:
+            tid, reason = item.split("=", 1)
+            excluded[tid.strip()] = reason.strip()
+        elif item.strip():
+            excluded[item.strip()] = "excluded by parity check"
+    dest = build_lab(cfg, out_dir=out_dir, exclude_tasks=excluded)
+    manifest = json.loads((dest.parent / "manifest.json").read_text(encoding="utf-8"))
+    print(
+        f"lab built: {dest} ({dest.stat().st_size:,} bytes) | "
+        f"tasks={len(manifest['tasks'])} excluded={len(manifest['excluded_tasks'])} "
+        f"pyodide={manifest['pyodide_version']}"
+    )
     return 0
 
 
@@ -883,6 +904,16 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("explorer", help="build self-contained static HTML explorer (docs/index.html)")
     p.add_argument("--out", default=None, help="output HTML path (default: <out-dir>/docs/index.html)")
     p.set_defaults(func=cmd_explorer)
+
+    p = sub.add_parser("lab", help="build in-browser Pyodide Live Lab (docs/lab/) from existing artifacts")
+    p.add_argument("--out", default=None, help="output directory (default: docs/lab)")
+    p.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="exclude a task_id=reason pair (repeatable) if parity check fails",
+    )
+    p.set_defaults(func=cmd_lab)
 
     p = sub.add_parser("sync-docs", help="sync README.md, TECHNICAL_REPORT.md, and docs/index.html from reports/*.json")
     p.add_argument("--no-explorer", action="store_true", help="skip rebuilding docs/index.html")

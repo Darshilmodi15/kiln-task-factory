@@ -1,0 +1,62 @@
+{
+  "pyodide_version": "0.27.7",
+  "pyodide_cdn_base": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
+  "pyodide_script_url": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js",
+  "base_tag": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "click_base_file": "click_base.json",
+  "github_repo": "https://github.com/Darshilmodi15/kiln-task-factory",
+  "tasks": [
+    {
+      "task_id": "click-regex-param-type",
+      "title": "Add Regex Parameter Type for String Validation",
+      "module": "types",
+      "behavior_type": "new-param-type",
+      "file": "tasks/click-regex-param-type.json",
+      "f2p_count": 6,
+      "variant_count": 5,
+      "recorded_cheater_reward": 0.3333
+    },
+    {
+      "task_id": "click-decorators-group-callback-order",
+      "title": "Add invoke_without_command_order configuration decorator parameter for group callbacks",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "file": "tasks/click-decorators-group-callback-order.json",
+      "f2p_count": 5,
+      "variant_count": 5,
+      "recorded_cheater_reward": 0.6
+    },
+    {
+      "task_id": "click-termui-input-validator-retry",
+      "title": "Add max attempts and retry predicate to prompt",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "file": "tasks/click-termui-input-validator-retry.json",
+      "f2p_count": 5,
+      "variant_count": 5,
+      "recorded_cheater_reward": 0.6
+    },
+    {
+      "task_id": "click-shell-completion-max-items",
+      "title": "Limit completion item count with truncation indicator",
+      "module": "shell_completion",
+      "behavior_type": "completion-filter",
+      "file": "tasks/click-shell-completion-max-items.json",
+      "f2p_count": 5,
+      "variant_count": 5,
+      "recorded_cheater_reward": 0.4
+    },
+    {
+      "task_id": "click-commands-group-fallback-handler",
+      "title": "Add fallback command handler for unknown subcommands",
+      "module": "commands",
+      "behavior_type": "command-dispatch-hook",
+      "file": "tasks/click-commands-group-fallback-handler.json",
+      "f2p_count": 6,
+      "variant_count": 5,
+      "recorded_cheater_reward": 0.6667
+    }
+  ],
+  "excluded_tasks": []
+}

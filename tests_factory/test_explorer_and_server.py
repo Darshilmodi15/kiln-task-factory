@@ -62,6 +62,18 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     ) in html
     assert 'href="#run-it-yourself"' in html
     assert 'id="run-it-yourself"' in html
+    assert 'href="lab/index.html"' in html
+    assert "Live Lab &rarr;" in html
+
+    # Verify Live Lab artifacts exist and stay self-contained before Start click
+    lab_dir = cfg.root / "docs" / "lab"
+    if (lab_dir / "index.html").exists():
+        lab_html = (lab_dir / "index.html").read_text(encoding="utf-8")
+        assert "Browser demo of the verifier on the feature tests only. Official validation is Harbor in Docker (nop 0.0, oracle 1.0)." in lab_html
+        assert not re.search(r"<script[^>]+src=", lab_html, re.IGNORECASE)
+        lab_manifest = json.loads((lab_dir / "manifest.json").read_text(encoding="utf-8"))
+        assert len(lab_manifest["tasks"]) >= 3
+        assert (lab_dir / "click_base.json").is_file()
 
     # Embedded JSON parses cleanly
     m = re.search(

@@ -6,9 +6,9 @@
 >
 > I put the entire submission — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
-> **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
+> **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
-> *(Static & zero-network — works offline via `docs/index.html` too.)*
+> *(This explorer makes no network requests; the Live Lab downloads the Python runtime on demand.)*
 
 [![Kiln Interactive Results Explorer](assets/explorer-preview.png)](https://darshilmodi15.github.io/kiln-task-factory/)
 
@@ -164,7 +164,7 @@ harbor run -p tasks/click-regex-param-type -a oracle -k 1 -o jobs/check-oracle -
 
 ### Layer 1: Self-Contained Static Explorer (`docs/index.html`, GitHub Pages + Offline)
 
-Open [docs/index.html](docs/index.html) directly in any browser (works offline via `file://` with zero external scripts, fonts, or images) or enable **GitHub Pages** (`Settings → Pages → Branch: main, Folder: /docs`).
+Open [docs/index.html](docs/index.html) directly in any browser or enable **GitHub Pages** (`Settings → Pages → Branch: main, Folder: /docs`). This explorer makes no network requests; the Live Lab (`docs/lab/index.html`, built via `factory lab`) downloads the Python runtime on demand.
 
 It is generated automatically from `reports/` and `tasks/` via `factory explorer` / `factory sync-docs`, so every number stays locked to `reports/*.json`. It displays recorded evidence across **8 tabs** (**Overview**, **Tasks**, **Rejections**, **Quality & Proofs**, **Criteria**, **Reproduce**, **Report**, **FAQ**) and executes nothing in the browser.
 
