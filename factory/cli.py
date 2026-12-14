@@ -655,7 +655,7 @@ def cmd_despec(args, cfg) -> int:
                 gdoc = json.loads(gate_path.read_text(encoding="utf-8"))
                 gdoc["solver_reward"] = sc1.details.get("solver_reward")
                 gdoc["solver_classification"] = sc1.details.get("failure_classification")
-                gdoc["spec_flagged"] = bool(sc1.flagged)
+                gdoc["spec_flagged"] = sc1.flagged
                 gdoc["harness_retry_count"] = sc1.details.get("harness_retry_count", 0)
                 gdoc["name_audit_passed"] = na["passed"]
                 for g in gdoc.get("gates", []):
@@ -710,7 +710,7 @@ def cmd_despec(args, cfg) -> int:
         k=cfg.gates.select_k,
         tag_info=selection.get("base_tag_verification", {}),
         elapsed_sec=selection.get("elapsed_sec", 0.0),
-        llm_stats=client.stats,
+        client=client,
     )
 
     # Ensure every newly selected task has pass@3 difficulty computed and refresh Trust Cards + manifest

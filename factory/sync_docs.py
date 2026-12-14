@@ -155,9 +155,9 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 *Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
 
-> ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
+> ### Tired of scrolling giant READMEs to verify a benchmark?
 >
-> I put the entire submission — all **{c['selected']} verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire project — all **{c['selected']} verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, an in-browser **Pyodide Live Lab**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -169,15 +169,15 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 ---
 
-## Overview (Innodata AI Hackathon — Track 1: Coding Task Factory)
+## Overview — Validation-First Coding Task Factory
 
 An automated, **validation-first** task factory pipeline that reads `{m['repo']}` at a verified release tag (`{m['base_tag']}`, commit `{m['base_commit']}`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection, repair, and de-specification diff, and selects **{c['selected']} tasks across {c['distinct_modules_selected']} distinct Click modules and {c['distinct_behaviors_selected']} distinct behavior types**.
 
-No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce either the {c['selected']} selected tasks (`--quick`) or the entire {c['total_candidates']}-candidate funnel **offline with zero API keys** inside Docker.
+No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so anyone can reproduce either the {c['selected']} selected tasks (`--quick`) or the entire {c['total_candidates']}-candidate funnel **offline with zero API keys** inside Docker.
 
 ---
 
-## Quickstart: Offline No-Key Replay in Docker (Recommended for Judges)
+## Quickstart: Offline No-Key Replay in Docker (Zero-Key Verification)
 
 **Host prerequisite:** This Docker setup mounts `/var/run/docker.sock` so Harbor and the test/mutation/novelty gates can run task containers side-by-side. **A running Docker daemon is required on the host machine.**
 
@@ -310,7 +310,7 @@ It is generated automatically from `reports/` and `tasks/` via `factory explorer
 
 ### Layer 2: Localhost Live Runner (`factory serve`, Optional)
 
-To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output inside Docker (recommended for judges):
+To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output inside Docker (recommended for local verification):
 
 ```bash
 docker run --rm \\
@@ -391,10 +391,10 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 
     return f"""# Kiln: Click Task Factory — Technical Report
 
-**Track:** Innodata AI Hackathon — Track 1 (Coding Task Factory)  
+**Project:** Kiln — Validation-First Coding Task Factory (Personal Open-Source Project)  
 **Target Repository:** `{m['repo']}` (BSD-3-Clause)  
 **Pinned Base Release:** `{m['base_tag']}` (`{m['base_commit']}`, verified programmatically via `git describe --tags --exact-match`)  
-**Pinned Upstream Novelty Commit:** `{m['pinned_upstream_commit']}` (ahead of `{m['base_tag']}`; pinned in `config.toml` so judge clones never drift)  
+**Pinned Upstream Novelty Commit:** `{m['pinned_upstream_commit']}` (ahead of `{m['base_tag']}`; pinned in `config.toml` so clean clones never drift)  
 **Harbor Version:** `0.25.0`  
 **Manual Edits to Generated Tasks:** **0** — every task, patch, test suite, and instruction repair was produced automatically by the pipeline.
 
@@ -431,7 +431,7 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 
 Every packaged candidate passes through six sequential gates (`factory/gates.py`):
 
-1. **`nop_oracle` (`factory/harbor.py`):** Exact official Harbor `nop` (must score `0.0`) and `oracle` (must score `1.0`) commands with `--no-delete -y`. Verifier uses `environment_mode = "shared"`, resets Click's `tests/` (`git checkout <base_commit> -- tests`) before running, and grades via the exact Innodata Track 1 formula (`grade.py`: any `pass_to_pass` failure → `0.0`; else passing share of `fail_to_pass`; crash → null).
+1. **`nop_oracle` (`factory/harbor.py`):** Exact official Harbor `nop` (must score `0.0`) and `oracle` (must score `1.0`) commands with `--no-delete -y`. Verifier uses `environment_mode = "shared"`, resets Click's `tests/` (`git checkout <base_commit> -- tests`) before running, and grades via the Harbor regression-gated reward formula (`grade.py`: any `pass_to_pass` failure → `0.0`; else passing share of `fail_to_pass`; crash → null).
 2. **`flake`:** 3 consecutive `nop` and 3 consecutive `oracle` trials requiring identical rewards `[0.0, 0.0, 0.0]` and `[1.0, 1.0, 1.0]`.
 3. **`mutation` (`factory/mutation.py`):** Parses unified diff hunks of `solution/reference.patch` to locate exact added/modified line numbers in `src/click/*.py`, then generates deterministic AST mutants **strictly on patched lines** across 13 operators (`invert_if`, `flip_ifexp`, `flip_compare`, `flip_boolop`, `flip_unary`, `flip_bool`, `return_none`, `flip_arith`, `nudge_int`, `mutate_str`, `drop_raise`, `drop_stmt`, `flip_loop`), skipping docstrings and type annotations. Hard requirement: **`total_mutants >= 8`** and **`mutation_score >= 0.70`**.
 4. **`novelty` (`factory/novelty.py`):**

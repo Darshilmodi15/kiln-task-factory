@@ -1,4 +1,4 @@
-"""Offline tests for the Innodata reward formula in grade.py."""
+"""Offline tests for the Harbor reward formula in grade.py."""
 
 import importlib.util
 import json

@@ -18,7 +18,7 @@ EXPLORER_TABS: list[dict[str, str]] = [
     {"id": "tasks", "label": "Tasks"},
     {"id": "rejections", "label": "Rejections"},
     {"id": "quality", "label": "Quality & Proofs"},
-    {"id": "criteria", "label": "Criteria"},
+    {"id": "criteria", "label": "Evidence"},
     {"id": "reproduce", "label": "Reproduce"},
     {"id": "report", "label": "Report"},
     {"id": "faq", "label": "FAQ"},

@@ -2,9 +2,9 @@
 
 *Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.*
 
-> ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
+> ### Tired of scrolling giant READMEs to verify a benchmark?
 >
-> I put the entire submission — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire project — all **5 verified Click tasks**, **43 logged rejections**, line-by-line **AST mutants**, **Trust Cards**, **SWE-bench manifest export**, an in-browser **Pyodide Live Lab**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -16,15 +16,15 @@
 
 ---
 
-## Overview (Innodata AI Hackathon — Track 1: Coding Task Factory)
+## Overview — Validation-First Coding Task Factory
 
 An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet, logs every rejection, repair, and de-specification diff, and selects **5 tasks across 5 distinct Click modules and 5 distinct behavior types**.
 
-No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce either the 5 selected tasks (`--quick`) or the entire 50-candidate funnel **offline with zero API keys** inside Docker.
+No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so anyone can reproduce either the 5 selected tasks (`--quick`) or the entire 50-candidate funnel **offline with zero API keys** inside Docker.
 
 ---
 
-## Quickstart: Offline No-Key Replay in Docker (Recommended for Judges)
+## Quickstart: Offline No-Key Replay in Docker (Zero-Key Verification)
 
 **Host prerequisite:** This Docker setup mounts `/var/run/docker.sock` so Harbor and the test/mutation/novelty gates can run task containers side-by-side. **A running Docker daemon is required on the host machine.**
 
@@ -166,11 +166,11 @@ harbor run -p tasks/click-regex-param-type -a oracle -k 1 -o jobs/check-oracle -
 
 Open [docs/index.html](docs/index.html) directly in any browser or enable **GitHub Pages** (`Settings → Pages → Branch: main, Folder: /docs`). This explorer makes no network requests; the Live Lab (`docs/lab/index.html`, built via `factory lab`) downloads the Python runtime on demand.
 
-It is generated automatically from `reports/` and `tasks/` via `factory explorer` / `factory sync-docs`, so every number stays locked to `reports/*.json`. It displays recorded evidence across **8 tabs** (**Overview**, **Tasks**, **Rejections**, **Quality & Proofs**, **Criteria**, **Reproduce**, **Report**, **FAQ**) and executes nothing in the browser.
+It is generated automatically from `reports/` and `tasks/` via `factory explorer` / `factory sync-docs`, so every number stays locked to `reports/*.json`. It displays recorded evidence across **8 tabs** (**Overview**, **Tasks**, **Rejections**, **Quality & Proofs**, **Evidence**, **Reproduce**, **Report**, **FAQ**) and executes nothing in the browser.
 
 ### Layer 2: Localhost Live Runner (`factory serve`, Optional)
 
-To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output inside Docker (recommended for judges):
+To run allowlisted Harbor `nop`/`oracle` checks or unit tests from a local web UI with live streamed output inside Docker (recommended for local verification):
 
 ```bash
 docker run --rm \

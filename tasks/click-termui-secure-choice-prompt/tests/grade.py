@@ -1,4 +1,4 @@
-"""Compute the Harbor reward from per-test results (Innodata Track 1 rule).
+"""Compute the Harbor reward from per-test results (regression-gated feature share).
 
 - any pass_to_pass (regression) test not passing  -> 0.0
 - otherwise                                       -> passing share of fail_to_pass tests

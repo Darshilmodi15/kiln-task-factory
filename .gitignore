@@ -23,4 +23,4 @@ zod-main/
 # macOS
 .DS_Store
 
-# NOTE: cache/llm/ is intentionally committed so judges can replay offline.
+# NOTE: cache/llm/ is intentionally committed so anyone can replay offline.
