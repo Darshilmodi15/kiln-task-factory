@@ -299,9 +299,10 @@ class LLMClient:
             body = {
                 "model": role.model,
                 "max_tokens": role.max_output_tokens,
-                "temperature": role.temperature,
                 "messages": [{"role": "user", "content": prompt}],
             }
+            if role.temperature is not None and role.temperature >= 0.0:
+                body["temperature"] = role.temperature
             if system:
                 body["system"] = system
             return url, headers, body

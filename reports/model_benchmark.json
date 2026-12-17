@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T17:27:53.469349+00:00",
+  "generated_at": "2026-12-17T17:44:40.541250+00:00",
   "elapsed_sec": 283.5,
   "task_ids": [
     "click-formatter-help-text-styler",
@@ -10,20 +10,28 @@
   ],
   "models": [
     {
-      "role": "eval_claude_fable51",
-      "vendor": "Anthropic",
-      "family": "Claude Fable 5.1",
-      "license_type": "Closed-weight Next-Gen API",
-      "provider": "anthropic",
-      "model": "claude-fable-5-1"
-    },
-    {
       "role": "eval_claude_opus55",
       "vendor": "Anthropic",
       "family": "Claude Opus 5.5",
       "license_type": "Closed-weight Flagship 5.5",
       "provider": "anthropic",
       "model": "claude-opus-5-5"
+    },
+    {
+      "role": "eval_claude_sonnet55",
+      "vendor": "Anthropic",
+      "family": "Claude Sonnet 5.5",
+      "license_type": "Closed-weight Frontier 5.5",
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5"
+    },
+    {
+      "role": "eval_claude_fable51",
+      "vendor": "Anthropic",
+      "family": "Claude Fable 5.1",
+      "license_type": "Closed-weight Next-Gen API",
+      "provider": "anthropic",
+      "model": "claude-fable-5-1"
     },
     {
       "role": "eval_claude_opus",
@@ -250,37 +258,49 @@
       "pass_rate_pct": 0.0,
       "mean_reward": 0.1714,
       "elapsed_sec": 8.1
+    },
+    "eval_claude_sonnet55": {
+      "role": "eval_claude_sonnet55",
+      "vendor": "Anthropic",
+      "family": "Claude Sonnet 5.5",
+      "license_type": "Closed-weight Frontier 5.5",
+      "model": "claude-sonnet-5-5",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "mean_reward": 1.0,
+      "elapsed_sec": 75.6
     }
   },
   "per_task_summary": {
     "click-formatter-help-text-styler": {
-      "models_passed": 6,
-      "models_total": 12,
-      "mean_reward": 0.75,
+      "models_passed": 7,
+      "models_total": 13,
+      "mean_reward": 0.7692,
       "cross_vendor_solvable": true
     },
     "click-type-custom-delimiter": {
-      "models_passed": 11,
-      "models_total": 12,
-      "mean_reward": 0.9167,
+      "models_passed": 12,
+      "models_total": 13,
+      "mean_reward": 0.9231,
       "cross_vendor_solvable": true
     },
     "click-exceptions-structured-error-output": {
-      "models_passed": 10,
-      "models_total": 12,
-      "mean_reward": 0.9048,
+      "models_passed": 11,
+      "models_total": 13,
+      "mean_reward": 0.9121,
       "cross_vendor_solvable": true
     },
     "click-shell-completion-max-items": {
-      "models_passed": 9,
-      "models_total": 12,
-      "mean_reward": 0.75,
+      "models_passed": 10,
+      "models_total": 13,
+      "mean_reward": 0.7692,
       "cross_vendor_solvable": true
     },
     "click-utils-truncated-echo": {
-      "models_passed": 8,
-      "models_total": 12,
-      "mean_reward": 0.6667,
+      "models_passed": 9,
+      "models_total": 13,
+      "mean_reward": 0.6923,
       "cross_vendor_solvable": true
     }
   },
@@ -429,6 +449,18 @@
         "harness_retries": 0,
         "elapsed_sec": 3.6,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.0 (f2p=4/8, p2p_failed=22)"
+      },
+      "eval_claude_sonnet55": {
+        "model": "claude-sonnet-5-5",
+        "family": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 16.0,
+        "reason": "PASS: independent solver (claude-sonnet-5-5) scored 1.0"
       }
     },
     "click-type-custom-delimiter": {
@@ -575,6 +607,18 @@
         "harness_retries": 2,
         "elapsed_sec": 0.2,
         "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/types.py"
+      },
+      "eval_claude_sonnet55": {
+        "model": "claude-sonnet-5-5",
+        "family": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 17.5,
+        "reason": "PASS: independent solver (claude-sonnet-5-5) scored 1.0"
       }
     },
     "click-exceptions-structured-error-output": {
@@ -721,6 +765,18 @@
         "harness_retries": 0,
         "elapsed_sec": 3.5,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.8571 (f2p=6/7, p2p_failed=0)"
+      },
+      "eval_claude_sonnet55": {
+        "model": "claude-sonnet-5-5",
+        "family": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 10.8,
+        "reason": "PASS: independent solver (claude-sonnet-5-5) scored 1.0"
       }
     },
     "click-shell-completion-max-items": {
@@ -867,6 +923,18 @@
         "harness_retries": 2,
         "elapsed_sec": 0.2,
         "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/shell_completion.py"
+      },
+      "eval_claude_sonnet55": {
+        "model": "claude-sonnet-5-5",
+        "family": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 14.3,
+        "reason": "PASS: independent solver (claude-sonnet-5-5) scored 1.0"
       }
     },
     "click-utils-truncated-echo": {
@@ -1013,6 +1081,18 @@
         "harness_retries": 1,
         "elapsed_sec": 0.6,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.0 (after 1 harness retries)"
+      },
+      "eval_claude_sonnet55": {
+        "model": "claude-sonnet-5-5",
+        "family": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 17.0,
+        "reason": "PASS: independent solver (claude-sonnet-5-5) scored 1.0"
       }
     }
   },

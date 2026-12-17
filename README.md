@@ -4,7 +4,7 @@
 
 > ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
-> I put the entire submission — all **5 spotless verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **12-model / 8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire submission — all **5 spotless verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **13-model / 8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -98,14 +98,15 @@ docker run --rm \
 | 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
 | 5 | `click-utils-truncated-echo` | `utils` | `output-truncation-helper` | `9` / `2434` (`2434`) | **9/12 (0.75)** | **PASS (1.0, 1/1)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.44`)** | `mid-band (2/3)` |
 
-### Cross-Vendor & Open-Weights Model Benchmark (12 Models · 8 Independent Vendors, 0-Key Cached Replay)
+### Cross-Vendor & Open-Weights Model Benchmark (13 Models · 8 Independent Vendors, 0-Key Cached Replay)
 
-Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **12 closed-weight and open-weights models spanning 8 independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
+Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **13 closed-weight and open-weights models spanning 8 independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
 
 | Model | Vendor | Type | `formatter` | `type` | `exceptions` | `shell` | `utils` | Pass Rate | Mean Reward |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| `Claude Fable 5.1` | Anthropic | Closed-weight Next-Gen API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
 | `Claude Opus 5.5` | Anthropic | Closed-weight Flagship 5.5 | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
+| `Claude Sonnet 5.5` | Anthropic | Closed-weight Frontier 5.5 | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
+| `Claude Fable 5.1` | Anthropic | Closed-weight Next-Gen API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
 | `Claude Opus 4.6` | Anthropic | Closed-weight Flagship API | `0.62` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.93` |
 | `Claude Sonnet 4.6` | Anthropic | Closed-weight Frontier API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
 | `Claude Haiku 4.5` | Anthropic | Closed-weight Fast API | `0.50` | **1.00** | `0.00` | `0.00` | `0.00` | **1/5 (20%)** | `0.30` |
@@ -117,7 +118,7 @@ Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.m
 | `GPT-OSS 120B` | OpenAI (AWS Bedrock) | Open-weights (Bedrock) | `0.38` | **1.00** | **1.00** | **1.00** | `0.00` | **3/5 (60%)** | `0.68` |
 | `Amazon Nova Pro` | Amazon (AWS Bedrock) | Closed-weight (Bedrock) | `0.00` | `0.00` | `0.86` | `0.00` | `0.00` | **0/5 (0%)** | `0.17` |
 
-> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` by multiple independent vendors — Google Gemini 3 Flash, DeepSeek V3.2, and Moonshot Kimi K2.5 all score `5/5`, Qwen3-Coder 480B and Mistral Devstral-2 123B score `4/5`), while simultaneously separating strong coding agents from weaker/mid-tier models (OpenAI GPT-OSS 120B, Amazon Nova Pro, and budget Flash-Lite `pass@3`).
+> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` across independent vendors — **Claude Opus 5.5**, **Claude Sonnet 5.5**, **Google Gemini 3 Flash**, **DeepSeek V3.2**, and **Moonshot Kimi K2.5** all score `5/5 (100%)`), while exposing real generational scaling and shared-family blind spots: inside Anthropic alone, **Haiku 4.5 (20%) → Opus 4.6 / Sonnet 4.6 / Fable 5.1 (80%, all hitting the exact same `splitlines(keepends=True)` bug on `formatter`) → Sonnet 5.5 & Opus 5.5 (100%)** — alongside clean tier separation against `GPT-OSS 120B (60%)` and `Amazon Nova Pro (0%)`.
 
 ### Solver Evidence per Selected Task (Full-Flash Verification)
 
@@ -134,7 +135,7 @@ Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.m
   - Instruction similarity: max **0.487**, mean **0.323**
 - **Difficulty Calibration (`pass@3` on `gemini-3.5-flash-lite`, `temp=0.4`):**
   - **2 `easy (3/3)`** (`click-type-custom-delimiter`, `click-shell-completion-max-items`), **2 `mid-band (2/3)`** (`click-exceptions-structured-error-output`, `click-utils-truncated-echo`), and **1 `hard (0/3)`** (`click-formatter-help-text-styler`).
-  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite yet **`1.0`** on Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
+  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
 - **Anti-Cheat Integrity & Embedded Trust Cards (`reports/integrity.json`):**
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
   - **\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on every selected task (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan; **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations).
@@ -213,7 +214,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ├── config.toml                 # Repo & pinned upstream commit, model roles, seed, gate thresholds (NO secrets)
 ├── pyproject.toml              # Package metadata & `factory` CLI entrypoint
 ├── factory/                    # Pipeline source + adapters/ (click_python, zod_typescript, jsoncpp_cpp)
-│                               # + benchmark.py (7-vendor eval & 1k-task cost model) + lab.py (Pyodide Live Lab)
+│                               # + benchmark.py (8-vendor eval & 1k-task cost model) + lab.py (Pyodide Live Lab)
 ├── docs/                       # GitHub Pages Explorer (docs/index.html) & Pyodide Live Lab (docs/lab/index.html)
 ├── tasks/                      # Generated Harbor 0.25.x task packages
 ├── candidates/                 # Raw generator proposals, instructions, patches & tests

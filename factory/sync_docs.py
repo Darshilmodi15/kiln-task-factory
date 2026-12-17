@@ -308,7 +308,7 @@ Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY 
 
 {multi_model_table}
 
-> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` by multiple independent vendors — Google Gemini 3 Flash, DeepSeek V3.2, and Moonshot Kimi K2.5 all score `5/5`, Qwen3-Coder 480B and Mistral Devstral-2 123B score `4/5`), while simultaneously separating strong coding agents from weaker/mid-tier models (OpenAI GPT-OSS 120B, Amazon Nova Pro, and budget Flash-Lite `pass@3`).
+> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` across independent vendors — **Claude Opus 5.5**, **Claude Sonnet 5.5**, **Google Gemini 3 Flash**, **DeepSeek V3.2**, and **Moonshot Kimi K2.5** all score `5/5 (100%)`), while exposing real generational scaling and shared-family blind spots: inside Anthropic alone, **Haiku 4.5 (20%) → Opus 4.6 / Sonnet 4.6 / Fable 5.1 (80%, all hitting the exact same `splitlines(keepends=True)` bug on `formatter`) → Sonnet 5.5 & Opus 5.5 (100%)** — alongside clean tier separation against `GPT-OSS 120B (60%)` and `Amazon Nova Pro (0%)`.
 
 ### Solver Evidence per Selected Task (Full-Flash Verification)
 
@@ -319,7 +319,7 @@ Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY 
   - Instruction similarity: max **{max_inst:.3f}**, mean **{mean_inst:.3f}**
 - **Difficulty Calibration (`pass@3` on `{m['generator_model']}`, `temp=0.4`):**
   - **{ds['easy_count']} `easy (3/3)`** ({easy_list}), **{ds['mid_count']} `mid-band (2/3)`** ({mid_list}), and **{ds['hard_count']} `hard (0/3)`** ({hard_list}).
-  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite yet **`1.0`** on Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
+  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
 - **Anti-Cheat Integrity & Embedded Trust Cards (`reports/integrity.json`):**
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
   - **\\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on every selected task (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan; **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations).
@@ -388,7 +388,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ├── config.toml                 # Repo & pinned upstream commit, model roles, seed, gate thresholds (NO secrets)
 ├── pyproject.toml              # Package metadata & `factory` CLI entrypoint
 ├── factory/                    # Pipeline source + adapters/ (click_python, zod_typescript, jsoncpp_cpp)
-│                               # + benchmark.py (7-vendor eval & 1k-task cost model) + lab.py (Pyodide Live Lab)
+│                               # + benchmark.py ({n_vendors}-vendor eval & 1k-task cost model) + lab.py (Pyodide Live Lab)
 ├── docs/                       # GitHub Pages Explorer (docs/index.html) & Pyodide Live Lab (docs/lab/index.html)
 ├── tasks/                      # Generated Harbor 0.25.x task packages
 ├── candidates/                 # Raw generator proposals, instructions, patches & tests
@@ -465,7 +465,7 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 |---|---|---|---|
 | `generator` | Google Gemini API | `{m['generator_model']}` | Wave 1 & 2 feature proposal, synthesis, automated repair/polish/de-spec, and `pass@3` difficulty probe |
 | `wave3_generator` | AWS Bedrock Mantle | `qwen.qwen3-coder-480b-a35b-instruct` | Wave 3 anti-noop synthesis (`click-formatter-help-text-styler`, `click-exceptions-structured-error-output`) |
-| `eval_claude` | Anthropic Messages API | `claude-sonnet-4-6` | Wave 3 anti-noop synthesis (`click-utils-truncated-echo`) |
+| `eval_claude_*` | Anthropic Messages API | `claude-haiku-4.5`, `sonnet-4.6`, `opus-4.6`, `fable-5-1`, `sonnet-5-5`, `opus-5-5` | Wave 3 synthesis (`click-utils-truncated-echo`) & 4-generation Anthropic scaling curve (20% → 80% → 100%) |
 | `solver` / `despec_solver` | Google Gemini API | `{m['solver_model']}` | Full-Flash independent spec-sufficiency verification across **all 5/5 selected tasks** (`temperature=0.0`, `thinkingBudget=1024`) |
 | `eval_deepseek` | AWS Bedrock Mantle | `deepseek.v3.2` | Cross-vendor open-weights evaluation benchmark |
 | `eval_kimi` | AWS Bedrock Mantle | `moonshotai.kimi-k2.5` | Cross-vendor open-weights evaluation benchmark |

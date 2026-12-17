@@ -55,18 +55,26 @@ max_output_tokens = 12000
 reasoning_effort = "low"
 
 # Cross-vendor frontier & open-weights evaluation roles (Anthropic API + LLMsRelay + Amazon Bedrock Mantle).
-[llm.roles.eval_claude_fable51]
-provider = "anthropic"
-base_url = "https://api.llmsrelay.com/v1"
-model = "claude-fable-5-1"
-api_key_env = "LLMSRELAY_API_KEY"
-temperature = 0.0
-max_output_tokens = 8192
-
 [llm.roles.eval_claude_opus55]
 provider = "anthropic"
 base_url = "https://api.llmsrelay.com/v1"
 model = "claude-opus-5-5"
+api_key_env = "LLMSRELAY_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_claude_sonnet55]
+provider = "anthropic"
+base_url = "https://api.llmsrelay.com/v1"
+model = "claude-sonnet-5-5"
+api_key_env = "LLMSRELAY_API_KEY"
+temperature = -1.0
+max_output_tokens = 8192
+
+[llm.roles.eval_claude_fable51]
+provider = "anthropic"
+base_url = "https://api.llmsrelay.com/v1"
+model = "claude-fable-5-1"
 api_key_env = "LLMSRELAY_API_KEY"
 temperature = 0.0
 max_output_tokens = 8192
@@ -101,6 +109,15 @@ provider = "anthropic"
 base_url = "https://api.llmsrelay.com"
 model = "claude-sonnet-4-6"
 api_key_env = "LLMSRELAY_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
+# Felo API Platform GPT-6.3 Astra (uses FELO_API_KEY from .env).
+[llm.roles.felo_gpt]
+provider = "openai_compat"
+base_url = "https://openapi.felo.ai/api/v1"
+model = "gpt-6.3-astra"
+api_key_env = "FELO_API_KEY"
 temperature = 0.0
 max_output_tokens = 8192
 
