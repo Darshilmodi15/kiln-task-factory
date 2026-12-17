@@ -81,10 +81,12 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 | 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
 | 5 | `click-utils-truncated-echo` | `utils` | `output-truncation-helper` | `9` / `2434` (`2434`) | **9/12 (0.75)** | **PASS (1.0, 1/1)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.44`)** | `mid-band (2/3)` |
 
-### 4.3 Cross-Vendor & Open-Weights Benchmark (10 Models · 8 Independent Vendors)
+### 4.3 Cross-Vendor & Open-Weights Benchmark (12 Models · 8 Independent Vendors)
 
 | Model | Vendor | Type | `formatter` | `type` | `exceptions` | `shell` | `utils` | Pass Rate | Mean Reward |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Claude Fable 5.1` | Anthropic | Closed-weight Next-Gen API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
+| `Claude Opus 5.5` | Anthropic | Closed-weight Flagship 5.5 | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
 | `Claude Opus 4.6` | Anthropic | Closed-weight Flagship API | `0.62` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.93` |
 | `Claude Sonnet 4.6` | Anthropic | Closed-weight Frontier API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
 | `Claude Haiku 4.5` | Anthropic | Closed-weight Fast API | `0.50` | **1.00** | `0.00` | `0.00` | `0.00` | **1/5 (20%)** | `0.30` |

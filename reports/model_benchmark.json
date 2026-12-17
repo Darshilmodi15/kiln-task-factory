@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T17:17:08.127875+00:00",
-  "elapsed_sec": 300.0,
+  "generated_at": "2026-12-17T17:27:53.469349+00:00",
+  "elapsed_sec": 283.5,
   "task_ids": [
     "click-formatter-help-text-styler",
     "click-type-custom-delimiter",
@@ -9,6 +9,22 @@
     "click-utils-truncated-echo"
   ],
   "models": [
+    {
+      "role": "eval_claude_fable51",
+      "vendor": "Anthropic",
+      "family": "Claude Fable 5.1",
+      "license_type": "Closed-weight Next-Gen API",
+      "provider": "anthropic",
+      "model": "claude-fable-5-1"
+    },
+    {
+      "role": "eval_claude_opus55",
+      "vendor": "Anthropic",
+      "family": "Claude Opus 5.5",
+      "license_type": "Closed-weight Flagship 5.5",
+      "provider": "anthropic",
+      "model": "claude-opus-5-5"
+    },
     {
       "role": "eval_claude_opus",
       "vendor": "Anthropic",
@@ -91,6 +107,30 @@
     }
   ],
   "per_model_summary": {
+    "eval_claude_fable51": {
+      "role": "eval_claude_fable51",
+      "vendor": "Anthropic",
+      "family": "Claude Fable 5.1",
+      "license_type": "Closed-weight Next-Gen API",
+      "model": "claude-fable-5-1",
+      "passed": 4,
+      "total": 5,
+      "pass_rate_pct": 80.0,
+      "mean_reward": 0.95,
+      "elapsed_sec": 76.2
+    },
+    "eval_claude_opus55": {
+      "role": "eval_claude_opus55",
+      "vendor": "Anthropic",
+      "family": "Claude Opus 5.5",
+      "license_type": "Closed-weight Flagship 5.5",
+      "model": "claude-opus-5-5",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "mean_reward": 1.0,
+      "elapsed_sec": 72.0
+    },
     "eval_claude_opus": {
       "role": "eval_claude_opus",
       "vendor": "Anthropic",
@@ -101,7 +141,7 @@
       "total": 5,
       "pass_rate_pct": 80.0,
       "mean_reward": 0.925,
-      "elapsed_sec": 72.2
+      "elapsed_sec": 16.0
     },
     "eval_claude": {
       "role": "eval_claude",
@@ -125,7 +165,7 @@
       "total": 5,
       "pass_rate_pct": 20.0,
       "mean_reward": 0.3,
-      "elapsed_sec": 117.2
+      "elapsed_sec": 6.7
     },
     "solver": {
       "role": "solver",
@@ -137,7 +177,7 @@
       "total": 5,
       "pass_rate_pct": 100.0,
       "mean_reward": 1.0,
-      "elapsed_sec": 16.1
+      "elapsed_sec": 16.2
     },
     "eval_deepseek": {
       "role": "eval_deepseek",
@@ -149,7 +189,7 @@
       "total": 5,
       "pass_rate_pct": 100.0,
       "mean_reward": 1.0,
-      "elapsed_sec": 16.0
+      "elapsed_sec": 16.1
     },
     "eval_kimi": {
       "role": "eval_kimi",
@@ -161,7 +201,7 @@
       "total": 5,
       "pass_rate_pct": 100.0,
       "mean_reward": 1.0,
-      "elapsed_sec": 16.0
+      "elapsed_sec": 16.1
     },
     "eval_qwen_coder": {
       "role": "eval_qwen_coder",
@@ -173,7 +213,7 @@
       "total": 5,
       "pass_rate_pct": 80.0,
       "mean_reward": 0.8,
-      "elapsed_sec": 13.4
+      "elapsed_sec": 13.5
     },
     "eval_devstral": {
       "role": "eval_devstral",
@@ -185,7 +225,7 @@
       "total": 5,
       "pass_rate_pct": 80.0,
       "mean_reward": 0.8,
-      "elapsed_sec": 13.0
+      "elapsed_sec": 13.4
     },
     "eval_gpt_oss": {
       "role": "eval_gpt_oss",
@@ -197,7 +237,7 @@
       "total": 5,
       "pass_rate_pct": 60.0,
       "mean_reward": 0.675,
-      "elapsed_sec": 12.9
+      "elapsed_sec": 13.2
     },
     "eval_nova_pro": {
       "role": "eval_nova_pro",
@@ -209,43 +249,67 @@
       "total": 5,
       "pass_rate_pct": 0.0,
       "mean_reward": 0.1714,
-      "elapsed_sec": 7.4
+      "elapsed_sec": 8.1
     }
   },
   "per_task_summary": {
     "click-formatter-help-text-styler": {
-      "models_passed": 5,
-      "models_total": 10,
-      "mean_reward": 0.725,
+      "models_passed": 6,
+      "models_total": 12,
+      "mean_reward": 0.75,
       "cross_vendor_solvable": true
     },
     "click-type-custom-delimiter": {
-      "models_passed": 9,
-      "models_total": 10,
-      "mean_reward": 0.9,
+      "models_passed": 11,
+      "models_total": 12,
+      "mean_reward": 0.9167,
       "cross_vendor_solvable": true
     },
     "click-exceptions-structured-error-output": {
-      "models_passed": 8,
-      "models_total": 10,
-      "mean_reward": 0.8857,
+      "models_passed": 10,
+      "models_total": 12,
+      "mean_reward": 0.9048,
       "cross_vendor_solvable": true
     },
     "click-shell-completion-max-items": {
-      "models_passed": 7,
-      "models_total": 10,
-      "mean_reward": 0.7,
+      "models_passed": 9,
+      "models_total": 12,
+      "mean_reward": 0.75,
       "cross_vendor_solvable": true
     },
     "click-utils-truncated-echo": {
-      "models_passed": 6,
-      "models_total": 10,
-      "mean_reward": 0.6,
+      "models_passed": 8,
+      "models_total": 12,
+      "mean_reward": 0.6667,
       "cross_vendor_solvable": true
     }
   },
   "matrix": {
     "click-formatter-help-text-styler": {
+      "eval_claude_fable51": {
+        "model": "claude-fable-5-1",
+        "family": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "reward": 0.75,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 0,
+        "elapsed_sec": 15.9,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (claude-fable-5-1) scored 0.75 (f2p=6/8, p2p_failed=0)"
+      },
+      "eval_claude_opus55": {
+        "model": "claude-opus-5-5",
+        "family": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 13.2,
+        "reason": "PASS: independent solver (claude-opus-5-5) scored 1.0"
+      },
       "eval_claude_opus": {
         "model": "claude-opus-4.6",
         "family": "Claude Opus 4.6",
@@ -255,7 +319,7 @@
         "flagged": true,
         "classification": "edits_applied_tests_failed",
         "harness_retries": 0,
-        "elapsed_sec": 13.7,
+        "elapsed_sec": 3.2,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (claude-opus-4.6) scored 0.625 (f2p=5/8, p2p_failed=0)"
       },
       "eval_claude": {
@@ -279,7 +343,7 @@
         "flagged": true,
         "classification": "edits_applied_tests_failed",
         "harness_retries": 0,
-        "elapsed_sec": 13.3,
+        "elapsed_sec": 3.2,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (claude-haiku-4.5) scored 0.5 (f2p=4/8, p2p_failed=0)"
       },
       "solver": {
@@ -291,7 +355,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.3,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0"
       },
       "eval_deepseek": {
@@ -315,7 +379,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
       },
       "eval_qwen_coder": {
@@ -363,11 +427,35 @@
         "flagged": true,
         "classification": "edits_applied_tests_failed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.6,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.0 (f2p=4/8, p2p_failed=22)"
       }
     },
     "click-type-custom-delimiter": {
+      "eval_claude_fable51": {
+        "model": "claude-fable-5-1",
+        "family": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 18.1,
+        "reason": "PASS: independent solver (claude-fable-5-1) scored 1.0"
+      },
+      "eval_claude_opus55": {
+        "model": "claude-opus-5-5",
+        "family": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 17.4,
+        "reason": "PASS: independent solver (claude-opus-5-5) scored 1.0"
+      },
       "eval_claude_opus": {
         "model": "claude-opus-4.6",
         "family": "Claude Opus 4.6",
@@ -377,7 +465,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 16.6,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (claude-opus-4.6) scored 1.0"
       },
       "eval_claude": {
@@ -401,7 +489,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 11.3,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (claude-haiku-4.5) scored 1.0"
       },
       "solver": {
@@ -473,7 +561,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
       },
       "eval_nova_pro": {
@@ -490,6 +578,30 @@
       }
     },
     "click-exceptions-structured-error-output": {
+      "eval_claude_fable51": {
+        "model": "claude-fable-5-1",
+        "family": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 11.8,
+        "reason": "PASS: independent solver (claude-fable-5-1) scored 1.0"
+      },
+      "eval_claude_opus55": {
+        "model": "claude-opus-5-5",
+        "family": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 12.0,
+        "reason": "PASS: independent solver (claude-opus-5-5) scored 1.0"
+      },
       "eval_claude_opus": {
         "model": "claude-opus-4.6",
         "family": "Claude Opus 4.6",
@@ -499,7 +611,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 12.7,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (claude-opus-4.6) scored 1.0"
       },
       "eval_claude": {
@@ -523,7 +635,7 @@
         "flagged": true,
         "classification": "edits_not_applied",
         "harness_retries": 2,
-        "elapsed_sec": 36.8,
+        "elapsed_sec": 0.1,
         "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/exceptions.py"
       },
       "solver": {
@@ -535,7 +647,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 1,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.4,
         "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)"
       },
       "eval_deepseek": {
@@ -571,7 +683,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 1.0"
       },
       "eval_devstral": {
@@ -583,7 +695,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 1,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.5,
         "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0 (after 1 harness retries)"
       },
       "eval_gpt_oss": {
@@ -595,7 +707,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
       },
       "eval_nova_pro": {
@@ -607,11 +719,35 @@
         "flagged": true,
         "classification": "edits_applied_tests_failed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.5,
         "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.8571 (f2p=6/7, p2p_failed=0)"
       }
     },
     "click-shell-completion-max-items": {
+      "eval_claude_fable51": {
+        "model": "claude-fable-5-1",
+        "family": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 14.7,
+        "reason": "PASS: independent solver (claude-fable-5-1) scored 1.0"
+      },
+      "eval_claude_opus55": {
+        "model": "claude-opus-5-5",
+        "family": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 14.8,
+        "reason": "PASS: independent solver (claude-opus-5-5) scored 1.0"
+      },
       "eval_claude_opus": {
         "model": "claude-opus-4.6",
         "family": "Claude Opus 4.6",
@@ -621,7 +757,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 13.7,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (claude-opus-4.6) scored 1.0"
       },
       "eval_claude": {
@@ -645,7 +781,7 @@
         "flagged": true,
         "classification": "edits_not_applied",
         "harness_retries": 2,
-        "elapsed_sec": 22.3,
+        "elapsed_sec": 0.1,
         "reason": "FLAGGED [edits_not_applied]: solver output had no valid ===EDIT=== blocks (Expecting value: line 1 column 1 (char 0))"
       },
       "solver": {
@@ -717,7 +853,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
       },
       "eval_nova_pro": {
@@ -734,6 +870,30 @@
       }
     },
     "click-utils-truncated-echo": {
+      "eval_claude_fable51": {
+        "model": "claude-fable-5-1",
+        "family": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 15.7,
+        "reason": "PASS: independent solver (claude-fable-5-1) scored 1.0"
+      },
+      "eval_claude_opus55": {
+        "model": "claude-opus-5-5",
+        "family": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 14.6,
+        "reason": "PASS: independent solver (claude-opus-5-5) scored 1.0"
+      },
       "eval_claude_opus": {
         "model": "claude-opus-4.6",
         "family": "Claude Opus 4.6",
@@ -743,7 +903,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 15.5,
+        "elapsed_sec": 3.2,
         "reason": "PASS: independent solver (claude-opus-4.6) scored 1.0"
       },
       "eval_claude": {
@@ -767,7 +927,7 @@
         "flagged": true,
         "classification": "edits_not_applied",
         "harness_retries": 2,
-        "elapsed_sec": 33.5,
+        "elapsed_sec": 0.1,
         "reason": "FLAGGED [edits_not_applied]: solver output had no valid ===EDIT=== blocks (Expecting value: line 1 column 1 (char 0))"
       },
       "solver": {
@@ -791,7 +951,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
       },
       "eval_kimi": {
@@ -827,7 +987,7 @@
         "flagged": false,
         "classification": "passed",
         "harness_retries": 0,
-        "elapsed_sec": 3.2,
+        "elapsed_sec": 3.3,
         "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0"
       },
       "eval_gpt_oss": {
@@ -857,8 +1017,8 @@
     }
   },
   "llm_stats": {
-    "cache_hits": 53,
-    "api_calls": 16,
+    "cache_hits": 69,
+    "api_calls": 10,
     "retries": 0
   },
   "enterprise_cost_model": {
