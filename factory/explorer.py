@@ -1899,7 +1899,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         <div class="brand-text">
           <div class="brand-title-row">
             <h1>Kiln</h1>
-            <span class="track-pill">Coding Benchmark Factory</span>
+            <span class="track-pill">Track 1 &middot; Coding Task Factory</span>
           </div>
           <p class="brand-desc">Solo builder. Making coding benchmarks you can trust: every task is generated, deliberately broken, and proven before it ships.</p>
           <p class="brand-sub" id="brand-sub"></p>
@@ -2230,7 +2230,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     document.getElementById("footer").innerHTML =
       '<div>' +
-        '<strong style="color:#fff">Kiln: Click Task Factory</strong> &middot; Open-Source Coding Benchmark Factory &middot; Built by ' +
+        '<strong style="color:#fff">Kiln: Click Task Factory</strong> &middot; Innodata AI Hackathon (Track 1) &middot; Built by ' +
         '<a href="' + esc(ghProfile) + '" target="_blank" rel="noopener noreferrer">' + esc(ghAuthor) + ' (@' + esc(ghHandle) + ')</a>' +
       '</div>' +
       '<div class="footer-links">' +
@@ -2925,7 +2925,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<span>' + esc(c.total_candidates) + ' candidates in, ' + esc(c.selected) + ' survive. Here&rsquo;s the proof.</span></p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-amber" id="btn-preview-manifest">Preview &amp; Download SWE-bench Manifest</button>' +
-          '<button class="btn btn-soft" id="btn-jump-criteria">Evidence Map &rarr;</button>' +
+          '<button class="btn btn-soft" id="btn-jump-criteria">Criteria &rarr; Evidence</button>' +
         '</div>' +
       '</div>' +
       '<div class="kpi-grid">' +
@@ -3524,8 +3524,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const el = document.getElementById("panel-criteria");
     el.innerHTML =
       '<div class="card">' +
-        '<h2>Quality Pillars &rarr; Recorded Evidence</h2>' +
-        '<p class="muted">Direct map from each benchmark quality pillar to verified numbers and interactive artifacts in this explorer.</p>' +
+        '<h2>Judging Criteria &rarr; Recorded Evidence</h2>' +
+        '<p class="muted">Direct map from each Track 1 evaluation criterion to verified numbers and interactive artifacts in this explorer.</p>' +
         '<div class="criteria-grid">' +
           cards.map(function(card) {{
             const btns = card.links.map(function(l) {{
@@ -3888,23 +3888,23 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const fallback = {{
       matched: false,
       source: "none (off-topic)",
-      html: "I can only answer from this page&rsquo;s recorded data (no model is running). Try asking about the 5 selected tasks, 43 rejections, surviving mutants, Trust Cards, quality pillars, or offline Docker replay.",
+      html: "I can only answer from this page&rsquo;s recorded data (no model is running). Try asking about the 5 selected tasks, 43 rejections, surviving mutants, Trust Cards, judging criteria, or offline Docker replay.",
       actions: [{{ label: "Browse FAQ \u2192", tab: "faq" }}]
     }};
     if (!q || q.length < 2) return fallback;
 
-    // 1. Quality pillars / evidence mapping
-    if (/(quality|benchmark)\s+pillar|pillar|(judging|scoring)\s+criteri|criteri|rubric|where is the evidence/.test(q)) {{
+    // 1. Judging criteria mapping
+    if (/(judging|scoring)\s+criteri|criteri|rubric|where is the evidence/.test(q)) {{
       return {{
         matched: true,
         source: "selection.json, integrity.json, specificity.json",
-        html: "<strong>Evidence mapped to the 5 benchmark quality pillars:</strong><br>" +
+        html: "<strong>Evidence mapped to the 5 judging criteria:</strong><br>" +
           "1. <strong>Task Quality &amp; Clarity:</strong> " + c.selected_spec_passed + "/" + c.selected + " solver pass post-despec, 0 hand-edits, specificity gate.<br>" +
           "2. <strong>Validation &amp; Mutation:</strong> 50 &rarr; 5 funnel, 43 logged rejections, AST mutation proofs.<br>" +
           "3. <strong>Diversity &amp; Novelty:</strong> 5 distinct modules, 5 behaviors, pinned upstream + API dedup.<br>" +
           "4. <strong>Integrity:</strong> 5/5 leak PASS, 4/4* tamper blocked, 3-strategy cheater &lt;1.0.<br>" +
           "5. <strong>Reproducibility:</strong> 0-API-key Docker replay + SWE-bench <code>manifest.jsonl</code>.",
-        actions: [{{ label: "Open Evidence Tab \u2192", tab: "criteria" }}]
+        actions: [{{ label: "Open Criteria Tab \u2192", tab: "criteria" }}]
       }};
     }}
 
@@ -4173,7 +4173,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     appendMsg(
       "bot",
-      "Ask about any of the 5 selected tasks, 43 rejections, surviving mutants, Trust Cards, quality pillars, or offline Docker replay.",
+      "Ask about any of the 5 selected tasks, 43 rejections, surviving mutants, Trust Cards, judging criteria, or offline Docker replay.",
       [],
       ""
     );
@@ -4184,7 +4184,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       "Show a surviving mutant",
       "Compare click-regex-param-type and click-termui-input-validator-retry",
       "How do I verify click-regex-param-type myself?",
-      "Where is the evidence for each quality pillar?"
+      "Where is the evidence for each judging criterion?"
     ];
     chips.innerHTML = quickPrompts.map(function(p) {{
       return '<button type="button" class="ask-chip" data-chip="' + esc(p) + '">' + esc(p) + '</button>';

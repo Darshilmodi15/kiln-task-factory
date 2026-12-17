@@ -12,13 +12,13 @@ name = "pallets/click"
 url = "https://github.com/pallets/click.git"
 tag = "8.5.1"
 commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
-# Pinned upstream commit (ahead of 8.5.1) used by the novelty gate so clean clones never drift.
+# Pinned upstream commit (ahead of 8.5.1) used by the novelty gate so judge clones never drift.
 upstream_commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
 local_path = "click"
 
 [llm]
 # live    = use cache when available, call the API on a miss and save the answer
-# replay  = cache only, never touch the network (offline verification; no key needed)
+# replay  = cache only, never touch the network (what judges use; no key needed)
 # refresh = always call the API and overwrite the cache
 # Override with the FACTORY_LLM_MODE environment variable.
 mode = "live"

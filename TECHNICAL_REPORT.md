@@ -1,9 +1,9 @@
 # Kiln: Click Task Factory — Technical Report
 
-**Project:** Kiln — Validation-First Coding Task Factory (Personal Open-Source Project)  
+**Track:** Innodata AI Hackathon — Track 1 (Coding Task Factory)  
 **Target Repository:** `pallets/click` (BSD-3-Clause)  
 **Pinned Base Release:** `8.5.1` (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, verified programmatically via `git describe --tags --exact-match`)  
-**Pinned Upstream Novelty Commit:** `08b803cf32ceb2ae6a772c62d5da42757a897d44` (ahead of `8.5.1`; pinned in `config.toml` so clean clones never drift)  
+**Pinned Upstream Novelty Commit:** `08b803cf32ceb2ae6a772c62d5da42757a897d44` (ahead of `8.5.1`; pinned in `config.toml` so judge clones never drift)  
 **Harbor Version:** `0.25.0`  
 **Manual Edits to Generated Tasks:** **0** — every task, patch, test suite, and instruction repair was produced automatically by the pipeline.
 
@@ -40,7 +40,7 @@
 
 Every packaged candidate passes through six sequential gates (`factory/gates.py`):
 
-1. **`nop_oracle` (`factory/harbor.py`):** Exact official Harbor `nop` (must score `0.0`) and `oracle` (must score `1.0`) commands with `--no-delete -y`. Verifier uses `environment_mode = "shared"`, resets Click's `tests/` (`git checkout <base_commit> -- tests`) before running, and grades via the Harbor regression-gated reward formula (`grade.py`: any `pass_to_pass` failure → `0.0`; else passing share of `fail_to_pass`; crash → null).
+1. **`nop_oracle` (`factory/harbor.py`):** Exact official Harbor `nop` (must score `0.0`) and `oracle` (must score `1.0`) commands with `--no-delete -y`. Verifier uses `environment_mode = "shared"`, resets Click's `tests/` (`git checkout <base_commit> -- tests`) before running, and grades via the exact Innodata Track 1 formula (`grade.py`: any `pass_to_pass` failure → `0.0`; else passing share of `fail_to_pass`; crash → null).
 2. **`flake`:** 3 consecutive `nop` and 3 consecutive `oracle` trials requiring identical rewards `[0.0, 0.0, 0.0]` and `[1.0, 1.0, 1.0]`.
 3. **`mutation` (`factory/mutation.py`):** Parses unified diff hunks of `solution/reference.patch` to locate exact added/modified line numbers in `src/click/*.py`, then generates deterministic AST mutants **strictly on patched lines** across 13 operators (`invert_if`, `flip_ifexp`, `flip_compare`, `flip_boolop`, `flip_unary`, `flip_bool`, `return_none`, `flip_arith`, `nudge_int`, `mutate_str`, `drop_raise`, `drop_stmt`, `flip_loop`), skipping docstrings and type annotations. Hard requirement: **`total_mutants >= 8`** and **`mutation_score >= 0.70`**.
 4. **`novelty` (`factory/novelty.py`):**
@@ -140,7 +140,7 @@ Cloned the committed repository into an empty temporary directory (confirmed no 
   - Result: identical counts (`50→20→7→5`, `selected_spec_passed=4`), identical 5 selected tasks, identical 43 rejections, identical similarity matrices
 - **Offline Unit Tests:** **33 automated tests** in `tests_factory/` (`32 passed, 1 Node.js-only skipped` inside Docker; all `33 passed` on host with Node.js — covering integrity/Trust Cards, instruction leak + lint + specificity gates, 3-strategy cheater + 4/4 tamper verification, SWE-bench manifest schema, 20-question Ask Kiln check, cross-doc stale-figure/consistency checks, explorer HTML/JSON validation, and localhost-only allowlist security tests).
 - **Interactive Results Explorer & Local Dashboard:**
-  - **Static Explorer (`docs/index.html`, built by `factory/explorer.py`):** Single self-contained offline HTML file (~1 MB with embedded Kiln logo, navy & amber theme) generated automatically from `reports/` and `tasks/`. This explorer makes no network requests; the Live Lab (`docs/lab/index.html`, built by `factory/lab.py`) downloads the Python runtime on demand. Covers **8 tabs** (Overview, Tasks, Rejections, Quality & Proofs, Evidence, Reproduce, Report, FAQ) plus an in-browser SWE-bench Manifest preview modal (`.jsonl`, `.json`, `.txt`), offline Ask Kiln Q&A assistant, and contextual info popovers.
+  - **Static Explorer (`docs/index.html`, built by `factory/explorer.py`):** Single self-contained offline HTML file (~1 MB with embedded Kiln logo, navy & amber theme) generated automatically from `reports/` and `tasks/`. This explorer makes no network requests; the Live Lab (`docs/lab/index.html`, built by `factory/lab.py`) downloads the Python runtime on demand. Covers **8 tabs** (Overview, Tasks, Rejections, Quality & Proofs, Criteria, Reproduce, Report, FAQ) plus an in-browser SWE-bench Manifest preview modal (`.jsonl`, `.json`, `.txt`), offline Ask Kiln Q&A assistant, and contextual info popovers.
   - **Localhost Live Runner (`factory serve`, implemented in `factory/server.py`):** Stdlib `ThreadingHTTPServer` bound strictly to `127.0.0.1`, exposing Server-Sent Events (`/api/run`) restricted to a fixed allowlist (`nop`/`oracle` on the 5 selected tasks, `--quick` replay, and `pytest tests_factory`) with `shell=False`.
 
 ---

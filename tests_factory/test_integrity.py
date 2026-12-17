@@ -190,7 +190,7 @@ def test_ask_kiln_20_tricky_and_offtopic_questions() -> None:
     assert "Answers come from the recorded data on this page. No model is running." in html
     assert "lower is safer" in html
     assert "Download SWE-bench Manifest" in html
-    assert "Quality Pillars" in html
+    assert "Judging Criteria" in html
 
     data_m = re.search(r'<script id="explorer-data" type="application/json">(.*?)</script>', html, flags=re.S)
     script_m = re.search(r"<script>(.*?)</script>", html, flags=re.S)
@@ -233,7 +233,7 @@ const grounded = [
   "Show a surviving mutant",
   "Compare click-regex-param-type and click-termui-input-validator-retry",
   "How do I verify click-regex-param-type myself?",
-  "Where is the evidence for each quality pillar?",
+  "Where is the evidence for each judging criterion?",
   "Would this work on zod or jsoncpp?",
   "What does one task cost and what is the yield?",
   "How does tamper protection work?",

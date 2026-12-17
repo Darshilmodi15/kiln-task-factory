@@ -14,7 +14,7 @@ module = "utils"
 behavior_type = "new-helper-function"
 difficulty = "trivial"
 tags = ["utils", "new-helper-function", "smoke"]
-source = "hand-written smoke test (not a benchmark task)"
+source = "hand-written smoke test (not a submission task)"
 generator = "click-task-factory"
 
 [verifier]

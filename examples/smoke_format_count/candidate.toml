@@ -4,4 +4,4 @@ module = "utils"
 behavior_type = "new-helper-function"
 tags = ["smoke"]
 difficulty = "trivial"
-source = "hand-written smoke test (not a benchmark task)"
+source = "hand-written smoke test (not a submission task)"
