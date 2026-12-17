@@ -1,0 +1,72 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..a88f097 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import collections.abc as cabc
++import typing as t
+ from contextlib import contextmanager
+ from gettext import gettext as _
+ 
+@@ -129,6 +130,7 @@ class HelpFormatter:
+         indent_increment: int = 2,
+         width: int | None = None,
+         max_width: int | None = None,
++        styles: dict[str, t.Callable[[str], str]] | None = None,
+     ) -> None:
+         self.indent_increment = indent_increment
+         if max_width is None:
+@@ -142,6 +144,7 @@ class HelpFormatter:
+         self.width = width
+         self.current_indent = 0
+         self.buffer = []
++        self.styles = styles or {}
+ 
+     def write(self, string: str) -> None:
+         """Writes a unicode string into the internal buffer."""
+@@ -298,6 +301,43 @@ class HelpFormatter:
+         """Returns the buffer contents."""
+         return "".join(self.buffer)
+ 
++    def write_styled_text(self, text: str, style: str) -> None:
++        """Writes styled text into the buffer.
++
++        :param text: the text to style and write
++        :param style: the name of the style to apply
++        """
++        if not text:
++            return
++            
++        # Apply styling if available
++        if style in self.styles:
++            style_func = self.styles[style]
++            # Apply styling to each line separately to preserve line structure
++            lines = text.splitlines()
++            styled_lines = [style_func(line) for line in lines]
++            styled_text = "\n".join(styled_lines)
++        else:
++            # No styling applied
++            styled_text = text
++            
++        # Apply current indentation to each line
++        indent = " " * self.current_indent
++        if "\n" not in styled_text:
++            # Single line case
++            self.buffer.append(indent + styled_text)
++        else:
++            # Multi-line case
++            lines = styled_text.splitlines()
++            if styled_text.endswith("\n"):
++                lines.append("")  # Preserve trailing newline
++            for i, line in enumerate(lines):
++                if line or (i < len(lines) - 1):  # Write non-empty lines or empty lines that aren't the last
++                    self.buffer.append(indent + line if line else line)
++                # Add newline except for the last line
++                if i < len(lines) - 1:
++                    self.buffer.append("\n")
++
+ 
+ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:
+     """Given a list of option strings this joins them in the most appropriate

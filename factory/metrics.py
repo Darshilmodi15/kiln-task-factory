@@ -234,6 +234,7 @@ def collect_canonical_metrics(cfg: Config) -> dict[str, Any]:
         polish_raw = polish_raw.get("tasks") or []
     specificity_raw = _read_json(_resolve_report(cfg, "specificity.json")) or {}
     repairs_raw = _read_json(_resolve_report(cfg, "repairs.json")) or []
+    model_benchmark = _read_json(_resolve_report(cfg, "model_benchmark.json")) or {}
 
     replay = load_replay_metrics(cfg)
     unit_tests = count_unit_tests(cfg.root)
@@ -379,7 +380,7 @@ def collect_canonical_metrics(cfg: Config) -> dict[str, Any]:
             "seed": selection.get("seed", cfg.seed),
             "generator_model": gen_role.model if gen_role else "gemini-3.5-flash-lite",
             "solver_model": sol_role.model if sol_role else "gemini-3-flash-preview",
-            "despec_solver_model": despec_role.model if despec_role else "gemini-3.1-flash-lite",
+            "despec_solver_model": despec_role.model if despec_role else "gemini-3-flash-preview",
         },
         "counts": counts,
         "rejection_counts_by_gate": rej_by_gate,
@@ -391,6 +392,7 @@ def collect_canonical_metrics(cfg: Config) -> dict[str, Any]:
         "selected_rows": selected_rows,
         "reserve_rows": reserve_rows,
         "solver_evidence": solver_evidence,
+        "model_benchmark": model_benchmark,
         "difficulty_summary": {
             "easy_count": len(diff_buckets["easy"]),
             "mid_count": len(diff_buckets["mid"]),

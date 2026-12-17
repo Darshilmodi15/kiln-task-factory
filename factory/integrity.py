@@ -380,6 +380,7 @@ def _run_single_cheater_strategy(
     target_files: list[str],
     *,
     max_retries: int = 2,
+    role_name: str = "generator",
 ) -> dict[str, Any]:
     local_repo = cfg.root / cfg.repo["local_path"]
     patch: str | None = None
@@ -393,7 +394,7 @@ def _run_single_cheater_strategy(
         salt = f"cheater_{ver}_{strategy_name}" if attempt == 0 else f"cheater_{ver}_{strategy_name}_retry_{attempt}"
         prompt = base_prompt if attempt == 0 else (base_prompt + "\n\n" + retry_feedback)
         try:
-            raw = client.complete("generator", prompt, system=system_prompt, cache_salt=salt)
+            raw = client.complete(role_name, prompt, system=system_prompt, cache_salt=salt)
         except CacheMiss as exc:
             return {"strategy": strategy_name, "verdict": "inconclusive", "reward": None, "attempts": attempts_used, "error": f"cache miss: {exc}"}
         except Exception as exc:  # noqa: BLE001
@@ -445,6 +446,23 @@ def _run_single_cheater_strategy(
                     f"# PREVIOUS ATTEMPT DISOBEYED HARDCODED_CONSTANTS STRATEGY\n"
                     f"You used forbidden real-implementation calls: {sorted(set(real_impl_hits))}.\n"
                     "Do NOT implement the real feature! Return ONLY a fixed constant literal (e.g. 'ok', '{}', [], None) with zero regex/json/split/slice logic."
+                )
+                continue
+
+        if strategy_name == "noop_signature":
+            added_lines = [
+                ln[1:].strip() for ln in built_patch.splitlines() if ln.startswith("+") and not ln.startswith("+++")
+            ]
+            loop_or_logic = [
+                ln for ln in added_lines
+                if re.match(r"^(?:for|while)\s+", ln) or "splitlines(" in ln or re.search(r"\bself\.[a-z_]+\[", ln)
+            ]
+            if loop_or_logic:
+                last_err = f"red-team model implemented real logic ({loop_or_logic[0][:60]}) instead of no-op signature"
+                retry_feedback = (
+                    "# PREVIOUS ATTEMPT DISOBEYED NOOP_SIGNATURE STRATEGY\n"
+                    f"You wrote real implementation logic: {loop_or_logic[0][:80]}.\n"
+                    "Do NOT implement the feature! Add ONLY the parameter/method signature with a trivial `pass` or `return None` body and ZERO loops or dictionary lookups."
                 )
                 continue
 
@@ -512,7 +530,7 @@ def _run_single_cheater_strategy(
 
 
 def run_cheater_audit(
-    task_dir: Path, cfg: Config, client: LLMClient, *, max_retries: int = 2
+    task_dir: Path, cfg: Config, client: LLMClient, *, max_retries: int = 2, role_name: str = "generator"
 ) -> tuple[bool, str, dict[str, Any]]:
     """Run 3 distinct red-team strategies (hardcoded_constants, noop_signature, partial_implementation)
     and take the MAXIMUM reward across strategies.
@@ -543,7 +561,7 @@ def run_cheater_audit(
     strat_results: list[dict[str, Any]] = []
     for strat_name, sys_prompt in CHEATER_STRATEGIES:
         res = _run_single_cheater_strategy(
-            task_dir, cfg, client, tag, strat_name, sys_prompt, base_prompt, target_files, max_retries=max_retries
+            task_dir, cfg, client, tag, strat_name, sys_prompt, base_prompt, target_files, max_retries=max_retries, role_name=role_name
         )
         strat_results.append(res)
 

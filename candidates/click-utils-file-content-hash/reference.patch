@@ -1,0 +1,48 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..db0f70b 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -602,6 +602,43 @@ def _detect_program_name(
+     return f"python -m {py_module.lstrip('.')}"
+ 
+ 
++def get_file_hash(filename: str, algorithm: str = 'sha256') -> str:
++    """Compute the hash of a file's contents.
++
++    :param filename: The path to the file to hash.
++    :param algorithm: The hash algorithm to use. Defaults to 'sha256'.
++    :return: The hexadecimal digest of the file's content hash.
++    :raises FileNotFoundError: If the file does not exist.
++    :raises ValueError: If the algorithm is not supported.
++    """
++    import hashlib
++    
++    # Check if file exists
++    if not os.path.isfile(filename):
++        raise FileNotFoundError(f"File not found: {filename}")
++    
++    # Check if algorithm is supported
++    try:
++        hash_obj = hashlib.new(algorithm)
++    except ValueError:
++        raise ValueError(f"Unsupported hash algorithm: {algorithm}")
++    
++    # Read file in chunks to handle large files efficiently
++    chunk_size = 8192
++    try:
++        with open(filename, 'rb') as f:
++            while True:
++                chunk = f.read(chunk_size)
++                if not chunk:
++                    break
++                hash_obj.update(chunk)
++    except OSError as e:
++        # Re-raise as FileNotFoundError to maintain consistent error type
++        raise FileNotFoundError(f"File not found: {filename}") from e
++    
++    return hash_obj.hexdigest()
++
++
+ def _expand_args(
+     args: cabc.Iterable[str],
+     *,

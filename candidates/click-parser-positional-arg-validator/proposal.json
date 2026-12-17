@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-positional-arg-validator",
+  "title": "Add Positional Argument Validation Hook to Parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Enable custom validation functions for positional arguments during parsing, allowing developers to enforce complex rules like argument ordering dependencies or content-based constraints before command execution.",
+  "api_signature": "class OptionParser: def add_positional_validator(self, validator: Callable[[List[str]], bool], error_message: str) -> None",
+  "edge_cases": [
+    "Multiple validators registered - all must pass or first failure stops processing",
+    "Validator raises exception instead of returning False",
+    "Empty argument list passed to validators"
+  ]
+}

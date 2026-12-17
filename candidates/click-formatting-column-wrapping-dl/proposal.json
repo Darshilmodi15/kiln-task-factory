@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatting-column-wrapping-dl",
+  "title": "Add multi-column definition list formatting support",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Introduce a multi-column wrapping method in HelpFormatter for definition lists to let CLI authors format complex option groups side-by-side or in structured grids without breaking standard terminal widths.",
+  "api_signature": "HelpFormatter.write_multiculumn_dl(self, rows: t.Sequence[t.Tuple[str, str]], col_spacing: int = 4) -> None",
+  "edge_cases": [
+    "Rows with empty term or definition strings",
+    "Terminal width narrower than combined column requirements",
+    "Single row or empty sequence inputs"
+  ]
+}

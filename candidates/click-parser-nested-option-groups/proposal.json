@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-nested-option-groups",
+  "title": "Support Nested Option Groups in Parser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Extend the parser to support nested option groups, allowing CLI authors to organize related options into hierarchical structures. This enables better help organization and complex validation rules between grouped options.",
+  "api_signature": "class OptionGroup: def __init__(self, name, help=None, parent=None); class OptionParser: def add_option_group(self, group)",
+  "edge_cases": [
+    "Nested groups with conflicting option names",
+    "Deeply nested group hierarchies exceeding recursion limits",
+    "Groups containing both required and optional options with interdependencies"
+  ]
+}

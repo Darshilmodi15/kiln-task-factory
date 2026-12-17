@@ -1,0 +1,32 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..cef9740 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -654,6 +654,27 @@ def _expand_args(
+     return out
+ 
+ 
++def template_cli_string(template: str, *args: t.Any, **kwargs: t.Any) -> str:
++    """Format a CLI string template with positional and keyword arguments.
++
++    This function uses Python's string formatting to substitute values into
++    a template string. It supports both positional placeholders (``{}``) and
++    named placeholders (``{name}``). Literal braces can be included by doubling
++    them (``{{`` and ``}}``).
++
++    :param template: The template string with placeholders.
++    :param args: Positional values to substitute into ``{}`` placeholders.
++    :param kwargs: Named values to substitute into ``{name}`` placeholders.
++
++    .. versionadded:: 8.5.1
++    """
++    # Convert all values to strings to ensure consistent formatting
++    str_args = [str(arg) for arg in args]
++    str_kwargs = {key: str(value) for key, value in kwargs.items()}
++    
++    return template.format(*str_args, **str_kwargs)
++
++
+ def __getattr__(name: str) -> object:
+     import warnings
+ 

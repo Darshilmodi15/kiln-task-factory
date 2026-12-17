@@ -37,10 +37,13 @@ class GatesConfig:
     generate_count: int = 30
     extra_count: int = 0
     extra_focus_modules: tuple[str, ...] = ()
+    wave3_count: int = 0
+    wave3_focus_modules: tuple[str, ...] = ()
     select_k: int = 5
     mutation_min_mutants: int = 8
     mutation_max_mutants: int = 16
     mutation_min_score: float = 0.70
+    cheater_max_score: float = 0.50
     max_instruction_repairs: int = 2
     solver_max_harness_retries: int = 2
 
@@ -143,10 +146,13 @@ def load_config(path: Path | None = None, out_dir: Path | None = None) -> Config
             generate_count=int(g.get("generate_count", 30)),
             extra_count=int(g.get("extra_count", 0)),
             extra_focus_modules=tuple(g.get("extra_focus_modules", [])),
+            wave3_count=int(g.get("wave3_count", 0)),
+            wave3_focus_modules=tuple(g.get("wave3_focus_modules", [])),
             select_k=int(g.get("select_k", 5)),
             mutation_min_mutants=int(g.get("mutation_min_mutants", 8)),
             mutation_max_mutants=int(g.get("mutation_max_mutants", 16)),
             mutation_min_score=float(g.get("mutation_min_score", 0.70)),
+            cheater_max_score=float(g.get("cheater_max_score", 0.50)),
             max_instruction_repairs=int(g.get("max_instruction_repairs", 2)),
             solver_max_harness_retries=int(g.get("solver_max_harness_retries", 2)),
         ),

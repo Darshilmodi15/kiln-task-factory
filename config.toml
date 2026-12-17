@@ -30,7 +30,7 @@ timeout_sec = 180
 
 # Model that proposes features, synthesizes tasks, and repairs underspecified instructions.
 [llm.roles.generator]
-provider = "gemini"            # gemini | openai_compat
+provider = "gemini"            # gemini | openai_compat | bedrock_converse
 model = "gemini-3.5-flash-lite"
 api_key_env = "GEMINI_API_KEY"
 temperature = 0.2
@@ -45,13 +45,87 @@ temperature = 0.0
 max_output_tokens = 12000
 reasoning_effort = "low"
 
-# Independent post-despecification solver (distinct generation from generator; avoids preview RPD caps).
+# Post-despecification solver: full Flash (no Flash-Lite fallback).
 [llm.roles.despec_solver]
 provider = "gemini"
-model = "gemini-3.1-flash-lite"
+model = "gemini-3-flash-preview"
 api_key_env = "GEMINI_API_KEY"
 temperature = 0.0
 max_output_tokens = 12000
+reasoning_effort = "low"
+
+# Cross-vendor frontier & open-weights evaluation roles (Anthropic API + LLMsRelay + Amazon Bedrock Mantle).
+[llm.roles.eval_claude]
+provider = "anthropic"
+model = "claude-sonnet-4-6"
+api_key_env = "ANTHROPIC_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
+# LLMsRelay Claude Sonnet 4.6 (requires a Claude Basic/Pro key in LLMSRELAY_API_KEY).
+[llm.roles.llmsrelay_claude]
+provider = "anthropic"
+base_url = "https://api.llmsrelay.com"
+model = "claude-sonnet-4-6"
+api_key_env = "LLMSRELAY_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.wave3_generator]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "qwen.qwen3-coder-480b-a35b-instruct"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.2
+max_output_tokens = 12000
+
+[llm.roles.eval_qwen_coder]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "qwen.qwen3-coder-480b-a35b-instruct"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_deepseek]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "deepseek.v3.2"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_devstral]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "mistral.devstral-2-123b"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_kimi]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "moonshotai.kimi-k2.5"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_nova_pro]
+provider = "bedrock_converse"
+base_url = "https://bedrock-runtime.us-east-1.amazonaws.com"
+model = "us.amazon.nova-pro-v1:0"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 5000
+
+[llm.roles.eval_gpt_oss]
+provider = "openai_compat"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/v1"
+model = "openai.gpt-oss-120b"
+api_key_env = "AWS_BEARER_TOKEN_BEDROCK"
+temperature = 0.0
+max_output_tokens = 8192
 
 [harbor]
 jobs_dir = "jobs"
@@ -61,10 +135,13 @@ flake_runs = 3
 generate_count = 30
 extra_count = 20
 extra_focus_modules = ["options", "parser", "shell_completion", "formatting", "decorators", "utils", "context"]
+wave3_count = 15
+wave3_focus_modules = ["formatting", "parser", "utils", "exceptions", "decorators", "termui", "commands", "options"]
 select_k = 5
 mutation_min_mutants = 8
 mutation_max_mutants = 16
 mutation_min_score = 0.70
+cheater_max_score = 0.50
 max_instruction_repairs = 2
 solver_max_harness_retries = 2
 

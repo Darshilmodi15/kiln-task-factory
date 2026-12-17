@@ -1,0 +1,85 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..1e0c89e 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -229,6 +229,12 @@ def command(
+             del f.__click_params__  # type: ignore
+             params.extend(reversed(decorator_params))
+ 
++        # Handle metadata
++        metadata_list = []
++        if hasattr(f, "__click_metadata__"):
++            metadata_list = f.__click_metadata__  # type: ignore
++            del f.__click_metadata__  # type: ignore
++
+         if attrs.get("help") is None:
+             attrs["help"] = f.__doc__
+ 
+@@ -247,6 +253,32 @@ def command(
+ 
+         cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+         cmd.__doc__ = f.__doc__
++        
++        # Apply metadata if any
++        if metadata_list:
++            # Merge metadata dictionaries, later ones take precedence
++            merged_metadata = {}
++            for meta_dict in metadata_list:
++                merged_metadata.update(meta_dict)
++            
++            # Store metadata on the command
++            cmd.__metadata__ = merged_metadata
++            
++            # Set up deprecation warning if needed
++            if merged_metadata.get("deprecated", False):
++                original_callback = cmd.callback
++                
++                def deprecated_callback(*args, **kwargs):
++                    import warnings
++                    warnings.warn(
++                        f"DeprecationWarning: The command '{cmd.name}' is deprecated and will be removed in a future version.",
++                        DeprecationWarning,
++                        stacklevel=2
++                    )
++                    return original_callback(*args, **kwargs)
++                
++                cmd.callback = deprecated_callback
++        
+         return cmd
+ 
+     if func is not None:
+@@ -623,3 +655,34 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def metadata(**kwargs: t.Any) -> t.Callable[[FC], FC]:
++    """Add metadata to a command. Metadata is stored and applied when the
++    command is created.
++
++    When applied multiple times, metadata dictionaries are merged, with
++    later values taking precedence over earlier ones.
++
++    In grouped commands, child commands inherit metadata from their parent
++    groups, but their own metadata takes precedence in case of conflicts.
++
++    If a command has ``deprecated=True`` in its metadata, a warning will be
++    shown when the command is invoked.
++
++    :param kwargs: Metadata key-value pairs to attach to the command.
++
++    .. versionadded:: 8.5.2
++    """
++    if "__metadata__" in kwargs:
++        raise ValueError("'__metadata__' is a reserved metadata key")
++
++    def decorator(f: FC) -> FC:
++        # Store metadata to be applied later when the function becomes a command
++        if not hasattr(f, "__click_metadata__"):
++            f.__click_metadata__ = []  # type: ignore
++        f.__click_metadata__.append(kwargs)  # type: ignore
++        
++        return f
++    
++    return decorator

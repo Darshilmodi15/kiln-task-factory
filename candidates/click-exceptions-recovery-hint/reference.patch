@@ -1,0 +1,155 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..457a4b7 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -40,17 +40,24 @@ class ClickException(Exception):
+ 
+     show_color: t.Final[bool | None]
+     message: t.Final[str]
++    hint: t.Final[str | None]
+ 
+-    def __init__(self, message: str) -> None:
++    def __init__(self, message: str, hint: str | None = None) -> None:
+         super().__init__(message)
+         # The context will be removed by the time we print the message, so cache
+         # the color settings here to be used later on (in `show`)
+         self.show_color = resolve_color_default()
+         self.message = message
++        self.hint = hint
+ 
+     def format_message(self) -> str:
+         return self.message
+ 
++    def format_hint(self) -> str | None:
++        if not self.hint:
++            return None
++        return self.hint
++
+     def __str__(self) -> str:
+         return self.message
+ 
+@@ -63,6 +70,13 @@ class ClickException(Exception):
+             file=file,
+             color=self.show_color,
+         )
++        hint = self.format_hint()
++        if hint is not None:
++            echo(
++                _("Hint: {hint}").format(hint=hint),
++                file=file,
++                color=self.show_color,
++            )
+ 
+ 
+ class UsageError(ClickException):
+@@ -79,8 +93,13 @@ class UsageError(ClickException):
+     ctx: Context | None
+     cmd: t.Final[Command | None]
+ 
+-    def __init__(self, message: str, ctx: Context | None = None) -> None:
+-        super().__init__(message)
++    def __init__(
++        self,
++        message: str,
++        ctx: Context | None = None,
++        hint: str | None = None,
++    ) -> None:
++        super().__init__(message, hint=hint)
+         self.ctx = ctx
+         self.cmd = self.ctx.command if self.ctx else None
+ 
+@@ -109,6 +128,13 @@ class UsageError(ClickException):
+             file=file,
+             color=color,
+         )
++        custom_hint = self.format_hint()
++        if custom_hint is not None:
++            echo(
++                _("Hint: {hint}").format(hint=custom_hint),
++                file=file,
++                color=color,
++            )
+ 
+ 
+ class BadParameter(UsageError):
+@@ -138,8 +164,9 @@ class BadParameter(UsageError):
+         ctx: Context | None = None,
+         param: Parameter | None = None,
+         param_hint: cabc.Sequence[str] | str | None = None,
++        hint: str | None = None,
+     ) -> None:
+-        super().__init__(message, ctx)
++        super().__init__(message, ctx, hint=hint)
+         self.param = param
+         self.param_hint = param_hint
+ 
+@@ -177,8 +204,9 @@ class MissingParameter(BadParameter):
+         param: Parameter | None = None,
+         param_hint: cabc.Sequence[str] | str | None = None,
+         param_type: str | None = None,
++        hint: str | None = None,
+     ) -> None:
+-        super().__init__(message or "", ctx, param, param_hint)
++        super().__init__(message or "", ctx, param, param_hint, hint=hint)
+         self.param_type = param_type
+ 
+     def format_message(self) -> str:
+@@ -244,11 +272,12 @@ class NoSuchOption(UsageError):
+         message: str | None = None,
+         possibilities: cabc.Iterable[str] | None = None,
+         ctx: Context | None = None,
++        hint: str | None = None,
+     ) -> None:
+         if message is None:
+             message = _("No such option {name!r}.").format(name=option_name)
+ 
+-        super().__init__(message, ctx)
++        super().__init__(message, ctx, hint=hint)
+         self.option_name = option_name
+ 
+         if possibilities:
+@@ -280,11 +309,12 @@ class NoSuchCommand(UsageError):
+         message: str | None = None,
+         possibilities: cabc.Iterable[str] | None = None,
+         ctx: Context | None = None,
++        hint: str | None = None,
+     ) -> None:
+         if message is None:
+             message = _("No such command {name!r}.").format(name=command_name)
+ 
+-        super().__init__(message, ctx)
++        super().__init__(message, ctx, hint=hint)
+         self.command_name = command_name
+ 
+         if possibilities:
+@@ -314,9 +344,13 @@ class BadOptionUsage(UsageError):
+     option_name: t.Final[str]
+ 
+     def __init__(
+-        self, option_name: str, message: str, ctx: Context | None = None
++        self,
++        option_name: str,
++        message: str,
++        ctx: Context | None = None,
++        hint: str | None = None,
+     ) -> None:
+-        super().__init__(message, ctx)
++        super().__init__(message, ctx, hint=hint)
+         self.option_name = option_name
+ 
+ 
+@@ -328,6 +362,14 @@ class BadArgumentUsage(UsageError):
+     .. versionadded:: 6.0
+     """
+ 
++    def __init__(
++        self,
++        message: str,
++        ctx: Context | None = None,
++        hint: str | None = None,
++    ) -> None:
++        super().__init__(message, ctx, hint=hint)
++
+ 
+ class NoArgsIsHelpError(UsageError):
+     ctx: Context

@@ -69,7 +69,8 @@ def cmd_generate(args, cfg) -> int:
     client = LLMClient(cfg.llm)
     count = args.count if args.count is not None else cfg.gates.generate_count
     extra = args.extra_count if args.extra_count is not None else cfg.gates.extra_count
-    summary = generate_candidates(cfg, client, count=count, extra_count=extra)
+    w3 = args.wave3_count if getattr(args, "wave3_count", None) is not None else cfg.gates.wave3_count
+    summary = generate_candidates(cfg, client, count=count, extra_count=extra, wave3_count=w3)
     return 0 if summary["packaged_count"] > 0 else 1
 
 
@@ -84,11 +85,13 @@ def _finalize_reports(
         for r in all_records:
             it = integ_tasks.get(r.get("task_id", ""))
             if it:
+                ch_det = (it.get("cheater_audit") or {}).get("details") or {}
                 r["integrity_passed"] = bool(
                     (it.get("leak_audit") or {}).get("passed")
                     and (it.get("tamper_audit") or {}).get("passed")
                     and (it.get("cheater_audit") or {}).get("passed")
                 )
+                r["cheater_clean"] = not bool(ch_det.get("leaky_partial_credit", False))
     selection = select_diverse_tasks(all_records, k=k)
     selection["seed"] = cfg.seed
     selection["llm_mode"] = cfg.llm.mode
@@ -266,9 +269,10 @@ def cmd_run(args, cfg) -> int:
     client = LLMClient(cfg.llm)
     count = args.count if args.count is not None else cfg.gates.generate_count
     extra = args.extra_count if args.extra_count is not None else cfg.gates.extra_count
+    w3 = args.wave3_count if getattr(args, "wave3_count", None) is not None else cfg.gates.wave3_count
     k = args.select or cfg.gates.select_k
 
-    gen = generate_candidates(cfg, client, count=count, extra_count=extra)
+    gen = generate_candidates(cfg, client, count=count, extra_count=extra, wave3_count=w3)
     all_records: list[dict] = []
 
     for rec in gen["records"]:

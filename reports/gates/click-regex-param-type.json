@@ -16,10 +16,10 @@
   "name_audit_passed": true,
   "repairs_count": 0,
   "repairs": [],
-  "spec_flagged": false,
-  "solver_reward": 1.0,
-  "solver_classification": "passed",
-  "harness_retry_count": 0,
+  "spec_flagged": true,
+  "solver_reward": 0.8333,
+  "solver_classification": "edits_applied_tests_failed",
+  "harness_retry_count": 2,
   "validated_at": "2026-11-28T05:53:07.300859+00:00",
   "gates": [
     {
@@ -354,32 +354,43 @@
     {
       "gate": "spec_check",
       "passed": true,
-      "reason": "PASS: independent solver (gemini-3.1-flash-lite) scored 1.0",
-      "flagged": false,
+      "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (gemini-3-flash-preview) scored 0.8333 (f2p=5/6, p2p_failed=0) (after 2 harness retries)",
+      "flagged": true,
       "details": {
         "solver_provider": "gemini",
-        "solver_model": "gemini-3.1-flash-lite",
+        "solver_model": "gemini-3-flash-preview",
         "files_shown": [
           "src/click/types.py"
         ],
-        "solver_reward": 1.0,
-        "flagged": false,
-        "failure_classification": "passed",
-        "harness_retry_count": 0,
-        "harness_retries": [],
+        "solver_reward": 0.8333,
+        "flagged": true,
+        "failure_classification": "edits_applied_tests_failed",
+        "harness_retry_count": 2,
+        "harness_retries": [
+          {
+            "retry": 1,
+            "error": "solver edits failed to apply: edits produced an empty diff"
+          },
+          {
+            "retry": 2,
+            "error": "solver edits failed to apply: edit #2 target not found verbatim in src/click/types.py"
+          }
+        ],
         "grade": {
-          "reward": 1.0,
+          "reward": 0.8333,
           "fail_to_pass": {
             "total": 6,
-            "passed": 6,
-            "failed": []
+            "passed": 5,
+            "failed": [
+              "tests/test_feature_click_regex_param_type.py::test_regexp_string_pattern"
+            ]
           },
           "pass_to_pass": {
             "total": 2434,
             "failed": []
           }
         },
-        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py` as requested. Added the class definition, constructor with lazy `re` import, `convert` method with validation logic, `to_info_dict`, and `__repr__`."
+        "solver_notes": "Implemented the `Regexp` parameter type in `src/click/types.py`. This class allows validating string inputs against a regular expression pattern, supporting both string patterns and pre-compiled pattern objects. It includes support for custom error messages, info dictionary export, and a custom repr"
       }
     }
   ]

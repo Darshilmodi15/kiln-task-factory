@@ -95,6 +95,35 @@ _SEMANTIC_RULES = [
 ]
 
 
+def check_proposal_semantic_novelty(proposal: dict, local_repo: Path) -> tuple[bool, str]:
+    """Cheap pre-synthesis check rejecting proposals that duplicate existing Click 8.5.1 APIs.
+
+    Running this BEFORE synthesis saves wasted LLM synthesis calls and Docker packaging runs,
+    while upstream commit test execution stays post-packaging (since fail_to_pass tests do not
+    exist until after synthesis & Docker measurement).
+    """
+    module = str(proposal.get("module", "")).lower()
+    blob = " ".join(
+        str(proposal.get(k, "")) for k in ("task_id", "title", "summary", "api_signature")
+    )
+    for rule in _SEMANTIC_RULES:
+        if module and module not in rule["modules"]:
+            continue
+        matched = [m.group(0) for pat in rule["task_patterns"] for m in re.finditer(pat, blob, flags=re.I)]
+        if not matched:
+            continue
+        evidence: list[dict] = []
+        for rel_file, grep_pat in rule["existing_checks"]:
+            evidence.extend(_grep_click_api(local_repo, rel_file, grep_pat))
+        if evidence:
+            locs = ", ".join(f"{e['file']}:L{e['line']}" for e in evidence[:3])
+            return (
+                False,
+                f"pre-synthesis semantic duplicate ({rule['id']}): {rule['explanation']} [{locs}]",
+            )
+    return True, "no pre-synthesis semantic overlap with existing Click API"
+
+
 def semantic_novelty_check(task_dir: Path, cfg: Config) -> tuple[bool, str, dict]:
     """Check whether a task duplicates an existing public Click API feature."""
     local_repo = cfg.root / cfg.repo["local_path"]

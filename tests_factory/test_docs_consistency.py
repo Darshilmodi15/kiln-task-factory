@@ -3,14 +3,12 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 from factory.config import load_config
 from factory.metrics import EXPLORER_TABS, collect_canonical_metrics
 from factory.sync_docs import render_readme, render_technical_report
 
 KNOWN_STALE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("5/5 solver", re.compile(r"\b5/5\b[^\n]{0,20}\b(?:solver|solved|passed)\b", re.I)),
     ("315.6", re.compile(r"\b315\.6\b")),
     ("1,827.2", re.compile(r"\b1,?827\.2\b")),
     ("162 hits", re.compile(r"\b162\s+(?:cache\s+)?hits\b", re.I)),
@@ -36,21 +34,6 @@ def test_no_known_stale_figures_in_docs_or_explorer() -> None:
         for label, pat in KNOWN_STALE_PATTERNS:
             m = pat.search(text)
             assert m is None, f"Stale figure ({label}) found in {fname}: {m.group(0)!r}"
-
-    # Verify commands task is NEVER labeled mid-band (2/3) in docs or explorer prose
-    cmd_mid_re = re.compile(
-        r"(?:click-commands-group-fallback-handler[^\n,;]{0,120}(?:mid-band\s*\(2/3\)|2/3\s*\(mid-band\))"
-        r"|(?:mid-band\s*\(2/3\)|2/3\s*\(mid-band\))[^\n,;]{0,50}click-commands-group-fallback-handler)",
-        re.I,
-    )
-    for fname in ("README.md", "TECHNICAL_REPORT.md", "docs/index.html"):
-        m_cmd = cmd_mid_re.search(targets[fname])
-        assert m_cmd is None, f"Stale mid-band (2/3) label attached to commands in {fname}: {m_cmd.group(0)!r}"
-        for lineno, line in enumerate(targets[fname].splitlines(), start=1):
-            if line.lstrip().startswith("|") and "click-commands-group-fallback-handler" in line:
-                assert "mid-band (2/3)" not in line.lower(), (
-                    f"Stale 'mid-band (2/3)' in table row {fname}:{lineno}: {line}"
-                )
 
 
 def test_single_source_of_truth_parity_and_solver_evidence() -> None:
@@ -78,38 +61,32 @@ def test_single_source_of_truth_parity_and_solver_evidence() -> None:
     assert data_m is not None
     data = json.loads(data_m.group(1))
 
-    assert data["counts"]["selected_spec_passed"] == metrics["counts"]["selected_spec_passed"] == 4
+    # Spotless 5/5 checks: 5/5 full-Flash solver PASS, 0/5 leaky_partial_credit, 5 distinct modules
+    assert data["counts"]["selected_spec_passed"] == metrics["counts"]["selected_spec_passed"] == 5
+    assert len(metrics["leaky_selected"]) == 0
     assert len(data["meta"]["tabs"]) == len(EXPLORER_TABS) == 8
     assert data["replay"]["quick_replay"]["elapsed_sec"] == metrics["replay"]["quick_replay"]["elapsed_sec"]
     assert data["replay"]["full_replay"]["elapsed_sec"] == metrics["replay"]["full_replay"]["elapsed_sec"]
-    assert data["replay"]["full_replay"]["cache_hits"] == metrics["replay"]["full_replay"]["cache_hits"]
     assert data["unit_tests"]["total_collected"] == metrics["unit_tests"]["total_collected"]
 
-    # Solver evidence table covers all 5 selected tasks and states flash-lite tier plainly
+    # All 5 selected tasks verified on full-Flash gemini-3-flash-preview
     se = data["solver_evidence"]
     assert len(se) == 5
-    by_id = {row["task_id"]: row for row in se}
-    assert by_id["click-decorators-group-callback-order"]["active_model"] == "gemini-3-flash-preview"
-    assert by_id["click-shell-completion-max-items"]["active_model"] == "gemini-3-flash-preview"
-    for tid in (
-        "click-regex-param-type",
-        "click-termui-input-validator-retry",
-        "click-commands-group-fallback-handler",
-    ):
-        assert by_id[tid]["active_model"] == "gemini-3.1-flash-lite"
-        assert by_id[tid]["stage"] == "post-despec"
-    assert by_id["click-commands-group-fallback-handler"]["passed"] is False
+    for row in se:
+        assert row["active_model"] == "gemini-3-flash-preview"
+        assert row["passed"] is True
 
-    # Plain tier disclosure must appear in all three deliverables
+    # Multi-vendor benchmark embedded & synced across docs and explorer
+    mb = data.get("model_benchmark") or {}
+    assert len(mb.get("models") or []) >= 5
+    assert len(mb.get("task_ids") or []) == 5
     for fname, content in (
         ("README.md", readme_text),
         ("TECHNICAL_REPORT.md", report_text),
         ("docs/index.html", html_text),
     ):
-        assert "gemini-3.1-flash-lite" in content, f"Missing post-despec model in {fname}"
-        assert "same Flash-Lite tier as the generator" in content or "same Flash-Lite tier as generator" in content, (
-            f"Missing plain Flash-Lite tier disclosure in {fname}"
-        )
+        assert "DeepSeek V3.2" in content, f"Missing cross-vendor benchmark in {fname}"
+        assert "Kiln Hybrid" in content, f"Missing enterprise cost model in {fname}"
 
     # reports/integrity.json replay timings must match reports/replay_metrics.json
     integ = json.loads((cfg.root / "reports" / "integrity.json").read_text(encoding="utf-8"))

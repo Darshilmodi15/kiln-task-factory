@@ -1,0 +1,19 @@
+{
+  "task_id": "click-utils-truncated-echo",
+  "title": "Truncating echo helper with ellipsis and max-width control",
+  "module": "utils",
+  "behavior_type": "output-truncation-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add a `echo_truncated` function to `click/utils.py` that wraps `echo` but truncates each line of the message to a configurable `max_width`, appending a customizable ellipsis string when truncation occurs. CLI authors want this when displaying potentially long dynamic values (file paths, URLs, user input) in fixed-width terminal UIs without wrapping.",
+  "api_signature": "def echo_truncated(message: str | None = None, max_width: int = 80, ellipsis: str = '...', file: t.IO[t.Any] | None = None, nl: bool = True, err: bool = False, color: bool | None = None) -> None",
+  "edge_cases": [
+    "When max_width is less than or equal to len(ellipsis), the output should be just the ellipsis (no negative-length slice)",
+    "Multi-line messages (containing '\\n') must truncate each line independently, not the whole string",
+    "When a line is exactly max_width characters, no truncation or ellipsis is added",
+    "When message is None, behaves identically to echo(None) with no truncation logic applied",
+    "ellipsis longer than max_width raises a ValueError with a descriptive message"
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "task_id": "click-utils-truncated-echo",
+  "title": "Truncating echo helper with ellipsis and max-width control",
+  "module": "utils",
+  "behavior_type": "output-truncation-helper",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-truncated-echo",
+  "fail_to_pass_count": 9,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.75,
+  "mutation_killed": 9,
+  "mutation_total": 12,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-12-17T16:19:46.609824+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-truncated-echo -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-truncated-echo__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-utils-truncated-echo -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-utils-truncated-echo__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-truncated-echo__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-utils-truncated-echo__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 9,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_basic_truncation",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_cli_integration",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_custom_ellipsis",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_equals_max_width",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_longer_than_max_width_raises",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_multiline_independent",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_exact_width",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_shorter",
+              "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_none_message"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 9,
+            "passed": 9,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.75 (9/12 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 12,
+        "killed": 9,
+        "survived": 3,
+        "mutation_score": 0.75,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/__init__.py": [
+            71
+          ],
+          "src/click/utils.py": [
+            337,
+            338,
+            339,
+            340,
+            341,
+            342,
+            343,
+            344,
+            345,
+            346,
+            347,
+            348,
+            349,
+            350,
+            351,
+            352,
+            353,
+            354,
+            355,
+            356,
+            357,
+            358,
+            359,
+            360,
+            361,
+            362,
+            363,
+            364,
+            365,
+            366,
+            367,
+            368,
+            369,
+            370,
+            371,
+            372,
+            373,
+            374
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/utils.py",
+            "line": 339,
+            "kind": "nudge_int",
+            "description": "change int `80` -> `81`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 2,
+            "file": "src/click/utils.py",
+            "line": 340,
+            "kind": "mutate_str",
+            "description": "mutate str '...' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/utils.py",
+            "line": 342,
+            "kind": "flip_bool",
+            "description": "flip `True` -> `False`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 4,
+            "file": "src/click/utils.py",
+            "line": 343,
+            "kind": "flip_bool",
+            "description": "flip `False` -> `True`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 5,
+            "file": "src/click/utils.py",
+            "line": 359,
+            "kind": "invert_if",
+            "description": "invert `if len(ellipsis) > max_width`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/utils.py",
+            "line": 360,
+            "kind": "drop_raise",
+            "description": "suppress `raise` on L360",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/utils.py",
+            "line": 362,
+            "kind": "flip_compare",
+            "description": "flip `is` -> `is not`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/utils.py",
+            "line": 363,
+            "kind": "drop_stmt",
+            "description": "drop `echo(None, file=file, nl=nl, err=err, color=c`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/utils.py",
+            "line": 367,
+            "kind": "invert_if",
+            "description": "invert `if len(line) <= max_width`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/utils.py",
+            "line": 368,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/utils.py",
+            "line": 369,
+            "kind": "flip_arith",
+            "description": "flip `+` -> `-`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/utils.py",
+            "line": 371,
+            "kind": "drop_stmt",
+            "description": "drop `truncated = \"\\n\".join(_truncate_line(line) fo`",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/9 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 9,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 3 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 3 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "echo_truncated",
+          "ellipsis",
+          "line",
+          "max_width"
+        ],
+        "checked_identifiers": [
+          "echo_truncated",
+          "ellipsis",
+          "max_width"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/__init__.py",
+          "src/click/utils.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 9,
+            "passed": 9,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented `echo_truncated` in `src/click/utils.py` and exported it in `src/click/__init__.py`. The function truncates each line of a message to a `max_width`, appending an `ellipsis` if truncation occurs, while forwarding other arguments to `click.echo`.",
+        "repairs_applied": 0
+      }
+    }
+  ]
+}

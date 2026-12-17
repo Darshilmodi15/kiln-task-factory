@@ -1,0 +1,61 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..20c34a2 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -68,6 +68,7 @@ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
+ from .utils import echo as echo
++from .utils import echo_truncated as echo_truncated
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+ from .utils import open_file as open_file
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..8b10ba5 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -334,6 +334,44 @@ def echo(
+     file.flush()
+ 
+ 
++def echo_truncated(
++    message: str | None = None,
++    max_width: int = 80,
++    ellipsis: str = "...",
++    file: t.IO[t.Any] | None = None,
++    nl: bool = True,
++    err: bool = False,
++    color: bool | None = None,
++) -> None:
++    """Print a message to stdout or a file, truncating each line to
++    ``max_width`` characters and appending ``ellipsis`` when a line is
++    longer than ``max_width``.
++
++    :param message: The string to output, or ``None``.
++    :param max_width: Maximum number of characters per line.
++    :param ellipsis: String appended to lines that are truncated.
++    :param file: The file to write to. Defaults to ``stdout``.
++    :param nl: Print a newline after the message. Enabled by default.
++    :param err: Write to ``stderr`` instead of ``stdout``.
++    :param color: Force showing or hiding colors and other styles.
++    :raises ValueError: If ``len(ellipsis) > max_width``.
++    """
++    if len(ellipsis) > max_width:
++        raise ValueError("ellipsis length must not exceed max_width")
++
++    if message is None:
++        echo(None, file=file, nl=nl, err=err, color=color)
++        return
++
++    def _truncate_line(line: str) -> str:
++        if len(line) <= max_width:
++            return line
++        return line[: max_width - len(ellipsis)] + ellipsis
++
++    truncated = "\n".join(_truncate_line(line) for line in message.split("\n"))
++    echo(truncated, file=file, nl=nl, err=err, color=color)
++
++
+ def _get_binary_stream(name: t.Literal["stdin", "stdout", "stderr"]) -> t.BinaryIO:
+     """Returns a system stream for byte processing.
+ 

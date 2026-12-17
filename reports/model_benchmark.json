@@ -1,0 +1,673 @@
+{
+  "generated_at": "2026-12-17T16:38:10.461074+00:00",
+  "elapsed_sec": 261.3,
+  "task_ids": [
+    "click-formatter-help-text-styler",
+    "click-type-custom-delimiter",
+    "click-exceptions-structured-error-output",
+    "click-shell-completion-max-items",
+    "click-utils-truncated-echo"
+  ],
+  "models": [
+    {
+      "role": "solver",
+      "vendor": "Google",
+      "family": "Gemini 3 Flash",
+      "license_type": "Closed-weight API",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview"
+    },
+    {
+      "role": "eval_deepseek",
+      "vendor": "DeepSeek (AWS Bedrock)",
+      "family": "DeepSeek V3.2",
+      "license_type": "Open-weights (Bedrock)",
+      "provider": "openai_compat",
+      "model": "deepseek.v3.2"
+    },
+    {
+      "role": "eval_kimi",
+      "vendor": "Moonshot AI (AWS Bedrock)",
+      "family": "Kimi K2.5",
+      "license_type": "Open-weights (Bedrock)",
+      "provider": "openai_compat",
+      "model": "moonshotai.kimi-k2.5"
+    },
+    {
+      "role": "eval_qwen_coder",
+      "vendor": "Alibaba (AWS Bedrock)",
+      "family": "Qwen3-Coder 480B",
+      "license_type": "Open-weights (Bedrock)",
+      "provider": "openai_compat",
+      "model": "qwen.qwen3-coder-480b-a35b-instruct"
+    },
+    {
+      "role": "eval_devstral",
+      "vendor": "Mistral (AWS Bedrock)",
+      "family": "Devstral-2 123B",
+      "license_type": "Open-weights (Bedrock)",
+      "provider": "openai_compat",
+      "model": "mistral.devstral-2-123b"
+    },
+    {
+      "role": "eval_gpt_oss",
+      "vendor": "OpenAI (AWS Bedrock)",
+      "family": "GPT-OSS 120B",
+      "license_type": "Open-weights (Bedrock)",
+      "provider": "openai_compat",
+      "model": "openai.gpt-oss-120b"
+    },
+    {
+      "role": "eval_nova_pro",
+      "vendor": "Amazon (AWS Bedrock)",
+      "family": "Amazon Nova Pro",
+      "license_type": "Closed-weight (Bedrock)",
+      "provider": "bedrock_converse",
+      "model": "us.amazon.nova-pro-v1:0"
+    }
+  ],
+  "per_model_summary": {
+    "solver": {
+      "role": "solver",
+      "vendor": "Google",
+      "family": "Gemini 3 Flash",
+      "license_type": "Closed-weight API",
+      "model": "gemini-3-flash-preview",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "mean_reward": 1.0,
+      "elapsed_sec": 17.2
+    },
+    "eval_deepseek": {
+      "role": "eval_deepseek",
+      "vendor": "DeepSeek (AWS Bedrock)",
+      "family": "DeepSeek V3.2",
+      "license_type": "Open-weights (Bedrock)",
+      "model": "deepseek.v3.2",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "mean_reward": 1.0,
+      "elapsed_sec": 17.2
+    },
+    "eval_kimi": {
+      "role": "eval_kimi",
+      "vendor": "Moonshot AI (AWS Bedrock)",
+      "family": "Kimi K2.5",
+      "license_type": "Open-weights (Bedrock)",
+      "model": "moonshotai.kimi-k2.5",
+      "passed": 5,
+      "total": 5,
+      "pass_rate_pct": 100.0,
+      "mean_reward": 1.0,
+      "elapsed_sec": 16.5
+    },
+    "eval_qwen_coder": {
+      "role": "eval_qwen_coder",
+      "vendor": "Alibaba (AWS Bedrock)",
+      "family": "Qwen3-Coder 480B",
+      "license_type": "Open-weights (Bedrock)",
+      "model": "qwen.qwen3-coder-480b-a35b-instruct",
+      "passed": 4,
+      "total": 5,
+      "pass_rate_pct": 80.0,
+      "mean_reward": 0.8,
+      "elapsed_sec": 14.6
+    },
+    "eval_devstral": {
+      "role": "eval_devstral",
+      "vendor": "Mistral (AWS Bedrock)",
+      "family": "Devstral-2 123B",
+      "license_type": "Open-weights (Bedrock)",
+      "model": "mistral.devstral-2-123b",
+      "passed": 4,
+      "total": 5,
+      "pass_rate_pct": 80.0,
+      "mean_reward": 0.8,
+      "elapsed_sec": 13.7
+    },
+    "eval_gpt_oss": {
+      "role": "eval_gpt_oss",
+      "vendor": "OpenAI (AWS Bedrock)",
+      "family": "GPT-OSS 120B",
+      "license_type": "Open-weights (Bedrock)",
+      "model": "openai.gpt-oss-120b",
+      "passed": 3,
+      "total": 5,
+      "pass_rate_pct": 60.0,
+      "mean_reward": 0.675,
+      "elapsed_sec": 94.1
+    },
+    "eval_nova_pro": {
+      "role": "eval_nova_pro",
+      "vendor": "Amazon (AWS Bedrock)",
+      "family": "Amazon Nova Pro",
+      "license_type": "Closed-weight (Bedrock)",
+      "model": "us.amazon.nova-pro-v1:0",
+      "passed": 0,
+      "total": 5,
+      "pass_rate_pct": 0.0,
+      "mean_reward": 0.1714,
+      "elapsed_sec": 88.0
+    }
+  },
+  "per_task_summary": {
+    "click-formatter-help-text-styler": {
+      "models_passed": 5,
+      "models_total": 7,
+      "mean_reward": 0.7679,
+      "cross_vendor_solvable": true
+    },
+    "click-type-custom-delimiter": {
+      "models_passed": 6,
+      "models_total": 7,
+      "mean_reward": 0.8571,
+      "cross_vendor_solvable": true
+    },
+    "click-exceptions-structured-error-output": {
+      "models_passed": 6,
+      "models_total": 7,
+      "mean_reward": 0.9796,
+      "cross_vendor_solvable": true
+    },
+    "click-shell-completion-max-items": {
+      "models_passed": 5,
+      "models_total": 7,
+      "mean_reward": 0.7143,
+      "cross_vendor_solvable": true
+    },
+    "click-utils-truncated-echo": {
+      "models_passed": 4,
+      "models_total": 7,
+      "mean_reward": 0.5714,
+      "cross_vendor_solvable": true
+    }
+  },
+  "matrix": {
+    "click-formatter-help-text-styler": {
+      "solver": {
+        "model": "gemini-3-flash-preview",
+        "family": "Gemini 3 Flash",
+        "vendor": "Google",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.8,
+        "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0"
+      },
+      "eval_deepseek": {
+        "model": "deepseek.v3.2",
+        "family": "DeepSeek V3.2",
+        "vendor": "DeepSeek (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
+      },
+      "eval_kimi": {
+        "model": "moonshotai.kimi-k2.5",
+        "family": "Kimi K2.5",
+        "vendor": "Moonshot AI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
+      },
+      "eval_qwen_coder": {
+        "model": "qwen.qwen3-coder-480b-a35b-instruct",
+        "family": "Qwen3-Coder 480B",
+        "vendor": "Alibaba (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 1.0"
+      },
+      "eval_devstral": {
+        "model": "mistral.devstral-2-123b",
+        "family": "Devstral-2 123B",
+        "vendor": "Mistral (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 1,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0 (after 1 harness retries)"
+      },
+      "eval_gpt_oss": {
+        "model": "openai.gpt-oss-120b",
+        "family": "GPT-OSS 120B",
+        "vendor": "OpenAI (AWS Bedrock)",
+        "reward": 0.375,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 0,
+        "elapsed_sec": 12.2,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (openai.gpt-oss-120b) scored 0.375 (f2p=3/8, p2p_failed=0)"
+      },
+      "eval_nova_pro": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "family": "Amazon Nova Pro",
+        "vendor": "Amazon (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 0,
+        "elapsed_sec": 10.1,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.0 (f2p=4/8, p2p_failed=22)"
+      }
+    },
+    "click-type-custom-delimiter": {
+      "solver": {
+        "model": "gemini-3-flash-preview",
+        "family": "Gemini 3 Flash",
+        "vendor": "Google",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0"
+      },
+      "eval_deepseek": {
+        "model": "deepseek.v3.2",
+        "family": "DeepSeek V3.2",
+        "vendor": "DeepSeek (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
+      },
+      "eval_kimi": {
+        "model": "moonshotai.kimi-k2.5",
+        "family": "Kimi K2.5",
+        "vendor": "Moonshot AI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
+      },
+      "eval_qwen_coder": {
+        "model": "qwen.qwen3-coder-480b-a35b-instruct",
+        "family": "Qwen3-Coder 480B",
+        "vendor": "Alibaba (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.6,
+        "reason": "PASS: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 1.0"
+      },
+      "eval_devstral": {
+        "model": "mistral.devstral-2-123b",
+        "family": "Devstral-2 123B",
+        "vendor": "Mistral (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.5,
+        "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0"
+      },
+      "eval_gpt_oss": {
+        "model": "openai.gpt-oss-120b",
+        "family": "GPT-OSS 120B",
+        "vendor": "OpenAI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 15.3,
+        "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
+      },
+      "eval_nova_pro": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "family": "Amazon Nova Pro",
+        "vendor": "Amazon (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_not_applied",
+        "harness_retries": 2,
+        "elapsed_sec": 26.7,
+        "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/types.py"
+      }
+    },
+    "click-exceptions-structured-error-output": {
+      "solver": {
+        "model": "gemini-3-flash-preview",
+        "family": "Gemini 3 Flash",
+        "vendor": "Google",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 1,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)"
+      },
+      "eval_deepseek": {
+        "model": "deepseek.v3.2",
+        "family": "DeepSeek V3.2",
+        "vendor": "DeepSeek (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.5,
+        "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
+      },
+      "eval_kimi": {
+        "model": "moonshotai.kimi-k2.5",
+        "family": "Kimi K2.5",
+        "vendor": "Moonshot AI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.5,
+        "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
+      },
+      "eval_qwen_coder": {
+        "model": "qwen.qwen3-coder-480b-a35b-instruct",
+        "family": "Qwen3-Coder 480B",
+        "vendor": "Alibaba (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 1.0"
+      },
+      "eval_devstral": {
+        "model": "mistral.devstral-2-123b",
+        "family": "Devstral-2 123B",
+        "vendor": "Mistral (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 1,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0 (after 1 harness retries)"
+      },
+      "eval_gpt_oss": {
+        "model": "openai.gpt-oss-120b",
+        "family": "GPT-OSS 120B",
+        "vendor": "OpenAI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 11.0,
+        "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
+      },
+      "eval_nova_pro": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "family": "Amazon Nova Pro",
+        "vendor": "Amazon (AWS Bedrock)",
+        "reward": 0.8571,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 0,
+        "elapsed_sec": 7.6,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.8571 (f2p=6/7, p2p_failed=0)"
+      }
+    },
+    "click-shell-completion-max-items": {
+      "solver": {
+        "model": "gemini-3-flash-preview",
+        "family": "Gemini 3 Flash",
+        "vendor": "Google",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0"
+      },
+      "eval_deepseek": {
+        "model": "deepseek.v3.2",
+        "family": "DeepSeek V3.2",
+        "vendor": "DeepSeek (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.6,
+        "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
+      },
+      "eval_kimi": {
+        "model": "moonshotai.kimi-k2.5",
+        "family": "Kimi K2.5",
+        "vendor": "Moonshot AI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.2,
+        "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
+      },
+      "eval_qwen_coder": {
+        "model": "qwen.qwen3-coder-480b-a35b-instruct",
+        "family": "Qwen3-Coder 480B",
+        "vendor": "Alibaba (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.6,
+        "reason": "PASS: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 1.0"
+      },
+      "eval_devstral": {
+        "model": "mistral.devstral-2-123b",
+        "family": "Devstral-2 123B",
+        "vendor": "Mistral (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_not_applied",
+        "harness_retries": 2,
+        "elapsed_sec": 0.0,
+        "reason": "FLAGGED [edits_not_applied]: solver output had no valid ===EDIT=== blocks (Expecting value: line 1 column 1 (char 0))"
+      },
+      "eval_gpt_oss": {
+        "model": "openai.gpt-oss-120b",
+        "family": "GPT-OSS 120B",
+        "vendor": "OpenAI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 11.1,
+        "reason": "PASS: independent solver (openai.gpt-oss-120b) scored 1.0"
+      },
+      "eval_nova_pro": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "family": "Amazon Nova Pro",
+        "vendor": "Amazon (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_not_applied",
+        "harness_retries": 2,
+        "elapsed_sec": 11.8,
+        "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/shell_completion.py"
+      }
+    },
+    "click-utils-truncated-echo": {
+      "solver": {
+        "model": "gemini-3-flash-preview",
+        "family": "Gemini 3 Flash",
+        "vendor": "Google",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0"
+      },
+      "eval_deepseek": {
+        "model": "deepseek.v3.2",
+        "family": "DeepSeek V3.2",
+        "vendor": "DeepSeek (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.3,
+        "reason": "PASS: independent solver (deepseek.v3.2) scored 1.0"
+      },
+      "eval_kimi": {
+        "model": "moonshotai.kimi-k2.5",
+        "family": "Kimi K2.5",
+        "vendor": "Moonshot AI (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.2,
+        "reason": "PASS: independent solver (moonshotai.kimi-k2.5) scored 1.0"
+      },
+      "eval_qwen_coder": {
+        "model": "qwen.qwen3-coder-480b-a35b-instruct",
+        "family": "Qwen3-Coder 480B",
+        "vendor": "Alibaba (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 1,
+        "elapsed_sec": 0.7,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (qwen.qwen3-coder-480b-a35b-instruct) scored 0.0 (after 1 harness retries)"
+      },
+      "eval_devstral": {
+        "model": "mistral.devstral-2-123b",
+        "family": "Devstral-2 123B",
+        "vendor": "Mistral (AWS Bedrock)",
+        "reward": 1.0,
+        "passed": true,
+        "flagged": false,
+        "classification": "passed",
+        "harness_retries": 0,
+        "elapsed_sec": 3.4,
+        "reason": "PASS: independent solver (mistral.devstral-2-123b) scored 1.0"
+      },
+      "eval_gpt_oss": {
+        "model": "openai.gpt-oss-120b",
+        "family": "GPT-OSS 120B",
+        "vendor": "OpenAI (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_not_applied",
+        "harness_retries": 2,
+        "elapsed_sec": 44.5,
+        "reason": "FLAGGED [edits_not_applied]: solver edits failed to apply: edit #1 target not found verbatim in src/click/utils.py"
+      },
+      "eval_nova_pro": {
+        "model": "us.amazon.nova-pro-v1:0",
+        "family": "Amazon Nova Pro",
+        "vendor": "Amazon (AWS Bedrock)",
+        "reward": 0.0,
+        "passed": false,
+        "flagged": true,
+        "classification": "edits_applied_tests_failed",
+        "harness_retries": 1,
+        "elapsed_sec": 31.8,
+        "reason": "FLAGGED [edits_applied_tests_failed]: independent solver (us.amazon.nova-pro-v1:0) scored 0.0 (after 1 harness retries)"
+      }
+    }
+  },
+  "llm_stats": {
+    "cache_hits": 32,
+    "api_calls": 16,
+    "retries": 0
+  },
+  "enterprise_cost_model": {
+    "basis": {
+      "measured_prompt_tokens_per_selected_task": 334538,
+      "measured_completion_tokens_per_selected_task": 80068,
+      "measured_total_tokens_per_selected_task": 414605,
+      "observed_yield_pct": 7.6,
+      "docker_compute_assumption_per_1000_usd": 60.0,
+      "manual_benchmark_reference_usd_per_task": "200-500"
+    },
+    "strategies": [
+      {
+        "strategy": "Budget Generator Only (Gemini Flash-Lite)",
+        "llm_cost_per_task_usd": 0.0655,
+        "llm_cost_per_1000_usd": 65.48,
+        "docker_compute_per_1000_usd": 60.0,
+        "total_per_1000_usd": 125.48,
+        "total_per_task_usd": 0.125,
+        "note": "Lowest LLM cost; weaker independence without a cross-vendor verifier."
+      },
+      {
+        "strategy": "Open-Weights Self-Hosted / Bedrock (DeepSeek V3.2 / Qwen3-Coder)",
+        "llm_cost_per_task_usd": 0.2586,
+        "llm_cost_per_1000_usd": 258.63,
+        "docker_compute_per_1000_usd": 60.0,
+        "total_per_1000_usd": 318.63,
+        "total_per_task_usd": 0.319,
+        "note": "Private-VPC friendly for enterprise client codebases; strong code quality."
+      },
+      {
+        "strategy": "Frontier All-In (Claude Sonnet / GPT Frontier for all 50 proposals)",
+        "llm_cost_per_task_usd": 2.2046,
+        "llm_cost_per_1000_usd": 2204.63,
+        "docker_compute_per_1000_usd": 60.0,
+        "total_per_1000_usd": 2264.63,
+        "total_per_task_usd": 2.265,
+        "note": "Expensive to burn frontier tokens on the 85-90% of candidates rejected at packaging/mutation."
+      },
+      {
+        "strategy": "Kiln Hybrid (Recommended: Cheap Generator + Frontier Verifier on Survivors Only)",
+        "llm_cost_per_task_usd": 0.2125,
+        "llm_cost_per_1000_usd": 212.48,
+        "docker_compute_per_1000_usd": 60.0,
+        "total_per_1000_usd": 272.48,
+        "total_per_task_usd": 0.272,
+        "note": "Best cost/trust ratio: 86% of bad candidates fail deterministic Docker/AST gates before frontier tokens are spent.",
+        "recommended": true
+      }
+    ]
+  }
+}

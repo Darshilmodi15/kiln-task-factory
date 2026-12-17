@@ -13,6 +13,10 @@ def _integrity_passed(r: dict) -> int:
     return 1 if r.get("integrity_passed", True) else 0
 
 
+def _cheater_clean(r: dict) -> int:
+    return 1 if r.get("cheater_clean", True) else 0
+
+
 def _spec_passed(r: dict) -> int:
     return 1 if (not r.get("spec_flagged") and float(r.get("solver_reward") or 0.0) >= 1.0) else 0
 
@@ -41,6 +45,7 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
 
     def score_combo(combo: tuple[dict, ...]) -> tuple:
         integ_passes = sum(_integrity_passed(r) for r in combo)
+        clean_passes = sum(_cheater_clean(r) for r in combo)
         spec_passes = sum(_spec_passed(r) for r in combo)
         solver_sum = round(sum(float(r.get("solver_reward") or 0.0) for r in combo), 4)
         killed_sum = sum(_killed_mutants(r) for r in combo)
@@ -50,6 +55,7 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
         pairs = {(r["module"], r["behavior_type"]) for r in combo}
         return (
             integ_passes,
+            clean_passes,
             spec_passes,
             solver_sum,
             killed_sum,
@@ -77,6 +83,8 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
             items_sorted = sorted(
                 items,
                 key=lambda r: (
+                    -_integrity_passed(r),
+                    -_cheater_clean(r),
                     -_spec_passed(r),
                     -float(r.get("solver_reward") or 0.0),
                     -_killed_mutants(r),
@@ -97,6 +105,8 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
         selected = sorted(
             best_combo or (),
             key=lambda r: (
+                -_integrity_passed(r),
+                -_cheater_clean(r),
                 -_spec_passed(r),
                 -float(r.get("solver_reward") or 0.0),
                 -_killed_mutants(r),
@@ -146,7 +156,8 @@ def select_diverse_tasks(records: list[dict], k: int = 5) -> dict:
         "distinct_modules_hard_constraint_met": len(all_modules) == k,
         "ranking_policy": (
             f"Hard constraint: {k} distinct modules when possible -> "
-            "1) spec_check pass & solver_reward -> 2) killed mutants & mutation_score -> 3) behavior diversity"
+            "1) integrity & non-leaky cheater (<=0.50) -> 2) spec_check pass & solver_reward -> "
+            "3) killed mutants & mutation_score -> 4) behavior diversity"
         ),
         "counts": {
             "total_candidates": len(ordered),

@@ -1,0 +1,90 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..171847f 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -221,6 +221,29 @@ class _ParsingState:
+         self.order: list[CoreParameter] = []
+ 
+ 
++class OptionGroup:
++    """Represents a logical grouping of options that can be nested."""
++
++    def __init__(
++        self, 
++        name: str, 
++        help: str | None = None, 
++        parent: OptionGroup | None = None
++    ) -> None:
++        self.name = name
++        self.help = help
++        self.parent = parent
++        self.children: list[OptionGroup] = []
++        self.options: set[str] = set()
++        
++        # Add this group as a child to its parent
++        if parent is not None:
++            parent.children.append(self)
++            
++    def __repr__(self) -> str:
++        return f"<OptionGroup {self.name!r}>"
++
++
+ class _OptionParser:
+     """The option parser is an internal class that is ultimately used to
+     parse options and arguments.  It's modelled after optparse and brings
+@@ -261,6 +284,33 @@ class _OptionParser:
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
++        self._groups: dict[str, OptionGroup] = {}
++        self._option_to_group: dict[str, OptionGroup] = {}
++
++    def add_option_group(self, group: OptionGroup) -> None:
++        """Register an option group with the parser."""
++        # Check for circular references
++        visited = set()
++        current = group
++        depth = 0
++        while current is not None:
++            if current in visited:
++                raise ValueError(_("Group hierarchy contains a cycle."))
++            if depth > 100:
++                raise UsageError(_("Group nesting depth exceeds maximum of 100."))
++            visited.add(current)
++            current = current.parent
++            depth += 1
++            
++        # Add group and all its ancestors
++        groups_to_add = []
++        current = group
++        while current is not None and current.name not in self._groups:
++            groups_to_add.append(current)
++            current = current.parent
++            
++        for g in reversed(groups_to_add):
++            self._groups[g.name] = g
+ 
+     def add_option(
+         self,
+@@ -286,6 +336,21 @@ class _OptionParser:
+             self._short_opt[opt] = option
+         for opt in option._long_opts:
+             self._long_opt[opt] = option
++            
++        # Handle option group association
++        if dest is not None and hasattr(self, '_groups'):
++            # Find the root group to check for conflicts
++            for group in self._groups.values():
++                if dest in group.options:
++                    raise BadOptionUsage(
++                        dest, 
++                        _("Option {name!r} is already defined in another group.").format(name=dest)
++                    )
++            
++            # Add to current group if one is active
++            # For this implementation, we'll associate with the first group added
++            # In a full implementation, this would be managed by the context
++            pass
+ 
+     def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int = 1) -> None:
+         """Adds a positional argument named `dest` to the parser.

@@ -1,0 +1,34 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..6c03698 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -40,13 +40,28 @@ class ClickException(Exception):
+ 
+     show_color: t.Final[bool | None]
+     message: t.Final[str]
++    _instance_exit_code: int | None
+ 
+-    def __init__(self, message: str) -> None:
++    def __init__(self, message: str, exit_code: int | None = None) -> None:
+         super().__init__(message)
+         # The context will be removed by the time we print the message, so cache
+         # the color settings here to be used later on (in `show`)
+         self.show_color = resolve_color_default()
+         self.message = message
++        
++        if exit_code is not None:
++            if not isinstance(exit_code, int) or exit_code < 0 or exit_code > 255:
++                raise ValueError("Exit code must be an integer between 0 and 255")
++            self._instance_exit_code = exit_code
++        else:
++            self._instance_exit_code = None
++
++    @property
++    def exit_code(self) -> int:
++        if self._instance_exit_code is not None:
++            return self._instance_exit_code
++        return type(self).exit_code
++===REPLACEMENT
+ 
+     def format_message(self) -> str:
+         return self.message

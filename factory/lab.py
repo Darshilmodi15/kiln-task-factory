@@ -229,9 +229,16 @@ def _reconstruct_best_cheater_variant(
                     else f"cheater_{ver}_{strat_name}_retry_{attempt}"
                 )
                 prompt = base_prompt if attempt == 0 else (base_prompt + "\n\n" + retry_feedback)
-                try:
-                    raw = replay_client.complete("generator", prompt, system=sys_prompt, cache_salt=salt)
-                except CacheMiss:
+                raw = None
+                for cand_role in ("generator", "eval_devstral", "eval_deepseek"):
+                    if cand_role not in cfg.llm.roles:
+                        continue
+                    try:
+                        raw = replay_client.complete(cand_role, prompt, system=sys_prompt, cache_salt=salt)
+                        break
+                    except CacheMiss:
+                        continue
+                if raw is None:
                     break
 
                 try:

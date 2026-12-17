@@ -14,6 +14,7 @@ import random
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -178,6 +179,26 @@ class LLMClient:
             headers = {"Authorization": f"Bearer {api_key}", "User-Agent": USER_AGENT}
             raw = self._get(url, headers)
             return sorted(m["id"] for m in raw.get("data", []) if "id" in m)
+        if role.provider == "bedrock_converse":
+            base = (role.base_url or "https://bedrock.us-east-1.amazonaws.com").rstrip("/")
+            url = f"{base}/inference-profiles?maxResults=100"
+            headers = {"Authorization": f"Bearer {api_key}", "User-Agent": USER_AGENT}
+            raw = self._get(url, headers)
+            return sorted(
+                p["inferenceProfileId"]
+                for p in raw.get("inferenceProfileSummaries", [])
+                if "inferenceProfileId" in p
+            )
+        if role.provider == "anthropic":
+            base = _anthropic_v1_base(role.base_url)
+            url = f"{base}/models"
+            headers = {
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+                "User-Agent": USER_AGENT,
+            }
+            raw = self._get(url, headers)
+            return sorted(m["id"] for m in raw.get("data", []) if "id" in m)
         raise LLMError(f"unknown provider {role.provider!r}")
 
     def _get(self, url: str, headers: dict) -> dict:
@@ -246,6 +267,45 @@ class LLMClient:
                 body["reasoning_effort"] = role.reasoning_effort
             return url, headers, body
 
+        if role.provider == "bedrock_converse":
+            base = (role.base_url or "https://bedrock-runtime.us-east-1.amazonaws.com").rstrip("/")
+            enc_model = urllib.parse.quote(role.model, safe="")
+            url = f"{base}/model/{enc_model}/converse"
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": USER_AGENT,
+            }
+            body: dict = {
+                "messages": [{"role": "user", "content": [{"text": prompt}]}],
+                "inferenceConfig": {
+                    "maxTokens": role.max_output_tokens,
+                    "temperature": role.temperature,
+                },
+            }
+            if system:
+                body["system"] = [{"text": system}]
+            return url, headers, body
+
+        if role.provider == "anthropic":
+            base = _anthropic_v1_base(role.base_url)
+            url = f"{base}/messages"
+            headers = {
+                "Content-Type": "application/json",
+                "x-api-key": api_key,
+                "anthropic-version": "2023-06-01",
+                "User-Agent": USER_AGENT,
+            }
+            body = {
+                "model": role.model,
+                "max_tokens": role.max_output_tokens,
+                "temperature": role.temperature,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+            if system:
+                body["system"] = system
+            return url, headers, body
+
         raise LLMError(f"unknown provider {role.provider!r}")
 
     @staticmethod
@@ -257,6 +317,24 @@ class LLMClient:
                     "prompt_tokens": u.get("promptTokenCount"),
                     "completion_tokens": u.get("candidatesTokenCount"),
                     "total_tokens": u.get("totalTokenCount"),
+                }
+        elif role.provider == "anthropic":
+            u = raw.get("usage")
+            if isinstance(u, dict):
+                inp = u.get("input_tokens")
+                out = u.get("output_tokens")
+                return {
+                    "prompt_tokens": inp,
+                    "completion_tokens": out,
+                    "total_tokens": (inp + out) if (isinstance(inp, int) and isinstance(out, int)) else None,
+                }
+        elif role.provider == "bedrock_converse":
+            u = raw.get("usage")
+            if isinstance(u, dict):
+                return {
+                    "prompt_tokens": u.get("inputTokens"),
+                    "completion_tokens": u.get("outputTokens"),
+                    "total_tokens": u.get("totalTokens"),
                 }
         else:
             u = raw.get("usage")
@@ -274,13 +352,26 @@ class LLMClient:
             if role.provider == "gemini":
                 parts = raw["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts)
+            elif role.provider == "anthropic":
+                blocks = raw["content"]
+                text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+            elif role.provider == "bedrock_converse":
+                blocks = raw["output"]["message"]["content"]
+                text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict))
             else:
-                text = raw["choices"][0]["message"]["content"]
+                msg = raw["choices"][0]["message"]
+                text = msg.get("content") or msg.get("reasoning_content") or ""
             if not isinstance(text, str) or not text.strip():
                 raise LLMError(f"empty {role.provider} response: {json.dumps(raw)[:500]}")
             return text
         except (KeyError, IndexError, TypeError) as e:
             raise LLMError(f"unexpected {role.provider} response: {json.dumps(raw)[:500]}") from e
+
+
+def _anthropic_v1_base(base_url: str | None) -> str:
+    """Normalize an Anthropic base URL to end with a single `/v1` segment."""
+    base = (base_url or "https://api.anthropic.com/v1").rstrip("/")
+    return base if base.endswith("/v1") else f"{base}/v1"
 
 
 def _exceeds_tpm_limit(detail: str) -> bool:

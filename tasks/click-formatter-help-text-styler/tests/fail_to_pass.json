@@ -1,0 +1,10 @@
+[
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_styles",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_text",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_indented_styled_text",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_text",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_with_indentation",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_no_styles",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_unknown_style_fallback",
+ "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_with_styles"
+]

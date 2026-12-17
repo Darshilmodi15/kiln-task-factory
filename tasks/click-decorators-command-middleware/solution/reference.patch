@@ -1,0 +1,67 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..260d78f 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -168,6 +168,7 @@ def command(
+ def command(
+     name: str | _AnyCallable | None = None,
+     cls: type[CmdType] | None = None,
++    middleware: t.Sequence[t.Callable] | None = None,
+     **attrs: t.Any,
+ ) -> Command | t.Callable[[_AnyCallable], Command | CmdType]:
+     r"""Creates a new :class:`Command` and uses the decorated function as
+@@ -190,6 +191,9 @@ def command(
+     :param name: The name of the command. Defaults to modifying the function's
+         name as described above.
+     :param cls: The command class to create. Defaults to :class:`Command`.
++    :param middleware: A list of middleware functions to wrap the command callback.
++        Each middleware receives (ctx, cmd, *args, **kwargs) and should call
++        ctx.invoke(cmd, *args, **kwargs) to continue the chain.
+ 
+     .. versionchanged:: 8.2
+         The suffixes ``_command``, ``_cmd``, ``_group``, and ``_grp`` are
+@@ -245,7 +249,43 @@ def command(
+             if sep and suffix in {"command", "cmd", "group", "grp"}:
+                 cmd_name = cmd_left
+ 
+-        cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
++        # Handle middleware wrapping
++        if middleware:
++            # Validate that all middleware are callable
++            for mw in middleware:
++                if not callable(mw):
++                    raise TypeError("All middleware must be callable")
++            
++            # Create a wrapper that chains through middleware
++            original_callback = f
++            
++            def middleware_wrapper(*args, **kwargs):
++                ctx = get_current_context()
++                
++                # Build the middleware chain from inside out
++                def chain_invoke(cmd, cmd_args, cmd_kwargs):
++                    return ctx.invoke(cmd, *cmd_args, **cmd_kwargs)
++                
++                # Apply middleware in reverse order to build the chain correctly
++                for mw in reversed(middleware):
++                    # Capture current chain_invoke in closure
++                    next_chain = chain_invoke
++                    def make_chain(mw_func, next_func):
++                        def inner_chain(cmd, cmd_args, cmd_kwargs):
++                            return mw_func(ctx, cmd, *cmd_args, **cmd_kwargs)
++                        return inner_chain
++                    chain_invoke = make_chain(mw, next_chain)
++                
++                # Start the chain with the original callback
++                return chain_invoke(original_callback, args, kwargs)
++            
++            # Use the middleware wrapper as the callback
++            cmd_callback = middleware_wrapper
++        else:
++            # No middleware, use original callback
++            cmd_callback = f
++
++        cmd = cls(name=cmd_name, callback=cmd_callback, params=params, **attrs)
+         cmd.__doc__ = f.__doc__
+         return cmd
+ 

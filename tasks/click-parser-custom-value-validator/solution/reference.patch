@@ -1,0 +1,103 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..1bb8ebd 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -167,6 +167,8 @@ class _Option:
+         return self.action in ("store", "append")
+ 
+     def process(self, value: t.Any, state: _ParsingState) -> None:
++        if state.parser is not None:
++            state.parser.validate_value(self.dest, value, "option")
+         if self.action == "store":
+             state.opts[self.dest] = value  # type: ignore
+         elif self.action == "store_const":
+@@ -209,16 +211,19 @@ class _Argument:
+         if value == ():
+             value = UNSET
+ 
++        if state.parser is not None:
++            state.parser.validate_value(self.dest, value, "argument")
+         state.opts[self.dest] = value  # type: ignore
+         state.order.append(self.obj)
+ 
+ 
+ class _ParsingState:
+-    def __init__(self, rargs: list[str]) -> None:
++    def __init__(self, rargs: list[str], parser: _OptionParser | None = None) -> None:
+         self.opts: dict[str, t.Any] = {}
+         self.largs: list[str] = []
+         self.rargs = rargs
+         self.order: list[CoreParameter] = []
++        self.parser = parser
+ 
+ 
+ class _OptionParser:
+@@ -261,6 +266,7 @@ class _OptionParser:
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
++        self._validators: list[t.Callable[[str, t.Any, str], str | None]] = []
+ 
+     def add_option(
+         self,
+@@ -295,6 +301,51 @@ class _OptionParser:
+         """
+         self._args.append(_Argument(obj, dest=dest, nargs=nargs))
+ 
++    def add_validator(self, validator_func: t.Callable[[str, t.Any, str], str | None]) -> None:
++        """Adds a validator function that will be called for each parsed option and argument value.
++
++        The validator function signature is::
++
++            def validator(param_name: str, value: t.Any, param_type: str) -> str | None
++
++        ``param_name`` is the destination name of the parameter (dest).
++        ``value`` is the parsed value (string, tuple of strings, or internal sentinel).
++        ``param_type`` is either ``"option"`` or ``"argument"``.
++
++        If validation passes, return ``None``. If validation fails, return an error message string.
++        The parser will raise ``BadOptionUsage`` (for options) or ``BadArgumentUsage`` (for arguments)
++        with that message.
++
++        Validators are called in the order they were added. The first failing validator stops processing.
++        """
++        self._validators.append(validator_func)
++
++    def validate_value(self, param_name: str, value: t.Any, param_type: str) -> None:
++        """Run all registered validators for the given parameter.
++
++        :param param_name: Destination name.
++        :param value: Parsed value.
++        :param param_type: Either ``"option"`` or ``"argument"``.
++        :raises BadOptionUsage: If validation fails for an option.
++        :raises BadArgumentUsage: If validation fails for an argument.
++        """
++        if value is UNSET or value is FLAG_NEEDS_VALUE:
++            return
++        if isinstance(value, tuple):
++            for v in value:
++                if v is not UNSET:
++                    self.validate_value(param_name, v, param_type)
++            return
++        for validator in self._validators:
++            msg = validator(param_name, value, param_type)
++            if msg is not None:
++                if param_type == "option":
++                    from .exceptions import BadOptionUsage
++                    raise BadOptionUsage(param_name, str(msg))
++                else:
++                    from .exceptions import BadArgumentUsage
++                    raise BadArgumentUsage(str(msg))
++
+     def parse_args(
+         self, args: list[str]
+     ) -> tuple[dict[str, t.Any], list[str], list[CoreParameter]]:
+@@ -304,7 +355,7 @@ class _OptionParser:
+         appear on the command line.  If arguments appear multiple times they
+         will be memorized multiple times as well.
+         """
+-        state = _ParsingState(args)
++        state = _ParsingState(args, self)
+         try:
+             self._process_args_for_options(state)
+             self._process_args_for_args(state)

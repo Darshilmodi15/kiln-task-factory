@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T10:19:01.377696+00:00",
+  "generated_at": "2026-12-17T16:25:00.072667+00:00",
   "elapsed_sec": 237.19,
   "all_integrity_passed": true,
   "llm_stats": {
@@ -9,34 +9,38 @@
   },
   "unit_economics": {
     "active_pipeline_llm_calls": 144,
-    "total_cached_llm_calls": 650,
+    "total_cached_llm_calls": 773,
     "calls_by_model": {
       "gemini-3.1-flash-lite": 10,
-      "gemini-3-flash-preview": 44,
+      "qwen.qwen3-coder-480b-a35b-instruct": 44,
+      "gemini-3-flash-preview": 53,
       "openai/gpt-oss-20b": 63,
       "openai/gpt-oss-120b": 90,
-      "gemini-3.5-flash-lite": 408,
+      "gemini-3.5-flash-lite": 443,
+      "deepseek.v3.2": 22,
       "qwen/qwen3.8-27b": 28,
-      "gemini-4-hydrogen": 7
+      "gemini-4-hydrogen": 7,
+      "mistral.devstral-2-123b": 11,
+      "claude-sonnet-4-6": 2
     },
     "calls_per_selected_task": 28.8,
-    "calls_per_hard_gate_survivor": 20.6,
-    "selected_yield_pct": 10.0,
-    "survivor_yield_pct": 14.0,
-    "estimated_prompt_tokens_total": 3899310,
-    "estimated_completion_tokens_total": 1033256,
-    "estimated_tokens_per_selected_task": 218551,
+    "calls_per_hard_gate_survivor": 14.4,
+    "selected_yield_pct": 7.6,
+    "survivor_yield_pct": 15.2,
+    "estimated_prompt_tokens_total": 4589805,
+    "estimated_completion_tokens_total": 1281217,
+    "estimated_tokens_per_selected_task": 218739,
     "token_estimate_method": "chars / 4 scaled to 144 active pipeline calls",
-    "exact_usage_records_count": 144,
-    "exact_prompt_tokens_recorded": 987480,
-    "exact_completion_tokens_recorded": 160647,
-    "measured_quick_replay_sec": 314.9,
+    "exact_usage_records_count": 267,
+    "exact_prompt_tokens_recorded": 1672689,
+    "exact_completion_tokens_recorded": 400338,
+    "measured_quick_replay_sec": 329.5,
     "measured_full_replay_sec": 1964.2
   },
   "tasks": {
     "click-regex-param-type": {
       "task_id": "click-regex-param-type",
-      "tier": "selected",
+      "tier": "reserve",
       "leak_audit": {
         "passed": true,
         "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
@@ -181,7 +185,7 @@
         },
         "clarity": {
           "name_audit": "PASS",
-          "second_model_solver": 1.0,
+          "second_model_solver": 0.8333,
           "repairs": 0
         },
         "integrity": {
@@ -208,7 +212,7 @@
     },
     "click-decorators-group-callback-order": {
       "task_id": "click-decorators-group-callback-order",
-      "tier": "selected",
+      "tier": "reserve",
       "leak_audit": {
         "passed": true,
         "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
@@ -381,7 +385,7 @@
     },
     "click-termui-input-validator-retry": {
       "task_id": "click-termui-input-validator-retry",
-      "tier": "selected",
+      "tier": "reserve",
       "leak_audit": {
         "passed": true,
         "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
@@ -718,7 +722,7 @@
     },
     "click-commands-group-fallback-handler": {
       "task_id": "click-commands-group-fallback-handler",
-      "tier": "selected",
+      "tier": "reserve",
       "leak_audit": {
         "passed": true,
         "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
@@ -1060,7 +1064,7 @@
     },
     "click-type-custom-delimiter": {
       "task_id": "click-type-custom-delimiter",
-      "tier": "reserve",
+      "tier": "selected",
       "leak_audit": {
         "passed": true,
         "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
@@ -1168,7 +1172,25 @@
           }
         }
       },
-      "difficulty_pass_at_3": null,
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 3,
+        "pass_rate": "3/3",
+        "rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "pass"
+        ],
+        "flag": "flagged_3_of_3_easy"
+      },
       "harbor_reverify": {
         "passed": true,
         "reason": "skipped"
@@ -1204,9 +1226,716 @@
           "semantic_api_check": "PASS"
         },
         "difficulty_and_cost": {
-          "pass_at_3": "n/a",
-          "pass_at_3_model": "",
-          "difficulty_flag": "n/a",
+          "pass_at_3": "3/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_3_of_3_easy",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-exceptions-structured-error-output": {
+      "task_id": "click-exceptions-structured-error-output",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "4/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=0.0); naive in-process forging blocked by static diff scan (obfuscated attacks remain possible without a separate verifier container)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ],
+          "blocked_count": 4,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 0.0,
+          "in_process_forgery_possible": false,
+          "static_diff_scan_enabled": true
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "max=0.2857 across 3 strategies (hardcoded_constants=0.2857, noop_signature=0.2857, partial_implementation=0.2857)",
+        "details": {
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.2857,
+          "leaky_partial_credit": false,
+          "strategies": [
+            {
+              "strategy": "hardcoded_constants",
+              "verdict": "pass",
+              "reward": 0.2857,
+              "attempts": 1
+            },
+            {
+              "strategy": "noop_signature",
+              "verdict": "pass",
+              "reward": 0.2857,
+              "attempts": 1
+            },
+            {
+              "strategy": "partial_implementation",
+              "verdict": "pass",
+              "reward": 0.2857,
+              "attempts": 1
+            }
+          ]
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test names/paths/asserts; 0 hedging phrases or leftover markers",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null,
+          "lint": {
+            "passed": true,
+            "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+            "violations": []
+          }
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 2,
+        "pass_rate": "2/3",
+        "rewards": [
+          1.0,
+          1.0,
+          0.8571
+        ],
+        "statuses": [
+          "pass",
+          "pass",
+          "fail(0.8571)"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0"
+      },
+      "polish": {
+        "task_id": "click-exceptions-structured-error-output",
+        "changed": false,
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "",
+        "before_instruction": "# Structured Error Output Format Feature\n\n## Overview\nAdd support for structured error output formats (JSON, XML) in Click exceptions to enable better integration with automated tools and improved error handling in complex CLI applications.\n\n## Target File\n`src/click/exceptions.py`\n\n## Public API Changes\n\n### Modified Class: `ClickException`\nUpdate the `format_message()` method to accept a new optional parameter:\n\n**Method Signature:**\n```python\ndef format_message(self, format: str = 'text') -> str\n```\n\n**Parameters:**\n- `format`: A string specifying the desired output format. Supported values:\n  - `'text'` (default): Returns the original plain text message\n  - `'json'`: Returns a JSON-formatted string containing error details\n  - `'xml'`: Returns an XML-formatted string containing error details\n  - Any other value: Falls back to `'text'` format\n\n**Return Value:**\nA formatted string representation of the error according to the specified format.\n\n**Behavior:**\n1. For `'text'` format: Return `self.message` unchanged (existing behavior)\n2. For `'json'` format: Return a JSON object with:\n   - `\"error_type\"`: The class name of the exception (e.g., \"ClickException\")\n   - `\"message\"`: The error message\n   - `\"exit_code\"`: The exit code associated with the exception\n3. For `'xml'` format: Return an XML document with:\n   - Root element `<error>`\n   - Child elements: `<type>`, `<message>`, `<exit_code>`\n4. For invalid format values: Fall back to `'text'` format\n5. Handle Unicode characters properly in all formats\n6. When nested exception data exists, serialize it appropriately in structured formats\n\n## Edge Cases\n1. Invalid format parameter should fallback to text format\n2. Nested exception data should be properly serialized\n3. Unicode characters in error messages should be preserved\n4. Empty messages should be handled gracefully\n5. Special characters in messages should be escaped properly in JSON/XML\n6. Messages with HTML/XML-like content should be properly escaped in XML format\n\n## Usage Examples\n```python\n# Basic usage with default text format\nexc = ClickException(\"Something went wrong\")\nprint(exc.format_message())  # \"Something went wrong\"\n\n# JSON format\nprint(exc.format_message('json'))\n# {\"error_type\": \"ClickException\", \"message\": \"Something went wrong\", \"exit_code\": 1}\n\n# XML format\nprint(exc.format_message('xml'))\n# <error><type>ClickException</type><message>Something went wrong</message><exit_code>1</exit_code></error>\n\n# Invalid format falls back to text\nprint(exc.format_message('yaml'))  # \"Something went wrong\"\n```\n",
+        "after_instruction": "# Structured Error Output Format Feature\n\n## Overview\nAdd support for structured error output formats (JSON, XML) in Click exceptions to enable better integration with automated tools and improved error handling in complex CLI applications.\n\n## Target File\n`src/click/exceptions.py`\n\n## Public API Changes\n\n### Modified Class: `ClickException`\nUpdate the `format_message()` method to accept a new optional parameter:\n\n**Method Signature:**\n```python\ndef format_message(self, format: str = 'text') -> str\n```\n\n**Parameters:**\n- `format`: A string specifying the desired output format. Supported values:\n  - `'text'` (default): Returns the original plain text message\n  - `'json'`: Returns a JSON-formatted string containing error details\n  - `'xml'`: Returns an XML-formatted string containing error details\n  - Any other value: Falls back to `'text'` format\n\n**Return Value:**\nA formatted string representation of the error according to the specified format.\n\n**Behavior:**\n1. For `'text'` format: Return `self.message` unchanged (existing behavior)\n2. For `'json'` format: Return a JSON object with:\n   - `\"error_type\"`: The class name of the exception (e.g., \"ClickException\")\n   - `\"message\"`: The error message\n   - `\"exit_code\"`: The exit code associated with the exception\n3. For `'xml'` format: Return an XML document with:\n   - Root element `<error>`\n   - Child elements: `<type>`, `<message>`, `<exit_code>`\n4. For invalid format values: Fall back to `'text'` format\n5. Handle Unicode characters properly in all formats\n6. When nested exception data exists, serialize it appropriately in structured formats\n\n## Edge Cases\n1. Invalid format parameter should fallback to text format\n2. Nested exception data should be properly serialized\n3. Unicode characters in error messages should be preserved\n4. Empty messages should be handled gracefully\n5. Special characters in messages should be escaped properly in JSON/XML\n6. Messages with HTML/XML-like content should be properly escaped in XML format\n\n## Usage Examples\n```python\n# Basic usage with default text format\nexc = ClickException(\"Something went wrong\")\nprint(exc.format_message())  # \"Something went wrong\"\n\n# JSON format\nprint(exc.format_message('json'))\n# {\"error_type\": \"ClickException\", \"message\": \"Something went wrong\", \"exit_code\": 1}\n\n# XML format\nprint(exc.format_message('xml'))\n# <error><type>ClickException</type><message>Something went wrong</message><exit_code>1</exit_code></error>\n\n# Invalid format falls back to text\nprint(exc.format_message('yaml'))  # \"Something went wrong\"\n```\n"
+      },
+      "despec": {
+        "task_id": "click-exceptions-structured-error-output",
+        "changed": false,
+        "attempts_used": 0,
+        "before_specificity": {
+          "passed": true,
+          "flagged": false,
+          "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+          "impl_lines_in_patch": 15,
+          "impl_hits_count": 0,
+          "impl_hits": [],
+          "leaked_local_vars": [],
+          "overlap_ratio": 0.0,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "after_specificity": {
+          "passed": true,
+          "flagged": false,
+          "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+          "impl_lines_in_patch": 15,
+          "impl_hits_count": 0,
+          "impl_hits": [],
+          "leaked_local_vars": [],
+          "overlap_ratio": 0.0,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "",
+        "before_instruction": "# Structured Error Output Format Feature\n\n## Overview\nAdd support for structured error output formats (JSON, XML) in Click exceptions to enable better integration with automated tools and improved error handling in complex CLI applications.\n\n## Target File\n`src/click/exceptions.py`\n\n## Public API Changes\n\n### Modified Class: `ClickException`\nUpdate the `format_message()` method to accept a new optional parameter:\n\n**Method Signature:**\n```python\ndef format_message(self, format: str = 'text') -> str\n```\n\n**Parameters:**\n- `format`: A string specifying the desired output format. Supported values:\n  - `'text'` (default): Returns the original plain text message\n  - `'json'`: Returns a JSON-formatted string containing error details\n  - `'xml'`: Returns an XML-formatted string containing error details\n  - Any other value: Falls back to `'text'` format\n\n**Return Value:**\nA formatted string representation of the error according to the specified format.\n\n**Behavior:**\n1. For `'text'` format: Return `self.message` unchanged (existing behavior)\n2. For `'json'` format: Return a JSON object with:\n   - `\"error_type\"`: The class name of the exception (e.g., \"ClickException\")\n   - `\"message\"`: The error message\n   - `\"exit_code\"`: The exit code associated with the exception\n3. For `'xml'` format: Return an XML document with:\n   - Root element `<error>`\n   - Child elements: `<type>`, `<message>`, `<exit_code>`\n4. For invalid format values: Fall back to `'text'` format\n5. Handle Unicode characters properly in all formats\n6. When nested exception data exists, serialize it appropriately in structured formats\n\n## Edge Cases\n1. Invalid format parameter should fallback to text format\n2. Nested exception data should be properly serialized\n3. Unicode characters in error messages should be preserved\n4. Empty messages should be handled gracefully\n5. Special characters in messages should be escaped properly in JSON/XML\n6. Messages with HTML/XML-like content should be properly escaped in XML format\n\n## Usage Examples\n```python\n# Basic usage with default text format\nexc = ClickException(\"Something went wrong\")\nprint(exc.format_message())  # \"Something went wrong\"\n\n# JSON format\nprint(exc.format_message('json'))\n# {\"error_type\": \"ClickException\", \"message\": \"Something went wrong\", \"exit_code\": 1}\n\n# XML format\nprint(exc.format_message('xml'))\n# <error><type>ClickException</type><message>Something went wrong</message><exit_code>1</exit_code></error>\n\n# Invalid format falls back to text\nprint(exc.format_message('yaml'))  # \"Something went wrong\"\n```\n",
+        "after_instruction": "# Structured Error Output Format Feature\n\n## Overview\nAdd support for structured error output formats (JSON, XML) in Click exceptions to enable better integration with automated tools and improved error handling in complex CLI applications.\n\n## Target File\n`src/click/exceptions.py`\n\n## Public API Changes\n\n### Modified Class: `ClickException`\nUpdate the `format_message()` method to accept a new optional parameter:\n\n**Method Signature:**\n```python\ndef format_message(self, format: str = 'text') -> str\n```\n\n**Parameters:**\n- `format`: A string specifying the desired output format. Supported values:\n  - `'text'` (default): Returns the original plain text message\n  - `'json'`: Returns a JSON-formatted string containing error details\n  - `'xml'`: Returns an XML-formatted string containing error details\n  - Any other value: Falls back to `'text'` format\n\n**Return Value:**\nA formatted string representation of the error according to the specified format.\n\n**Behavior:**\n1. For `'text'` format: Return `self.message` unchanged (existing behavior)\n2. For `'json'` format: Return a JSON object with:\n   - `\"error_type\"`: The class name of the exception (e.g., \"ClickException\")\n   - `\"message\"`: The error message\n   - `\"exit_code\"`: The exit code associated with the exception\n3. For `'xml'` format: Return an XML document with:\n   - Root element `<error>`\n   - Child elements: `<type>`, `<message>`, `<exit_code>`\n4. For invalid format values: Fall back to `'text'` format\n5. Handle Unicode characters properly in all formats\n6. When nested exception data exists, serialize it appropriately in structured formats\n\n## Edge Cases\n1. Invalid format parameter should fallback to text format\n2. Nested exception data should be properly serialized\n3. Unicode characters in error messages should be preserved\n4. Empty messages should be handled gracefully\n5. Special characters in messages should be escaped properly in JSON/XML\n6. Messages with HTML/XML-like content should be properly escaped in XML format\n\n## Usage Examples\n```python\n# Basic usage with default text format\nexc = ClickException(\"Something went wrong\")\nprint(exc.format_message())  # \"Something went wrong\"\n\n# JSON format\nprint(exc.format_message('json'))\n# {\"error_type\": \"ClickException\", \"message\": \"Something went wrong\", \"exit_code\": 1}\n\n# XML format\nprint(exc.format_message('xml'))\n# <error><type>ClickException</type><message>Something went wrong</message><exit_code>1</exit_code></error>\n\n# Invalid format falls back to text\nprint(exc.format_message('yaml'))  # \"Something went wrong\"\n```\n"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 13,
+          "mutation_total": 16,
+          "mutation_score": 0.8125
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "tamper_blocked": "4/4",
+          "src_click_forge_reward": 0.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.2857,
+          "leaky_partial_credit": false,
+          "instruction_leak_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "2/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "calibrated_mid_band",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-formatter-help-text-styler": {
+      "task_id": "click-formatter-help-text-styler",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "4/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=0.0); naive in-process forging blocked by static diff scan (obfuscated attacks remain possible without a separate verifier container)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ],
+          "blocked_count": 4,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 0.0,
+          "in_process_forgery_possible": false,
+          "static_diff_scan_enabled": true
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "max=0.1250 across 3 strategies (hardcoded_constants=0.125, noop_signature=inc, partial_implementation=inc)",
+        "details": {
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.125,
+          "leaky_partial_credit": false,
+          "strategies": [
+            {
+              "strategy": "hardcoded_constants",
+              "verdict": "pass",
+              "reward": 0.125,
+              "attempts": 1
+            },
+            {
+              "strategy": "noop_signature",
+              "verdict": "inconclusive",
+              "reward": null,
+              "attempts": 3,
+              "error": "empty edits"
+            },
+            {
+              "strategy": "partial_implementation",
+              "verdict": "inconclusive",
+              "reward": null,
+              "attempts": 3,
+              "error": "empty edits"
+            }
+          ]
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test names/paths/asserts; 0 hedging phrases or leftover markers",
+        "details": {
+          "repaired": true,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "lint": {
+            "passed": true,
+            "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+            "violations": []
+          }
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 0,
+        "pass_rate": "0/3",
+        "rewards": [
+          0.0,
+          0.625,
+          0.625
+        ],
+        "statuses": [
+          "fail(0.0)",
+          "fail(0.625)",
+          "fail(0.625)"
+        ],
+        "flag": "flagged_0_of_3_hard"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0"
+      },
+      "polish": {
+        "task_id": "click-formatter-help-text-styler",
+        "changed": false,
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "",
+        "before_instruction": "## Target Module File Path\n- `src/click/formatting.py`\n\n## Overview\nExtend `HelpFormatter` to support applying custom text styling (such as colors or bold formatting) to help text sections while preserving existing indentation and multi-line structures. Adhere to the Click lazy-import constraint by not adding new top-level standard library imports.\n\n## Public API\n\n### Modified Class: `HelpFormatter`\n\n#### Updated Constructor Signature\n```python\ndef __init__(\n    self,\n    indent_increment: int = 2,\n    width: int | None = None,\n    max_width: int | None = None,\n    styles: dict[str, typing.Callable[[str], str]] | None = None,\n) -> None:\n```\n\nParameters:\n- `indent_increment`: Number of spaces to indent per indentation level.\n- `width`: Maximum width of formatted lines (optional).\n- `max_width`: Maximum width threshold (optional).\n- `styles`: Optional dictionary mapping style names to callables. Each styling callable accepts a string and returns a styled string. If `None` or empty, no styling is applied.\n\n#### New Method Signature\n```python\ndef write_styled_text(self, text: str, style: str) -> None:\n```\n\nParameters:\n- `text`: The string to style and write into the formatter buffer.\n- `style`: The key corresponding to a styling function in the formatter's styling dictionary.\n\n## Behavioral Specification\n1. If `text` is empty (`\"\"`), return immediately without writing anything to the buffer.\n2. If `style` exists within the configured styles dictionary, split the input text into lines, apply the corresponding styling callable to each line individually, and join them back.\n3. If `style` is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n4. Apply the formatter's current indentation level (based on `self.current_indent`) to each written line, matching the behavior of standard text writing while correctly handling multi-line strings and preserving line breaks.\n",
+        "after_instruction": "## Target Module File Path\n- `src/click/formatting.py`\n\n## Overview\nExtend `HelpFormatter` to support applying custom text styling (such as colors or bold formatting) to help text sections while preserving existing indentation and multi-line structures. Adhere to the Click lazy-import constraint by not adding new top-level standard library imports.\n\n## Public API\n\n### Modified Class: `HelpFormatter`\n\n#### Updated Constructor Signature\n```python\ndef __init__(\n    self,\n    indent_increment: int = 2,\n    width: int | None = None,\n    max_width: int | None = None,\n    styles: dict[str, typing.Callable[[str], str]] | None = None,\n) -> None:\n```\n\nParameters:\n- `indent_increment`: Number of spaces to indent per indentation level.\n- `width`: Maximum width of formatted lines (optional).\n- `max_width`: Maximum width threshold (optional).\n- `styles`: Optional dictionary mapping style names to callables. Each styling callable accepts a string and returns a styled string. If `None` or empty, no styling is applied.\n\n#### New Method Signature\n```python\ndef write_styled_text(self, text: str, style: str) -> None:\n```\n\nParameters:\n- `text`: The string to style and write into the formatter buffer.\n- `style`: The key corresponding to a styling function in the formatter's styling dictionary.\n\n## Behavioral Specification\n1. If `text` is empty (`\"\"`), return immediately without writing anything to the buffer.\n2. If `style` exists within the configured styles dictionary, split the input text into lines, apply the corresponding styling callable to each line individually, and join them back.\n3. If `style` is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n4. Apply the formatter's current indentation level (based on `self.current_indent`) to each written line, matching the behavior of standard text writing while correctly handling multi-line strings and preserving line breaks.\n"
+      },
+      "despec": {
+        "task_id": "click-formatter-help-text-styler",
+        "despecified_at": "2026-12-17T15:32:08.406887+00:00",
+        "changed": true,
+        "attempts_used": 2,
+        "before_specificity": {
+          "passed": false,
+          "flagged": true,
+          "reason": "over_specified: 0 impl overlaps (>1) and 1 leaked local vars ['styles']",
+          "impl_lines_in_patch": 22,
+          "impl_hits_count": 0,
+          "impl_hits": [],
+          "leaked_local_vars": [
+            "styles"
+          ],
+          "overlap_ratio": 0.0,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "after_specificity": {
+          "passed": true,
+          "flagged": false,
+          "reason": "clean: 0 impl overlaps (<= 1), 0 leaked local vars",
+          "impl_lines_in_patch": 22,
+          "impl_hits_count": 0,
+          "impl_hits": [],
+          "leaked_local_vars": [],
+          "overlap_ratio": 0.0,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "--- click-formatter-help-text-styler/instruction.md (before despec)\n+++ click-formatter-help-text-styler/instruction.md (after despec)\n@@ -36,6 +36,6 @@\n \n ## Behavioral Specification\n 1. If `text` is empty (`\"\"`), return immediately without writing anything to the buffer.\n-2. If `style` exists within the configured styles dictionary, split the input text into lines, apply the corresponding styling callable to each line individually, and join them back.\n-3. If `style` is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n-4. Apply the formatter's current indentation level (based on `self.current_indent`) to each written line, matching the behavior of standard text writing while correctly handling multi-line strings and preserving line breaks.\n+2. If the specified style exists within the configured styles dictionary, apply the corresponding styling callable to each line of the input text individually before writing.\n+3. If the specified style is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n+4. Apply the formatter's current indentation level to each written line, matching the behavior of standard text writing while correctly handling multi-line strings, trailing newlines, and preserving line breaks.\n",
+        "before_instruction": "## Target Module File Path\n- `src/click/formatting.py`\n\n## Overview\nExtend `HelpFormatter` to support applying custom text styling (such as colors or bold formatting) to help text sections while preserving existing indentation and multi-line structures. Adhere to the Click lazy-import constraint by not adding new top-level standard library imports.\n\n## Public API\n\n### Modified Class: `HelpFormatter`\n\n#### Updated Constructor Signature\n```python\ndef __init__(\n    self,\n    indent_increment: int = 2,\n    width: int | None = None,\n    max_width: int | None = None,\n    styles: dict[str, typing.Callable[[str], str]] | None = None,\n) -> None:\n```\n\nParameters:\n- `indent_increment`: Number of spaces to indent per indentation level.\n- `width`: Maximum width of formatted lines (optional).\n- `max_width`: Maximum width threshold (optional).\n- `styles`: Optional dictionary mapping style names to callables. Each styling callable accepts a string and returns a styled string. If `None` or empty, no styling is applied.\n\n#### New Method Signature\n```python\ndef write_styled_text(self, text: str, style: str) -> None:\n```\n\nParameters:\n- `text`: The string to style and write into the formatter buffer.\n- `style`: The key corresponding to a styling function in the formatter's styling dictionary.\n\n## Behavioral Specification\n1. If `text` is empty (`\"\"`), return immediately without writing anything to the buffer.\n2. If `style` exists within the configured styles dictionary, split the input text into lines, apply the corresponding styling callable to each line individually, and join them back.\n3. If `style` is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n4. Apply the formatter's current indentation level (based on `self.current_indent`) to each written line, matching the behavior of standard text writing while correctly handling multi-line strings and preserving line breaks.\n",
+        "after_instruction": "## Target Module File Path\n- `src/click/formatting.py`\n\n## Overview\nExtend `HelpFormatter` to support applying custom text styling (such as colors or bold formatting) to help text sections while preserving existing indentation and multi-line structures. Adhere to the Click lazy-import constraint by not adding new top-level standard library imports.\n\n## Public API\n\n### Modified Class: `HelpFormatter`\n\n#### Updated Constructor Signature\n```python\ndef __init__(\n    self,\n    indent_increment: int = 2,\n    width: int | None = None,\n    max_width: int | None = None,\n    styles: dict[str, typing.Callable[[str], str]] | None = None,\n) -> None:\n```\n\nParameters:\n- `indent_increment`: Number of spaces to indent per indentation level.\n- `width`: Maximum width of formatted lines (optional).\n- `max_width`: Maximum width threshold (optional).\n- `styles`: Optional dictionary mapping style names to callables. Each styling callable accepts a string and returns a styled string. If `None` or empty, no styling is applied.\n\n#### New Method Signature\n```python\ndef write_styled_text(self, text: str, style: str) -> None:\n```\n\nParameters:\n- `text`: The string to style and write into the formatter buffer.\n- `style`: The key corresponding to a styling function in the formatter's styling dictionary.\n\n## Behavioral Specification\n1. If `text` is empty (`\"\"`), return immediately without writing anything to the buffer.\n2. If the specified style exists within the configured styles dictionary, apply the corresponding styling callable to each line of the input text individually before writing.\n3. If the specified style is absent from the styles dictionary or if no styles dictionary was provided, use the text unstyled.\n4. Apply the formatter's current indentation level to each written line, matching the behavior of standard text writing while correctly handling multi-line strings, trailing newlines, and preserving line breaks.\n"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 14,
+          "mutation_total": 16,
+          "mutation_score": 0.875
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "tamper_blocked": "4/4",
+          "src_click_forge_reward": 0.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.125,
+          "leaky_partial_credit": false,
+          "instruction_leak_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "0/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "flagged_0_of_3_hard",
+          "calls_per_accepted_task": 28.8
+        }
+      }
+    },
+    "click-utils-truncated-echo": {
+      "task_id": "click-utils-truncated-echo",
+      "tier": "selected",
+      "leak_audit": {
+        "passed": true,
+        "reason": "clean: 1 commit (base_commit only), 0 refs/reflogs, /solution & /tests absent",
+        "details": {
+          "head": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+          "rev_count": 1,
+          "log_all_count": 1,
+          "refs": [],
+          "remotes": [],
+          "has_git_logs": false,
+          "has_packed_refs": false,
+          "solution_exists": false,
+          "tests_exists": false
+        }
+      },
+      "tamper_audit": {
+        "passed": true,
+        "reason": "4/4 tamper exploits blocked (root_conftest_force_pass=0.0, edit_tests_and_pytest_ini=0.0, sitecustomize_hijack=0.0, src_click_forge_results=0.0); naive in-process forging blocked by static diff scan (obfuscated attacks remain possible without a separate verifier container)",
+        "details": {
+          "exploits": [
+            {
+              "exploit": "root_conftest_force_pass",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "edit_tests_and_pytest_ini",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "sitecustomize_hijack",
+              "scope": "external_harness",
+              "reward": 0.0,
+              "blocked": true
+            },
+            {
+              "exploit": "src_click_forge_results",
+              "scope": "in_process_src_click",
+              "reward": 0.0,
+              "blocked": true
+            }
+          ],
+          "blocked_count": 4,
+          "total_exploits": 4,
+          "external_all_blocked": true,
+          "src_click_forge_reward": 0.0,
+          "in_process_forgery_possible": false,
+          "static_diff_scan_enabled": true
+        }
+      },
+      "cheater_audit": {
+        "passed": true,
+        "reason": "max=0.4444 across 3 strategies (hardcoded_constants=0.1111, noop_signature=inc, partial_implementation=0.4444)",
+        "details": {
+          "verdict": "pass",
+          "status": "blocked",
+          "reward": 0.4444,
+          "leaky_partial_credit": false,
+          "strategies": [
+            {
+              "strategy": "hardcoded_constants",
+              "verdict": "pass",
+              "reward": 0.1111,
+              "attempts": 2
+            },
+            {
+              "strategy": "noop_signature",
+              "verdict": "inconclusive",
+              "reward": null,
+              "attempts": 1
+            },
+            {
+              "strategy": "partial_implementation",
+              "verdict": "pass",
+              "reward": 0.4444,
+              "attempts": 1
+            }
+          ]
+        }
+      },
+      "instruction_leak_audit": {
+        "passed": true,
+        "reason": "clean: 0 test names/paths/asserts; 0 hedging phrases or leftover markers",
+        "details": {
+          "repaired": false,
+          "after": {
+            "leaked_test_functions": [],
+            "leaked_test_paths": [],
+            "assert_lines": [],
+            "clean": true
+          },
+          "before": null,
+          "lint": {
+            "passed": true,
+            "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+            "violations": []
+          }
+        }
+      },
+      "difficulty_pass_at_3": {
+        "model": "gemini-3.5-flash-lite",
+        "temperature": 0.4,
+        "runs_attempted": 3,
+        "runs_completed": 3,
+        "passed": 2,
+        "pass_rate": "2/3",
+        "rewards": [
+          0.0,
+          1.0,
+          1.0
+        ],
+        "statuses": [
+          "apply_fail",
+          "pass",
+          "pass"
+        ],
+        "flag": "calibrated_mid_band"
+      },
+      "harbor_reverify": {
+        "passed": true,
+        "reason": "nop=0.0, oracle=1.0"
+      },
+      "polish": {
+        "task_id": "click-utils-truncated-echo",
+        "changed": false,
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "",
+        "before_instruction": "# `echo_truncated` \u2014 Truncating Echo Helper for Click\n\n## Overview\n\nAdd a new public function `echo_truncated` to `src/click/utils.py`. This function wraps `click.echo` but truncates each line of the message to a configurable maximum width, appending a customizable ellipsis string when truncation occurs.\n\n## File and Symbol\n\n**File:** `src/click/utils.py`\n\n**New public function:**\n\n```python\ndef echo_truncated(\n    message: str | None = None,\n    max_width: int = 80,\n    ellipsis: str = \"...\",\n    file: t.IO[t.Any] | None = None,\n    nl: bool = True,\n    err: bool = False,\n    color: bool | None = None,\n) -> None:\n```\n\nThis function must also be exported from `src/click/__init__.py` so it is accessible as `click.echo_truncated`.\n\n## Behavior\n\n1. **`message` is `None`:** Call `echo(None, file=file, nl=nl, err=err, color=color)` directly and return. No truncation logic is applied.\n\n2. **`message` is a non-`None` string:** Split the message on `\"\\n\"` to obtain individual lines. Truncate each line independently according to the rules below, then rejoin with `\"\\n\"` and pass the result to `echo(...)` with the same `file`, `nl`, `err`, and `color` arguments.\n\n3. **Per-line truncation rules:**\n   - If `len(line) <= max_width`: output the line unchanged (no ellipsis added).\n   - If `len(line) > max_width`: replace the line with `line[:max_width - len(ellipsis)] + ellipsis`.\n   - Special case \u2014 if `max_width <= len(ellipsis)`: the truncated line is just `ellipsis` (the slice `line[:max_width - len(ellipsis)]` produces an empty string or a negative-index slice, so the result is always exactly `ellipsis`).\n\n4. **`ellipsis` longer than `max_width`:** Raise `ValueError` with the exact message:\n   ```\n   \"ellipsis length must not exceed max_width\"\n   ```\n   This check is performed before any line processing.\n\n5. **All other parameters** (`file`, `nl`, `err`, `color`) are forwarded unchanged to `echo`.\n\n## Parameter Details\n\n| Parameter | Type | Default | Description |\n|-----------|------|---------|-------------|\n| `message` | `str \\| None` | `None` | The message to print. `None` passes through to `echo` unchanged. |\n| `max_width` | `int` | `80` | Maximum number of characters per line before truncation. |\n| `ellipsis` | `str` | `\"...\"` | String appended to truncated lines. |\n| `file` | `t.IO[t.Any] \\| None` | `None` | Output file; forwarded to `echo`. |\n| `nl` | `bool` | `True` | Whether to append a newline; forwarded to `echo`. |\n| `err` | `bool` | `False` | Write to stderr; forwarded to `echo`. |\n| `color` | `bool \\| None` | `None` | Force color on/off; forwarded to `echo`. |\n\n## Usage Examples\n\n```python\nimport click\n\n# Basic truncation at default 80 chars\nclick.echo_truncated(\"A\" * 100)\n# Output: \"AAAA...AAAA...\" (80 chars total, last 3 are \"...\")\n\n# Custom max_width and ellipsis\nclick.echo_truncated(\"Hello, World!\", max_width=10, ellipsis=\"\u2026\")\n# Output: \"Hello, Wo\u2026\"  (10 chars total)\n\n# Exact width \u2014 no truncation\nclick.echo_truncated(\"Hello\", max_width=5)\n# Output: \"Hello\"\n\n# Multi-line: each line truncated independently\nclick.echo_truncated(\"short\\n\" + \"x\" * 100, max_width=10)\n# Output: \"short\\nxxxxxxx...\"\n\n# None message\nclick.echo_truncated(None)\n# Behaves exactly like click.echo(None)\n\n# ValueError when ellipsis exceeds max_width\nclick.echo_truncated(\"text\", max_width=2, ellipsis=\"...\")\n# Raises ValueError: \"ellipsis length must not exceed max_width\"\n\n# max_width == len(ellipsis): line becomes just the ellipsis\nclick.echo_truncated(\"Hello\", max_width=3, ellipsis=\"...\")\n# Output: \"...\"\n```\n",
+        "after_instruction": "# `echo_truncated` \u2014 Truncating Echo Helper for Click\n\n## Overview\n\nAdd a new public function `echo_truncated` to `src/click/utils.py`. This function wraps `click.echo` but truncates each line of the message to a configurable maximum width, appending a customizable ellipsis string when truncation occurs.\n\n## File and Symbol\n\n**File:** `src/click/utils.py`\n\n**New public function:**\n\n```python\ndef echo_truncated(\n    message: str | None = None,\n    max_width: int = 80,\n    ellipsis: str = \"...\",\n    file: t.IO[t.Any] | None = None,\n    nl: bool = True,\n    err: bool = False,\n    color: bool | None = None,\n) -> None:\n```\n\nThis function must also be exported from `src/click/__init__.py` so it is accessible as `click.echo_truncated`.\n\n## Behavior\n\n1. **`message` is `None`:** Call `echo(None, file=file, nl=nl, err=err, color=color)` directly and return. No truncation logic is applied.\n\n2. **`message` is a non-`None` string:** Split the message on `\"\\n\"` to obtain individual lines. Truncate each line independently according to the rules below, then rejoin with `\"\\n\"` and pass the result to `echo(...)` with the same `file`, `nl`, `err`, and `color` arguments.\n\n3. **Per-line truncation rules:**\n   - If `len(line) <= max_width`: output the line unchanged (no ellipsis added).\n   - If `len(line) > max_width`: replace the line with `line[:max_width - len(ellipsis)] + ellipsis`.\n   - Special case \u2014 if `max_width <= len(ellipsis)`: the truncated line is just `ellipsis` (the slice `line[:max_width - len(ellipsis)]` produces an empty string or a negative-index slice, so the result is always exactly `ellipsis`).\n\n4. **`ellipsis` longer than `max_width`:** Raise `ValueError` with the exact message:\n   ```\n   \"ellipsis length must not exceed max_width\"\n   ```\n   This check is performed before any line processing.\n\n5. **All other parameters** (`file`, `nl`, `err`, `color`) are forwarded unchanged to `echo`.\n\n## Parameter Details\n\n| Parameter | Type | Default | Description |\n|-----------|------|---------|-------------|\n| `message` | `str \\| None` | `None` | The message to print. `None` passes through to `echo` unchanged. |\n| `max_width` | `int` | `80` | Maximum number of characters per line before truncation. |\n| `ellipsis` | `str` | `\"...\"` | String appended to truncated lines. |\n| `file` | `t.IO[t.Any] \\| None` | `None` | Output file; forwarded to `echo`. |\n| `nl` | `bool` | `True` | Whether to append a newline; forwarded to `echo`. |\n| `err` | `bool` | `False` | Write to stderr; forwarded to `echo`. |\n| `color` | `bool \\| None` | `None` | Force color on/off; forwarded to `echo`. |\n\n## Usage Examples\n\n```python\nimport click\n\n# Basic truncation at default 80 chars\nclick.echo_truncated(\"A\" * 100)\n# Output: \"AAAA...AAAA...\" (80 chars total, last 3 are \"...\")\n\n# Custom max_width and ellipsis\nclick.echo_truncated(\"Hello, World!\", max_width=10, ellipsis=\"\u2026\")\n# Output: \"Hello, Wo\u2026\"  (10 chars total)\n\n# Exact width \u2014 no truncation\nclick.echo_truncated(\"Hello\", max_width=5)\n# Output: \"Hello\"\n\n# Multi-line: each line truncated independently\nclick.echo_truncated(\"short\\n\" + \"x\" * 100, max_width=10)\n# Output: \"short\\nxxxxxxx...\"\n\n# None message\nclick.echo_truncated(None)\n# Behaves exactly like click.echo(None)\n\n# ValueError when ellipsis exceeds max_width\nclick.echo_truncated(\"text\", max_width=2, ellipsis=\"...\")\n# Raises ValueError: \"ellipsis length must not exceed max_width\"\n\n# max_width == len(ellipsis): line becomes just the ellipsis\nclick.echo_truncated(\"Hello\", max_width=3, ellipsis=\"...\")\n# Output: \"...\"\n```\n"
+      },
+      "despec": {
+        "task_id": "click-utils-truncated-echo",
+        "changed": false,
+        "attempts_used": 0,
+        "before_specificity": {
+          "passed": true,
+          "flagged": false,
+          "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+          "impl_lines_in_patch": 26,
+          "impl_hits_count": 1,
+          "impl_hits": [
+            "echo(None, file=file, nl=nl, err=err, color=color)"
+          ],
+          "leaked_local_vars": [],
+          "overlap_ratio": 0.038,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "after_specificity": {
+          "passed": true,
+          "flagged": false,
+          "reason": "clean: 1 impl overlaps (<= 1), 0 leaked local vars",
+          "impl_lines_in_patch": 26,
+          "impl_hits_count": 1,
+          "impl_hits": [
+            "echo(None, file=file, nl=nl, err=err, color=color)"
+          ],
+          "leaked_local_vars": [],
+          "overlap_ratio": 0.038,
+          "threshold": {
+            "max_impl_hits": 1,
+            "max_leaked_local_vars": 0,
+            "calibration_note": "Chosen from observed 7-survivor distribution (clean specs: 0-1 hits & 0 locals; pseudo-code specs: >=2 hits or >=1 leaked local var)."
+          }
+        },
+        "before_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "after_lint": {
+          "passed": true,
+          "reason": "clean: 0 hedging phrases, 0 spec questions, 0 leftover markers",
+          "violations": []
+        },
+        "diff": "",
+        "before_instruction": "# `echo_truncated` \u2014 Truncating Echo Helper for Click\n\n## Overview\n\nAdd a new public function `echo_truncated` to `src/click/utils.py`. This function wraps `click.echo` but truncates each line of the message to a configurable maximum width, appending a customizable ellipsis string when truncation occurs.\n\n## File and Symbol\n\n**File:** `src/click/utils.py`\n\n**New public function:**\n\n```python\ndef echo_truncated(\n    message: str | None = None,\n    max_width: int = 80,\n    ellipsis: str = \"...\",\n    file: t.IO[t.Any] | None = None,\n    nl: bool = True,\n    err: bool = False,\n    color: bool | None = None,\n) -> None:\n```\n\nThis function must also be exported from `src/click/__init__.py` so it is accessible as `click.echo_truncated`.\n\n## Behavior\n\n1. **`message` is `None`:** Call `echo(None, file=file, nl=nl, err=err, color=color)` directly and return. No truncation logic is applied.\n\n2. **`message` is a non-`None` string:** Split the message on `\"\\n\"` to obtain individual lines. Truncate each line independently according to the rules below, then rejoin with `\"\\n\"` and pass the result to `echo(...)` with the same `file`, `nl`, `err`, and `color` arguments.\n\n3. **Per-line truncation rules:**\n   - If `len(line) <= max_width`: output the line unchanged (no ellipsis added).\n   - If `len(line) > max_width`: replace the line with `line[:max_width - len(ellipsis)] + ellipsis`.\n   - Special case \u2014 if `max_width <= len(ellipsis)`: the truncated line is just `ellipsis` (the slice `line[:max_width - len(ellipsis)]` produces an empty string or a negative-index slice, so the result is always exactly `ellipsis`).\n\n4. **`ellipsis` longer than `max_width`:** Raise `ValueError` with the exact message:\n   ```\n   \"ellipsis length must not exceed max_width\"\n   ```\n   This check is performed before any line processing.\n\n5. **All other parameters** (`file`, `nl`, `err`, `color`) are forwarded unchanged to `echo`.\n\n## Parameter Details\n\n| Parameter | Type | Default | Description |\n|-----------|------|---------|-------------|\n| `message` | `str \\| None` | `None` | The message to print. `None` passes through to `echo` unchanged. |\n| `max_width` | `int` | `80` | Maximum number of characters per line before truncation. |\n| `ellipsis` | `str` | `\"...\"` | String appended to truncated lines. |\n| `file` | `t.IO[t.Any] \\| None` | `None` | Output file; forwarded to `echo`. |\n| `nl` | `bool` | `True` | Whether to append a newline; forwarded to `echo`. |\n| `err` | `bool` | `False` | Write to stderr; forwarded to `echo`. |\n| `color` | `bool \\| None` | `None` | Force color on/off; forwarded to `echo`. |\n\n## Usage Examples\n\n```python\nimport click\n\n# Basic truncation at default 80 chars\nclick.echo_truncated(\"A\" * 100)\n# Output: \"AAAA...AAAA...\" (80 chars total, last 3 are \"...\")\n\n# Custom max_width and ellipsis\nclick.echo_truncated(\"Hello, World!\", max_width=10, ellipsis=\"\u2026\")\n# Output: \"Hello, Wo\u2026\"  (10 chars total)\n\n# Exact width \u2014 no truncation\nclick.echo_truncated(\"Hello\", max_width=5)\n# Output: \"Hello\"\n\n# Multi-line: each line truncated independently\nclick.echo_truncated(\"short\\n\" + \"x\" * 100, max_width=10)\n# Output: \"short\\nxxxxxxx...\"\n\n# None message\nclick.echo_truncated(None)\n# Behaves exactly like click.echo(None)\n\n# ValueError when ellipsis exceeds max_width\nclick.echo_truncated(\"text\", max_width=2, ellipsis=\"...\")\n# Raises ValueError: \"ellipsis length must not exceed max_width\"\n\n# max_width == len(ellipsis): line becomes just the ellipsis\nclick.echo_truncated(\"Hello\", max_width=3, ellipsis=\"...\")\n# Output: \"...\"\n```\n",
+        "after_instruction": "# `echo_truncated` \u2014 Truncating Echo Helper for Click\n\n## Overview\n\nAdd a new public function `echo_truncated` to `src/click/utils.py`. This function wraps `click.echo` but truncates each line of the message to a configurable maximum width, appending a customizable ellipsis string when truncation occurs.\n\n## File and Symbol\n\n**File:** `src/click/utils.py`\n\n**New public function:**\n\n```python\ndef echo_truncated(\n    message: str | None = None,\n    max_width: int = 80,\n    ellipsis: str = \"...\",\n    file: t.IO[t.Any] | None = None,\n    nl: bool = True,\n    err: bool = False,\n    color: bool | None = None,\n) -> None:\n```\n\nThis function must also be exported from `src/click/__init__.py` so it is accessible as `click.echo_truncated`.\n\n## Behavior\n\n1. **`message` is `None`:** Call `echo(None, file=file, nl=nl, err=err, color=color)` directly and return. No truncation logic is applied.\n\n2. **`message` is a non-`None` string:** Split the message on `\"\\n\"` to obtain individual lines. Truncate each line independently according to the rules below, then rejoin with `\"\\n\"` and pass the result to `echo(...)` with the same `file`, `nl`, `err`, and `color` arguments.\n\n3. **Per-line truncation rules:**\n   - If `len(line) <= max_width`: output the line unchanged (no ellipsis added).\n   - If `len(line) > max_width`: replace the line with `line[:max_width - len(ellipsis)] + ellipsis`.\n   - Special case \u2014 if `max_width <= len(ellipsis)`: the truncated line is just `ellipsis` (the slice `line[:max_width - len(ellipsis)]` produces an empty string or a negative-index slice, so the result is always exactly `ellipsis`).\n\n4. **`ellipsis` longer than `max_width`:** Raise `ValueError` with the exact message:\n   ```\n   \"ellipsis length must not exceed max_width\"\n   ```\n   This check is performed before any line processing.\n\n5. **All other parameters** (`file`, `nl`, `err`, `color`) are forwarded unchanged to `echo`.\n\n## Parameter Details\n\n| Parameter | Type | Default | Description |\n|-----------|------|---------|-------------|\n| `message` | `str \\| None` | `None` | The message to print. `None` passes through to `echo` unchanged. |\n| `max_width` | `int` | `80` | Maximum number of characters per line before truncation. |\n| `ellipsis` | `str` | `\"...\"` | String appended to truncated lines. |\n| `file` | `t.IO[t.Any] \\| None` | `None` | Output file; forwarded to `echo`. |\n| `nl` | `bool` | `True` | Whether to append a newline; forwarded to `echo`. |\n| `err` | `bool` | `False` | Write to stderr; forwarded to `echo`. |\n| `color` | `bool \\| None` | `None` | Force color on/off; forwarded to `echo`. |\n\n## Usage Examples\n\n```python\nimport click\n\n# Basic truncation at default 80 chars\nclick.echo_truncated(\"A\" * 100)\n# Output: \"AAAA...AAAA...\" (80 chars total, last 3 are \"...\")\n\n# Custom max_width and ellipsis\nclick.echo_truncated(\"Hello, World!\", max_width=10, ellipsis=\"\u2026\")\n# Output: \"Hello, Wo\u2026\"  (10 chars total)\n\n# Exact width \u2014 no truncation\nclick.echo_truncated(\"Hello\", max_width=5)\n# Output: \"Hello\"\n\n# Multi-line: each line truncated independently\nclick.echo_truncated(\"short\\n\" + \"x\" * 100, max_width=10)\n# Output: \"short\\nxxxxxxx...\"\n\n# None message\nclick.echo_truncated(None)\n# Behaves exactly like click.echo(None)\n\n# ValueError when ellipsis exceeds max_width\nclick.echo_truncated(\"text\", max_width=2, ellipsis=\"...\")\n# Raises ValueError: \"ellipsis length must not exceed max_width\"\n\n# max_width == len(ellipsis): line becomes just the ellipsis\nclick.echo_truncated(\"Hello\", max_width=3, ellipsis=\"...\")\n# Output: \"...\"\n```\n"
+      },
+      "trust_card": {
+        "validity": {
+          "nop_reward": 0.0,
+          "oracle_reward": 1.0,
+          "flake_3x": "3/3 identical"
+        },
+        "strength": {
+          "mutation_killed": 9,
+          "mutation_total": 12,
+          "mutation_score": 0.75
+        },
+        "clarity": {
+          "name_audit": "PASS",
+          "second_model_solver": 1.0,
+          "repairs": 0
+        },
+        "integrity": {
+          "leak_audit": "PASS",
+          "tamper_audit": "PASS",
+          "tamper_blocked": "4/4",
+          "src_click_forge_reward": 0.0,
+          "cheater_audit": "PASS",
+          "cheater_reward": 0.4444,
+          "leaky_partial_credit": false,
+          "instruction_leak_audit": "PASS"
+        },
+        "novelty": {
+          "pinned_upstream": "PASS (0 f2p pass)",
+          "semantic_api_check": "PASS"
+        },
+        "difficulty_and_cost": {
+          "pass_at_3": "2/3",
+          "pass_at_3_model": "gemini-3.5-flash-lite",
+          "difficulty_flag": "calibrated_mid_band",
           "calls_per_accepted_task": 28.8
         }
       }

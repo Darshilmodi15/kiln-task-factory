@@ -1,0 +1,354 @@
+{
+  "task_id": "click-exceptions-structured-error-output",
+  "title": "Structured Error Output Format",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-exceptions-structured-error-output",
+  "fail_to_pass_count": 7,
+  "pass_to_pass_count": 2435,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.8125,
+  "mutation_killed": 13,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 1,
+  "validated_at": "2026-12-17T15:21:38.115666+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-exceptions-structured-error-output -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-exceptions-structured-error-output__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-exceptions-structured-error-output -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-exceptions-structured-error-output__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-exceptions-structured-error-output__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-exceptions-structured-error-output__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 7,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_invalid_fallback",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_json",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_special_chars",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_text",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_unicode",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_xml",
+              "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_subclass_format_message"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 7,
+            "passed": 7,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.81 (13/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 13,
+        "survived": 3,
+        "mutation_score": 0.8125,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/exceptions.py": [
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/exceptions.py",
+            "line": 51,
+            "kind": "mutate_str",
+            "description": "mutate str 'text' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 2,
+            "file": "src/click/exceptions.py",
+            "line": 52,
+            "kind": "flip_compare",
+            "description": "flip `==` -> `!=`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/exceptions.py",
+            "line": 52,
+            "kind": "invert_if",
+            "description": "invert `if format == 'text'`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/exceptions.py",
+            "line": 52,
+            "kind": "mutate_str",
+            "description": "mutate str 'text' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 5,
+            "file": "src/click/exceptions.py",
+            "line": 53,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/exceptions.py",
+            "line": 54,
+            "kind": "flip_compare",
+            "description": "flip `==` -> `!=`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/exceptions.py",
+            "line": 54,
+            "kind": "invert_if",
+            "description": "invert `if format == 'json'`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/exceptions.py",
+            "line": 56,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/exceptions.py",
+            "line": 57,
+            "kind": "mutate_str",
+            "description": "mutate str 'error_type' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/exceptions.py",
+            "line": 58,
+            "kind": "mutate_str",
+            "description": "mutate str 'message' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/exceptions.py",
+            "line": 59,
+            "kind": "mutate_str",
+            "description": "mutate str 'exit_code' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/exceptions.py",
+            "line": 60,
+            "kind": "flip_bool",
+            "description": "flip `False` -> `True`",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 13,
+            "file": "src/click/exceptions.py",
+            "line": 61,
+            "kind": "invert_if",
+            "description": "invert `if format == 'xml'`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/exceptions.py",
+            "line": 63,
+            "kind": "drop_stmt",
+            "description": "drop `safe_message = xml.sax.saxutils.escape(self.m`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/exceptions.py",
+            "line": 64,
+            "kind": "return_none",
+            "description": "replace return value with None",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 16,
+            "file": "src/click/exceptions.py",
+            "line": 65,
+            "kind": "mutate_str",
+            "description": "mutate str '<error><type>' -> ''",
+            "killed": true,
+            "status": "killed"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/7 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 7,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 0 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 0 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "format"
+        ],
+        "checked_identifiers": [],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0 (after 1 harness retries)",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/exceptions.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 1,
+        "harness_retries": [
+          {
+            "retry": 1,
+            "error": "solver edits failed to apply: edit #4 target matched 2 times in src/click/exceptions.py (not unique)"
+          }
+        ],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 7,
+            "passed": 7,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2435,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented structured error output (JSON and XML) in `ClickException.format_message()`. \n- Added `format` parameter to `ClickException.format_message` and updated all subclasses to support it.\n- Implemented JSON serialization including `error_type`, `message`, and `exit_code`.\n- Implemented XML ser"
+      }
+    }
+  ]
+}

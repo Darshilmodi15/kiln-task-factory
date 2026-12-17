@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-command-metadata-extension",
+  "title": "Extended Command Metadata Decorator",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Introduce a decorator for adding rich metadata to Click commands including categories, tags, version information, and deprecation status. This helps organize large CLI applications and provides better tooling integration.",
+  "api_signature": "def metadata(**kwargs): ... # decorator function",
+  "edge_cases": [
+    "conflicting metadata keys should be merged appropriately",
+    "metadata on grouped commands should inherit from parent",
+    "deprecated commands should show warning when accessed"
+  ]
+}

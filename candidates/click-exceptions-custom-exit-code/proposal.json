@@ -1,0 +1,17 @@
+{
+  "task_id": "click-exceptions-custom-exit-code",
+  "title": "Custom Exit Code Support for Exceptions",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Allow CLI authors to specify custom exit codes for different exception types, enabling more granular error handling and integration with external tools that rely on specific exit status codes.",
+  "api_signature": "class ClickException: def __init__(self, message, exit_code=1)",
+  "edge_cases": [
+    "Exit code outside standard range (0-255)",
+    "Negative exit code values",
+    "Non-integer exit code types"
+  ]
+}

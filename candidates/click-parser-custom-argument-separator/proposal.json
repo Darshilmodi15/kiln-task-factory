@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-custom-argument-separator",
+  "title": "Custom Argument List Separator Support",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Enable custom separators for parsing argument lists, allowing users to specify different delimiters beyond whitespace. This is useful for complex CLIs that need to parse comma-separated values or other delimited formats directly.",
+  "api_signature": "def split_arg_string(args: str, separator: str = ' ') -> list[str]",
+  "edge_cases": [
+    "empty string input should return empty list",
+    "multiple consecutive separators should be handled correctly",
+    "separator appearing in quoted strings should be ignored"
+  ]
+}

@@ -1,0 +1,72 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..d933a4c 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -500,6 +500,67 @@ class _OptionParser:
+             state.largs.append(arg)
+ 
+ 
++def split_by_separator(args: str, separator: str = ' ') -> list[str]:
++    """Split a string into a list of arguments by a custom separator,
++    respecting quotes and escape characters.
++    
++    Args:
++        args: The string to split
++        separator: The separator character to use (default: space)
++        
++    Returns:
++        A list of arguments with quotes removed and escape characters processed
++    """
++    if separator == ' ':
++        # Special handling for space separator - use existing logic similar to shell completion
++        return _split_arg_string_for_space_separator(args)
++    
++    # For non-space separators, handle quotes and escapes manually
++    result = []
++    current = []
++    quote_char = None
++    escape_char = False
++    
++    i = 0
++    while i < len(args):
++        char = args[i]
++        
++        if escape_char:
++            current.append(char)
++            escape_char = False
++        elif char == '\\':
++            escape_char = True
++        elif quote_char is not None:
++            if char == quote_char:
++                quote_char = None
++            else:
++                current.append(char)
++        elif char in '"\'':
++            quote_char = char
++        elif char == separator and quote_char is None:
++            result.append(''.join(current).strip())
++            current = []
++        else:
++            current.append(char)
++        
++        i += 1
++    
++    # Add the last argument
++    result.append(''.join(current).strip())
++    
++    return result
++
++
++def _split_arg_string_for_space_separator(args: str) -> list[str]:
++    """Special handling for space-separated arguments, similar to shell behavior."""
++    import shlex
++    try:
++        return shlex.split(args)
++    except ValueError:
++        # If shlex fails (e.g., unmatched quotes), fall back to simple split
++        return [arg.strip() for arg in args.split() if arg.strip()]
++
++
+ def __getattr__(name: str) -> object:
+     import warnings
+ 

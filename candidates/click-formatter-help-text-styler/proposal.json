@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatter-help-text-styler",
+  "title": "Add Help Text Styling Support to HelpFormatter",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Allow CLI authors to apply consistent styling (colors, bold, etc.) to help text sections through the HelpFormatter. This enables better visual hierarchy and branding in CLI help output without manual ANSI code injection.",
+  "api_signature": "class HelpFormatter: def __init__(self, styles: Optional[Dict[str, Callable[[str], str]]] = None); def write_styled_text(self, text: str, style: str) -> None",
+  "edge_cases": [
+    "Styles dict is None or empty, should fallback to plain text",
+    "Unknown style name is requested, should not crash and use plain text",
+    "Nested styling calls within the same text block"
+  ]
+}

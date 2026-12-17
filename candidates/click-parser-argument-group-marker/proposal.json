@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-argument-group-marker",
+  "title": "Support positional argument group markers in OptionParser",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Introduces a marker mechanism in `OptionParser` to segregate positional arguments from options via explicit tokens (such as `--` or custom delimiters), allowing precise control over multi-phase parsing when mixing flags and arguments.",
+  "api_signature": "OptionParser.add_argument_marker(self, marker: str = \"---\") -> None",
+  "edge_cases": [
+    "Multiple occurrences of the argument marker token",
+    "Marker appearing immediately at the start of command arguments",
+    "Interaction with stop-tokens and remaining unparsed arguments"
+  ]
+}

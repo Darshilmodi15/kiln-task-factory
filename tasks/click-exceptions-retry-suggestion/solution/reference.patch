@@ -1,0 +1,25 @@
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..6398441 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -40,15 +40,19 @@ class ClickException(Exception):
+ 
+     show_color: t.Final[bool | None]
+     message: t.Final[str]
++    suggestion: t.Final[str | None]
+ 
+-    def __init__(self, message: str) -> None:
++    def __init__(self, message: str, suggestion: str | None = None) -> None:
+         super().__init__(message)
+         # The context will be removed by the time we print the message, so cache
+         # the color settings here to be used later on (in `show`)
+         self.show_color = resolve_color_default()
+         self.message = message
++        self.suggestion = suggestion
+ 
+     def format_message(self) -> str:
++        if self.suggestion:
++            return f"{self.message}\n\nSuggestion: {self.suggestion}"
+         return self.message
+ 
+     def __str__(self) -> str:

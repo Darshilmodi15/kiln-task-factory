@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_invalid_fallback",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_json",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_special_chars",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_text",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_unicode",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_xml",
+ "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_subclass_format_message"
+]

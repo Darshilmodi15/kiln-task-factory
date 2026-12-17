@@ -1,0 +1,17 @@
+{
+  "task_id": "click-exceptions-retry-suggestion",
+  "title": "Add Automatic Retry Suggestions to Exceptions",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Extend ClickException to optionally include retry suggestions that guide users on how to fix common errors, improving CLI usability by reducing support requests and documentation lookups.",
+  "api_signature": "class ClickException: def __init__(self, message: str, suggestion: Optional[str] = None); property suggestion",
+  "edge_cases": [
+    "Suggestion is None or empty string",
+    "Message contains formatting placeholders that conflict with suggestion display",
+    "Exception is used in non-terminal environments where suggestions may not render properly"
+  ]
+}

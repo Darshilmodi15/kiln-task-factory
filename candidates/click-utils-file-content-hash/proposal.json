@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-file-content-hash",
+  "title": "File Content Hash Utility",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "easy",
+  "summary": "Add utility function to compute content hashes for files, helping CLI tools verify file integrity or detect changes. This is particularly useful for build tools, deployment scripts, and caching mechanisms.",
+  "api_signature": "def get_file_hash(filename: str, algorithm: str = 'sha256') -> str",
+  "edge_cases": [
+    "non-existent file should raise appropriate exception",
+    "unsupported hash algorithm should raise ValueError",
+    "binary files should be handled correctly"
+  ]
+}

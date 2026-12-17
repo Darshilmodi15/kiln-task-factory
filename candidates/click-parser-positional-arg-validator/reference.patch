@@ -1,0 +1,72 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..30bc77d 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -252,6 +252,8 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: List of positional argument validators as (validator_func, error_message) tuples
++        self._positional_validators: list[tuple[t.Callable[[list[str]], bool], str]] = []
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+@@ -262,6 +264,58 @@ class _OptionParser:
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
+ 
++    def add_positional_validator(
++        self, 
++        validator: t.Callable[[list[str]], bool], 
++        error_message: str
++    ) -> None:
++        """Add a positional argument validator function.
++        
++        :param validator: A callable that takes a list of positional arguments
++                         and returns True if valid, False otherwise.
++        :param error_message: Error message to display if validation fails.
++        """
++        self._positional_validators.append((validator, error_message))
++===END_EDIT
++===EDIT: src/click/parser.py===
++<<<TARGET
++    def _process_args_for_args(self, state: _ParsingState) -> None:
++        pargs, args = _unpack_args(
++            state.largs + state.rargs, [x.nargs for x in self._args]
++        )
++
++        for idx, arg in enumerate(self._args):
++            arg.process(pargs[idx], state)
++
++        state.largs = args
++        state.rargs = []
++===REPLACEMENT
++    def _process_args_for_args(self, state: _ParsingState) -> None:
++        # Get all positional arguments for validation
++        all_pos_args = state.largs + state.rargs
++        
++        # Run all registered positional validators
++        for validator, error_message in self._positional_validators:
++            try:
++                result = validator(all_pos_args)
++                if not result:
++                    raise BadArgumentUsage(error_message)
++            except BadArgumentUsage:
++                raise
++            except Exception:
++                # Re-raise any exception that the validator raises
++                raise
++
++        pargs, args = _unpack_args(
++            all_pos_args, [x.nargs for x in self._args]
++        )
++
++        for idx, arg in enumerate(self._args):
++            arg.process(pargs[idx], state)
++
++        state.largs = args
++        state.rargs = []
++
+     def add_option(
+         self,
+         obj: CoreOption,

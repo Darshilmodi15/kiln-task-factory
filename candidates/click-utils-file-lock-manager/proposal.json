@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-file-lock-manager",
+  "title": "File lock manager for CLI resource coordination",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add a file-based locking mechanism for CLI tools that need to coordinate access to shared resources. This provides cross-process synchronization for CLI scripts that may be run concurrently, preventing race conditions when accessing shared files or resources.",
+  "api_signature": "class FileLock:\n    def __init__(self, lockfile_path, timeout=30, poll_interval=0.1):\n        ...\n    def __enter__(self):\n        ...\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        ...\n    def acquire(self):\n        ...\n    def release(self):\n        ...\n    @property\n    def is_locked(self):\n        ...",
+  "edge_cases": [
+    "Lock file already exists but is stale",
+    "Permission denied when creating lock file",
+    "Timeout exceeded while waiting for lock"
+  ]
+}

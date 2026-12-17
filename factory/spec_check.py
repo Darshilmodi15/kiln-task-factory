@@ -250,7 +250,11 @@ def run_spec_check(
     target_files = _guess_target_files(instruction, task_dir)
     local_repo = cfg.root / cfg.repo["local_path"]
     solver_role = cfg.llm.roles[role]
-    if solver_role.provider == "gemini":
+    is_large_ctx = (
+        solver_role.provider in ("gemini", "anthropic", "bedrock_converse")
+        or "bedrock" in (solver_role.base_url or "")
+    )
+    if is_large_ctx:
         ctx_budget = 42000
     else:
         # Stay strictly below Groq 8,000 TPM ceiling: prompt + instruction + max_output_tokens < 7,000
@@ -295,13 +299,20 @@ def run_spec_check(
             # Feed back the exact apply/parse error plus the real unmodified file excerpt
             m_file = re.search(r"(src/click/[a-zA-Z0-9_]+\.py)", last_err)
             failed_file = m_file.group(1) if m_file else target_files[0]
-            retry_budget = 30000 if solver_role.provider == "gemini" else max(3500, min(8000, 12500 - len(instruction)))
+            retry_budget = 30000 if is_large_ctx else max(3500, min(8000, 12500 - len(instruction)))
             excerpt = _file_excerpt_for_retry(
                 local_repo, cfg.repo["commit"], failed_file, last_err, last_edits, max_chars=retry_budget
+            )
+            uniq_note = (
+                "IMPORTANT: One of your <<<TARGET blocks matched multiple times. Include 8-12 surrounding lines "
+                "including the enclosing `class ...:` or method header so every <<<TARGET matches EXACTLY ONCE.\n"
+                if "not unique" in last_err
+                else ""
             )
             prompt = (
                 "Your previous edit response could not be applied cleanly by the harness.\n"
                 f"Harness error: {last_err}\n\n"
+                f"{uniq_note}"
                 "Re-output the COMPLETE set of edits using ONLY the exact markers:\n"
                 "===NOTES===\n...\n===EDIT: src/click/<file>.py===\n<<<TARGET\n...\n"
                 "===REPLACEMENT\n...\n>>>END_EDIT\n===END===\n"

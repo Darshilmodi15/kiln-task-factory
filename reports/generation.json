@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T04:53:52.473020+00:00",
+  "generated_at": "2026-12-17T16:21:31.764165+00:00",
   "seed": 42,
   "repo": {
     "name": "pallets/click",
@@ -18,9 +18,9 @@
   "generator_model": "gemini-3.5-flash-lite",
   "mapped_areas": 13,
   "requested_count": 30,
-  "proposed_count": 50,
-  "packaged_count": 20,
-  "rejected_count": 30,
+  "proposed_count": 66,
+  "packaged_count": 24,
+  "rejected_count": 42,
   "records": [
     {
       "task_id": "click-regex-param-type",
@@ -823,6 +823,278 @@
       "rejection_reason": "patch build failed: edit #1 target not found verbatim in src/click/core.py",
       "f2p_count": 0,
       "p2p_count": 0
+    },
+    {
+      "task_id": "click-formatter-help-width-control",
+      "title": "Configurable Help Text Width Control",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_formatter_help_width_control.py::<collection>']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-custom-argument-separator",
+      "title": "Custom Argument List Separator Support",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_custom_argument_separator.py::<collection>']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-utils-file-content-hash",
+      "title": "File Content Hash Utility",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_utils_file_content_hash.py::test_get_file_hash_binary_file', 'tests/test_feature_click_utils_file_content_hash.py::test_get_file_hash_large_file', 'tests/test_feature_click_utils_file_content_hash.py::test_get_file_hash_sha1_algorith",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-exceptions-structured-error-output",
+      "title": "Structured Error Output Format",
+      "module": "exceptions",
+      "behavior_type": "error-formatting",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "wave": 3,
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-exceptions-structured-error-output",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 7,
+      "p2p_count": 2435
+    },
+    {
+      "task_id": "click-decorators-command-metadata-extension",
+      "title": "Extended Command Metadata Decorator",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_decorators_command_metadata_extension.py::test_metadata_basic', 'tests/test_feature_click_decorators_command_metadata_extension.py::test_metadata_deprecated_warning',",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-parser-nested-option-groups",
+      "title": "Support Nested Option Groups in Parser",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_parser_nested_option_groups.py::<collection>']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-utils-cli-string-template",
+      "title": "Add CLI String Template Utility",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "wave": 3,
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-cli-string-template",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 8,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-exceptions-custom-exit-code",
+      "title": "Custom Exit Code Support for Exceptions",
+      "module": "exceptions",
+      "behavior_type": "error-formatting",
+      "difficulty": "easy",
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "measurement run produced no results (exit 0): ImportError while loading conftest '/app/click/tests/conftest.py'.",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-decorators-pre-post-command-hooks",
+      "title": "Pre/Post Command Execution Hooks",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: edit #2 target not found verbatim in src/click/core.py",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-termui-spinner-widget",
+      "title": "Terminal Spinner Widget for Long Operations",
+      "module": "termui",
+      "behavior_type": "prompt-control",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/termui.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "synthesis",
+      "rejection_reason": "patch build failed: model returned empty edits list",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-formatter-help-text-styler",
+      "title": "Add Help Text Styling Support to HelpFormatter",
+      "module": "formatting",
+      "behavior_type": "help-layout-control",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "wave": 3,
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatter-help-text-styler",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 8,
+      "p2p_count": 2434
+    },
+    {
+      "task_id": "click-parser-positional-arg-validator",
+      "title": "Add Positional Argument Validation Hook to Parser",
+      "module": "parser",
+      "behavior_type": "parser-token-rule",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/parser.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "measurement run produced no results (exit 0): ImportError while loading conftest '/app/click/tests/conftest.py'.",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-utils-cli-resource-loader",
+      "title": "Add CLI Resource Loading Utility",
+      "module": "utils",
+      "behavior_type": "path-stream-helper",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_utils_cli_resource_loader.py::test_load_cli_resource_auto_package_root', 'tests/test_feature_click_utils_cli_resource_loader.py::test_load_cli_resource_path_traversal_blocked']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-exceptions-retry-suggestion",
+      "title": "Add Automatic Retry Suggestions to Exceptions",
+      "module": "exceptions",
+      "behavior_type": "error-formatting",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/exceptions.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "too few fail_to_pass tests (0 < 4; 0 already passed before patch); feature tests fail even with the patch: ['tests/test_feature_click_exceptions_retry_suggestion.py::<collection>']",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-decorators-command-middleware",
+      "title": "Add Middleware Support to Command Decorators",
+      "module": "decorators",
+      "behavior_type": "decorator-composition",
+      "difficulty": "hard",
+      "target_files": [
+        "src/click/decorators.py"
+      ],
+      "wave": 3,
+      "packaged": false,
+      "task_dir": null,
+      "rejection_stage": "packaging",
+      "rejection_reason": "feature tests fail even with the patch: ['tests/test_feature_click_decorators_command_middleware.py::test_command_with_multiple_middleware', 'tests/test_feature_click_decorators_command_middleware.py::test_middleware_exception_propagation', 'tests/test_feature_click_decorators_command_middleware.py:",
+      "f2p_count": 0,
+      "p2p_count": 0
+    },
+    {
+      "task_id": "click-utils-truncated-echo",
+      "title": "Truncating echo helper with ellipsis and max-width control",
+      "module": "utils",
+      "behavior_type": "output-truncation-helper",
+      "difficulty": "medium",
+      "target_files": [
+        "src/click/utils.py"
+      ],
+      "wave": 3,
+      "packaged": true,
+      "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-utils-truncated-echo",
+      "rejection_stage": null,
+      "rejection_reason": null,
+      "f2p_count": 9,
+      "p2p_count": 2434
     }
   ]
 }

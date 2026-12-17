@@ -100,10 +100,11 @@ def test_unit_economics_and_trust_card_writer(tmp_path: Path) -> None:
     cfg = load_config()
     sel = json.loads((cfg.root / "reports" / "selection.json").read_text(encoding="utf-8"))
     econ = compute_unit_economics(cfg, sel)
+    counts = sel["counts"]
     assert econ["active_pipeline_llm_calls"] == 144
     assert econ["calls_per_selected_task"] == 28.8
-    assert econ["selected_yield_pct"] == 10.0
-    assert econ["survivor_yield_pct"] == 14.0
+    assert econ["selected_yield_pct"] == round(counts["selected"] / counts["total_candidates"] * 100.0, 1)
+    assert econ["survivor_yield_pct"] == round(counts["passed_hard_gates"] / counts["total_candidates"] * 100.0, 1)
 
     fake_task = tmp_path / "demo-task"
     fake_task.mkdir()

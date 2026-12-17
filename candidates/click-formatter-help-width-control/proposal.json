@@ -1,0 +1,17 @@
+{
+  "task_id": "click-formatter-help-width-control",
+  "title": "Configurable Help Text Width Control",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "target_files": [
+    "src/click/formatting.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add configurable maximum width control for help text wrapping in Click's HelpFormatter. This allows CLI authors to create more readable help texts that adapt to different terminal sizes or follow specific style guides.",
+  "api_signature": "class HelpFormatter.__init__(self, indent_increment=2, width=None, max_width=80)",
+  "edge_cases": [
+    "width parameter is None should auto-detect terminal width",
+    "max_width less than indent should raise ValueError",
+    "negative width values should be handled gracefully"
+  ]
+}

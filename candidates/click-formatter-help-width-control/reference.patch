@@ -1,0 +1,24 @@
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..2319683 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -116,7 +116,9 @@ class HelpFormatter:
+ 
+     :param indent_increment: the additional increment for each level.
+     :param width: the width for the text.  This defaults to the terminal
+-                  width clamped to a maximum of 78.
++                  width clamped to a maximum of max_width.
++    :param max_width: the maximum width for the text when width is None.
++                      This defaults to 80.
+     """
+ 
+     indent_increment: int
+@@ -133,6 +135,8 @@ class HelpFormatter:
+         self.indent_increment = indent_increment
+         if max_width is None:
+             max_width = 80
++        if max_width < indent_increment:
++            raise ValueError("max_width cannot be less than indent_increment")
+         if width is None:
+             import shutil
+ 

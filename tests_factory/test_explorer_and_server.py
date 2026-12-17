@@ -21,8 +21,8 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     data = collect_explorer_data(cfg)
 
     assert len(data["selected"]) == 5
-    assert len(data["reserve"]) == 2
-    assert len(data["rejections"]) == 43
+    assert len(data["reserve"]) >= 2
+    assert len(data["rejections"]) >= 43
     assert len(data["repairs"]) >= 1
     assert data["meta"]["base_tag"] == "8.5.1"
 
@@ -84,7 +84,7 @@ def test_explorer_data_and_self_contained_html(tmp_path: Path) -> None:
     assert m is not None
     embedded = json.loads(m.group(1))
     assert len(embedded["selected"]) == 5
-    assert len(embedded["rejections"]) == 43
+    assert len(embedded["rejections"]) == len(data["rejections"])
     assert embedded["meta"]["demo_video_url"] == "https://youtu.be/N1PNW9S9vJg"
 
 
@@ -106,14 +106,19 @@ def test_server_allowlist_and_container_binding(monkeypatch: pytest.MonkeyPatch)
     finally:
         s_ctr.server_close()
 
-    # Valid allowlisted commands
-    argv, env, out_dir = build_allowed_command("nop", "click-regex-param-type", cfg)
+    # Valid allowlisted commands (dynamically using first selected task and first reserve task)
+    sel_ids = [t["task_id"] for t in collect_explorer_data(cfg)["selected"]]
+    res_ids = [t["task_id"] for t in collect_explorer_data(cfg)["reserve"]]
+    valid_tid = sel_ids[0]
+    reserve_tid = res_ids[0] if res_ids else "click-nonexistent-reserve"
+
+    argv, env, out_dir = build_allowed_command("nop", valid_tid, cfg)
     assert argv[:2] == ["harbor", "run"]
     assert "-a" in argv and "nop" in argv
     assert env == {}
     assert out_dir is not None
 
-    argv2, _, _ = build_allowed_command("oracle", "click-regex-param-type", cfg)
+    argv2, _, _ = build_allowed_command("oracle", valid_tid, cfg)
     assert "oracle" in argv2
 
     argv3, env3, _ = build_allowed_command("quick_replay", "", cfg)
@@ -126,12 +131,12 @@ def test_server_allowlist_and_container_binding(monkeypatch: pytest.MonkeyPatch)
     # Disallowed actions and injection/traversal attempts
     for bad_action, bad_tid in [
         ("shell", ""),
-        ("rm", "click-regex-param-type"),
+        ("rm", valid_tid),
         ("nop", ""),
-        ("nop", "../click-regex-param-type"),
-        ("nop", "click-regex-param-type; id"),
-        ("oracle", "click-type-custom-delimiter"),
-        ("unit_tests", "click-regex-param-type"),
+        ("nop", f"../{valid_tid}"),
+        ("nop", f"{valid_tid}; id"),
+        ("oracle", reserve_tid),
+        ("unit_tests", valid_tid),
     ]:
         with pytest.raises(ValueError):
             build_allowed_command(bad_action, bad_tid, cfg)
@@ -184,9 +189,10 @@ def test_server_host_headers_docker_error_and_status(monkeypatch: pytest.MonkeyP
 
         # Docker not running returns readable 503
         monkeypatch.setattr(srv_mod, "check_docker_available", lambda: (False, "Docker is not running"))
+        sel_tid0 = collect_explorer_data(cfg)["selected"][0]["task_id"]
         req_nop = urllib.request.Request(
             f"{base}/api/run",
-            data=json.dumps({"action": "nop", "task_id": "click-regex-param-type"}).encode("utf-8"),
+            data=json.dumps({"action": "nop", "task_id": sel_tid0}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )

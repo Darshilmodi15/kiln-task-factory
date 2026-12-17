@@ -1,0 +1,10 @@
+[
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_basic_keyword",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_basic_positional",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_complex_formatting",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_empty_template",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_escape_braces",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_mixed_placeholders",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_no_placeholders",
+ "tests/test_feature_click_utils_cli_string_template.py::test_template_cli_string_none_values"
+]

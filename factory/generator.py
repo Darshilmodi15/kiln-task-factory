@@ -19,6 +19,7 @@ from pathlib import Path
 from .blocks import parse_synthesis_blocks
 from .config import Config
 from .llm import CacheMiss, LLMClient
+from .novelty import check_proposal_semantic_novelty
 from .package import Candidate, PackagingError, measure_test_lists, write_task
 from .repo_map import format_repo_map, map_click_repo, read_source_context, verify_base_commit_tag
 from .spec_check import apply_edits_to_patch, extract_json
@@ -88,6 +89,18 @@ Output using ONLY these exact plain-text markers (NO JSON, NO outer markdown fen
 ===END===
 
 You may repeat `===EDIT: ...===` blocks if you edit more than one place or file."""
+
+SYNTH_SYSTEM_STRICT = SYNTH_SYSTEM + """
+
+ADDITIONAL ANTI-CHEAT & BEHAVIORAL SPEC RULES (WAVE 3+):
+4. ANTI-NOOP FEATURE TESTS (CRITICAL):
+   - EVERY single `def test_*` function in `===TESTS===` MUST assert the NEW non-default feature behavior!
+   - NEVER write standalone tests where passing the new parameter with a default value or accepting the parameter as a no-op stub lets the test pass!
+   - A dummy no-op implementation that accepts the new parameter/class/method and returns unmodified behavior MUST fail >= 70% of your feature tests (scoring <= 0.30, NEVER > 0.50).
+   - Click's 2,434 existing regression tests already verify backwards compatibility.
+5. BEHAVIORAL SPECIFICATION (NO PSEUDO-CODE):
+   - In `===INSTRUCTION===`, describe ONLY the target file, exact public API (including exact argument signatures of any user callbacks), expected observable behavior, edge cases, and pinned error messages.
+   - NEVER include internal local variable names or line-by-line implementation pseudo-code, and NEVER include hedging words ("Wait,", "Let's", "or maybe", question marks in requirements)."""
 
 FORBIDDEN_TEST_PATTERNS = [
     (r"\bimport\s+(urllib|requests|httpx|aiohttp|socket|http\.client)\b", "network import in tests"),
@@ -249,12 +262,84 @@ def propose_focused_features(
     return proposals[:count]
 
 
+def propose_wave3_features(
+    cfg: Config,
+    client: LLMClient,
+    areas: list[dict],
+    focus_modules: list[str],
+    count: int,
+    already_proposed: list[dict],
+) -> list[dict]:
+    """Wave 3: propose anti-cheat-friendly features (new classes/helpers/transformations) targeting clean non-leaky modules."""
+    if count <= 0 or not focus_modules:
+        return []
+    repo_summary = format_repo_map(areas)
+    proposals: list[dict] = []
+    batch_size = 5
+    mods_csv = ", ".join(focus_modules)
+
+    while len(proposals) < count:
+        need = min(batch_size, count - len(proposals))
+        combined = already_proposed + proposals
+        taken = [
+            f"- {p.get('task_id')} ({p.get('module')} / {p.get('behavior_type')})"
+            for p in combined
+        ]
+        prompt = (
+            f"Here is the AST map of pallets/click {cfg.repo['tag']} (commit {cfg.repo['commit']}):\n\n"
+            f"{repo_summary}\n\n"
+            f"Propose exactly {need} realistic, self-contained feature-development tasks STRICTLY inside "
+            f"these target modules ONLY: {mods_csv}.\n"
+            "Pick a DIFFERENT module from that list for each of the 5 proposals.\n"
+            "CRITICAL ANTI-CHEAT & MUTATION QUALITY RULES:\n"
+            "- Prefer NEW self-contained public classes, methods, formatter helpers, parser options, or output-transforming utilities "
+            "(~30-75 lines of real branching logic so AST mutation produces >= 10 mutants AND a no-op stub scores 0.0!).\n"
+            "- Avoid thin boolean/optional kwargs whose default path passes most tests without real logic.\n"
+            "- Prefer clean single-file targets (`src/click/formatting.py`, `src/click/parser.py`, `src/click/utils.py`, "
+            "`src/click/exceptions.py`, `src/click/termui.py`, `src/click/decorators.py`, or clearly bounded methods in `src/click/core.py`).\n"
+            "- NEVER duplicate existing Click APIs (`Context.call_on_close`, `Context.with_resource`, `CliRunner(env=...)`, `open_file(..., atomic=True)`).\n"
+            "- NO bug fixes, NO network tests, NEVER touch `click.edit()` or `Editor`.\n"
+            "Already proposed (DO NOT repeat these ideas):\n"
+            + "\n".join(taken)
+        )
+        batch = None
+        last_err = None
+        for attempt in (1, 2):
+            p_text = prompt if attempt == 1 else (
+                prompt + f"\n\nPrevious reply had invalid JSON ({last_err}). Reply with strictly valid JSON only."
+            )
+            try:
+                w3_role = "wave3_generator" if "wave3_generator" in cfg.llm.roles else "generator"
+                raw = client.complete(w3_role, p_text, system=PROPOSE_SYSTEM, cache_salt="wave3_anti_noop")
+            except CacheMiss as e:
+                print(f"  [propose-wave3] UNREPRODUCED (replay cache miss): {e}")
+                return proposals
+            try:
+                parsed = extract_json(raw)
+                cand_batch = parsed.get("proposals", [])
+                if isinstance(cand_batch, list) and cand_batch:
+                    for item in cand_batch:
+                        if isinstance(item, dict):
+                            item["_wave"] = 3
+                    batch = cand_batch
+                    break
+                last_err = "empty proposals list"
+            except Exception as e:  # noqa: BLE001
+                last_err = str(e)
+        if not batch:
+            raise RuntimeError(f"generator returned no valid wave 3 proposals: {last_err}")
+        proposals.extend(batch)
+    return proposals[:count]
+
+
 def generate_candidates(
     cfg: Config,
     client: LLMClient,
     count: int = 30,
     extra_count: int = 0,
     extra_focus_modules: list[str] | None = None,
+    wave3_count: int = 0,
+    wave3_focus_modules: list[str] | None = None,
     tasks_root: Path | None = None,
     candidates_root: Path | None = None,
     log=print,
@@ -275,6 +360,11 @@ def generate_candidates(
         extra = propose_focused_features(cfg, client, areas, mods, count=extra_count, already_proposed=proposals)
         proposals = proposals + extra
         log(f"[generate] wave 2 added {len(extra)} focused proposals for modules: {mods}")
+    if wave3_count > 0:
+        mods3 = list(wave3_focus_modules or cfg.gates.wave3_focus_modules)
+        w3 = propose_wave3_features(cfg, client, areas, mods3, count=wave3_count, already_proposed=proposals)
+        proposals = proposals + w3
+        log(f"[generate] wave 3 added {len(w3)} anti-noop proposals for modules: {mods3}")
     log(f"[generate] total {len(proposals)} feature proposals across {len(areas)} mapped areas")
 
     records: list[dict] = []
@@ -311,10 +401,23 @@ def generate_candidates(
             records.append(rec)
             continue
 
+        is_wave3 = prop.get("_wave") == 3
+        if is_wave3:
+            sem_ok, sem_reason = check_proposal_semantic_novelty(prop, local_repo)
+            if not sem_ok:
+                rec["rejection_stage"] = "novelty"
+                rec["rejection_reason"] = sem_reason
+                log(f"  REJECTED pre-synthesis at novelty: {sem_reason}")
+                records.append(rec)
+                continue
+
+        prop_for_prompt = {k: v for k, v in prop.items() if not k.startswith("_")}
         hint_text = " ".join(
-            str(prop.get(k, "")) for k in ("title", "summary", "api_signature")
+            str(prop_for_prompt.get(k, "")) for k in ("title", "summary", "api_signature")
         )
-        src_budget = 42000 if cfg.llm.roles["generator"].provider == "gemini" else 5800
+        role_for_wave = "wave3_generator" if (is_wave3 and "wave3_generator" in cfg.llm.roles) else "generator"
+        role_cfg = cfg.llm.roles[role_for_wave]
+        src_budget = 42000 if (role_cfg.provider == "gemini" or "bedrock" in (role_cfg.base_url or "")) else 5800
         src_ctx = read_source_context(
             local_repo,
             rec["target_files"],
@@ -324,10 +427,11 @@ def generate_candidates(
         )
         synth_prompt = (
             f"Create the Harbor task for this feature proposal:\n"
-            f"{json.dumps(prop, indent=2)}\n\n"
+            f"{json.dumps(prop_for_prompt, indent=2)}\n\n"
             f"Repository: pallets/click {cfg.repo['tag']} checked out at `/app/click`.\n\n"
             f"# CURRENT UNMODIFIED SOURCE CODE\n{src_ctx}\n"
         )
+        active_synth_sys = SYNTH_SYSTEM_STRICT if is_wave3 else SYNTH_SYSTEM
 
         # Synthesize + package (up to 3 automated self-repair attempts, zero human intervention)
         last_err = ""
@@ -349,7 +453,7 @@ def generate_candidates(
                         "patch and pass after your patch, and ALL existing click tests (including "
                         "test_light_imports — no new top-level stdlib imports!) must continue to pass."
                     )
-                raw = client.complete("generator", p_text, system=SYNTH_SYSTEM)
+                raw = client.complete(role_for_wave, p_text, system=active_synth_sys)
                 prev_output = raw
                 instruction, edits, test_code = parse_synthesis_blocks(raw)
             except CacheMiss as e:

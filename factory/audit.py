@@ -82,6 +82,7 @@ Rewrite `instruction.md` into a crisp, behavioral engineering specification foll
 1. STATE ONLY:
    - The target module file path (`src/click/<file>.py`).
    - The exact public API: class/function/method names, parameter names, types, defaults, and public attributes.
+   - Exact parameter signatures of any user-supplied callable/callback argument (for example, if a user callback is invoked as `callback(ctx: click.Context, args: list[str])`, state the exact positional/keyword arguments and types the callback receives — NEVER omit callback arguments when stripping internal code!).
    - Expected behavior, return values, raised exception types, and edge cases in plain English.
    - Any exact strings, keys, repr formats, or error messages that callers/tests depend on (e.g., `"{value!r} is not a valid value."`, `"Maximum attempts exceeded."`, `"<Regexp ...>"`).
    - The Click lazy-import constraint (do not add new top-level stdlib imports to `src/click/*.py`).
@@ -127,13 +128,24 @@ def check_instruction_specificity(instruction: str, patch_text: str) -> dict:
         and len(ln) >= 10
     ]
 
+    # Collect public parameter names declared in added `def` signatures so public params (e.g. `styles`) are never flagged as leaked locals
+    patch_public_params: set[str] = set()
+    for sig_m in re.finditer(r"^\+\s*def\s+[A-Za-z_][A-Za-z0-9_]*\s*\(([^)]*)\)", patch_text, flags=re.M | re.S):
+        for p_m in re.finditer(r"\b([a-z_][a-z0-9_]*)\s*(?::|=|,|$)", sig_m.group(1)):
+            patch_public_params.add(p_m.group(1))
+    # Also catch multi-line added parameter lines like `+        styles: dict[...] = None,`
+    for ln in added_lines:
+        pm = re.match(r"^([a-z_][a-z0-9_]*)\s*:\s*[^=]+=\s*[^,]+,?$", ln)
+        if pm:
+            patch_public_params.add(pm.group(1))
+
     # Collect internal local variable names assigned inside patch body (excluding public param/attr names)
     patch_local_vars: set[str] = set()
     for ln in impl_lines:
         m = re.match(r"^([a-z_][a-z0-9_]*)\s*(?::[^=]+)?=\s*(.+)$", ln)
         if m:
             var = m.group(1)
-            if var not in _COMMON_PUBLIC_NAMES and not var.startswith("__"):
+            if var not in _COMMON_PUBLIC_NAMES and var not in patch_public_params and not var.startswith("__"):
                 patch_local_vars.add(var)
 
     # Extract code spans & fenced code lines from instruction.md

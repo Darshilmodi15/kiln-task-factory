@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-cli-string-template",
+  "title": "Add CLI String Template Utility",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Introduce a utility function that allows templating of CLI strings with variable substitution, supporting both positional and named placeholders. Useful for generating dynamic command examples or configuration templates.",
+  "api_signature": "def template_cli_string(template, *args, **kwargs) -> str",
+  "edge_cases": [
+    "Template with mixed positional and keyword placeholders",
+    "Escaping literal braces in template strings",
+    "Handling None values in keyword arguments"
+  ]
+}

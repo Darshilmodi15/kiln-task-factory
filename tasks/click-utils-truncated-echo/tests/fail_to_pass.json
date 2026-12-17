@@ -1,0 +1,11 @@
+[
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_basic_truncation",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_cli_integration",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_custom_ellipsis",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_equals_max_width",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_longer_than_max_width_raises",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_multiline_independent",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_exact_width",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_shorter",
+ "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_none_message"
+]

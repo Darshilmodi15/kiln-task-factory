@@ -1,0 +1,76 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..d4a1552 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -623,3 +623,71 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def timeout(
++    seconds: float, error_message: str | None = None
++) -> t.Callable[[FC], FC]:
++    """Adds a timeout execution guard to a command or function."""
++    import threading
++    from .exceptions import ClickException
++
++    if error_message is None:
++        error_message = "Command execution timed out."
++
++    def decorator(f: FC) -> FC:
++        if isinstance(f, Command):
++            orig_callback = f.callback
++            if orig_callback is None:
++                return f
++
++            def timed_callback(*args: t.Any, **kwargs: t.Any) -> t.Any:
++                res: list[t.Any] = []
++                err: list[BaseException] = []
++
++                def target() -> None:
++                    try:
++                        res.append(orig_callback(*args, **kwargs))
++                    except BaseException as e:
++                        err.append(e)
++
++                t_obj = threading.Thread(target=target, daemon=True)
++                t_obj.start()
++                t_obj.join(timeout=seconds)
++
++                if t_obj.is_alive():
++                    raise ClickException(error_message)
++
++                if err:
++                    raise err[0]
++
++                return res[0]
++
++            f.callback = timed_callback
++            return f
++        else:
++            def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
++                res: list[t.Any] = []
++                err: list[BaseException] = []
++
++                def target() -> None:
++                    try:
++                        res.append(f(*args, **kwargs))
++                    except BaseException as e:
++                        err.append(e)
++
++                t_obj = threading.Thread(target=target, daemon=True)
++                t_obj.start()
++                t_obj.join(timeout=seconds)
++
++                if t_obj.is_alive():
++                    raise ClickException(error_message)
++
++                if err:
++                    raise err[0]
++
++                return res[0]
++
++            return update_wrapper(t.cast(FC, wrapper), f)
++
++    return decorator

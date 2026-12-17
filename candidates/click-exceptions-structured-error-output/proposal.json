@@ -1,0 +1,17 @@
+{
+  "task_id": "click-exceptions-structured-error-output",
+  "title": "Structured Error Output Format",
+  "module": "exceptions",
+  "behavior_type": "error-formatting",
+  "target_files": [
+    "src/click/exceptions.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add support for structured error output formats (JSON, XML) in Click exceptions, enabling better integration with automated tools and improved error handling in complex CLI applications.",
+  "api_signature": "class ClickException.format_message(self, format='text') -> str",
+  "edge_cases": [
+    "invalid format parameter should fallback to text",
+    "nested exception data should be properly serialized",
+    "unicode characters in error messages should be preserved"
+  ]
+}

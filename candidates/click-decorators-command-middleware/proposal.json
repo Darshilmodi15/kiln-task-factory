@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-command-middleware",
+  "title": "Add Middleware Support to Command Decorators",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Enable wrapping commands with middleware functions that can perform cross-cutting concerns like logging, timing, authentication checks, or input sanitization before command execution.",
+  "api_signature": "def command(name: Optional[str] = None, middleware: Optional[List[Callable]] = None, **attrs: Any) -> Callable",
+  "edge_cases": [
+    "Middleware function modifies context or arguments unexpectedly",
+    "Multiple middleware layers with conflicting behaviors",
+    "Middleware raises unhandled exceptions during execution"
+  ]
+}

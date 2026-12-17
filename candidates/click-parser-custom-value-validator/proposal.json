@@ -1,0 +1,17 @@
+{
+  "task_id": "click-parser-custom-value-validator",
+  "title": "Custom value validator for option/argument parsing",
+  "module": "parser",
+  "behavior_type": "parser-token-rule",
+  "target_files": [
+    "src/click/parser.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Add a validation hook to the parser that allows CLI authors to validate parsed values before they're passed to commands. This enables custom validation logic that can reject malformed values early in the parsing pipeline, providing better error messages than type conversion failures.",
+  "api_signature": "class OptionParser:\n    def add_validator(self, validator_func):\n        ...\n    def validate_value(self, param_name, value, param_type):\n        ...\n\n# validator_func signature:\n# def validator_func(param_name, value, param_type) -> Optional[str]:\n#     Returns error message if validation fails, None if valid",
+  "edge_cases": [
+    "Validator raises exception instead of returning string",
+    "Multiple validators for same parameter",
+    "Validator modifies value in-place"
+  ]
+}

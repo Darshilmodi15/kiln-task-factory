@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-command-timeout",
+  "title": "Add timeout execution decorator for commands",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "hard",
+  "summary": "Adds a decorator `@click.timeout(seconds)` that wraps command execution in a non-blocking timeout check or signal-based guard (using stdlib threading/signals where available), raising a clean Click exception if execution exceeds the limit.",
+  "api_signature": "timeout(seconds: float, error_message: str | None = None) -> t.Callable[[t.F], t.F]",
+  "edge_cases": [
+    "Commands completing well within the timeout threshold",
+    "Handling platforms where certain signal timers are unavailable",
+    "Ensuring proper cleanup of background timers or threads upon command exit"
+  ]
+}

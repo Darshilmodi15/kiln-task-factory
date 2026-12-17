@@ -1,0 +1,17 @@
+{
+  "task_id": "click-utils-cli-resource-loader",
+  "title": "Add CLI Resource Loading Utility",
+  "module": "utils",
+  "behavior_type": "path-stream-helper",
+  "target_files": [
+    "src/click/utils.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provide a utility function to load configuration files, templates, or data resources relative to the CLI application's installation directory, making it easier to package and distribute CLIs with embedded assets.",
+  "api_signature": "def load_cli_resource(resource_path: str, package_root: Optional[str] = None) -> str",
+  "edge_cases": [
+    "Resource file does not exist at specified path",
+    "Package root cannot be determined automatically",
+    "Resource path traversal attempts (e.g., '../secret.txt')"
+  ]
+}

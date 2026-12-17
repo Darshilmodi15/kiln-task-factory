@@ -1,0 +1,372 @@
+{
+  "task_id": "click-formatter-help-text-styler",
+  "title": "Add Help Text Styling Support to HelpFormatter",
+  "module": "formatting",
+  "behavior_type": "help-layout-control",
+  "difficulty": "medium",
+  "task_dir": "/Users/darshilmodi/Desktop/Innodata/tasks/click-formatter-help-text-styler",
+  "fail_to_pass_count": 8,
+  "pass_to_pass_count": 2434,
+  "accepted": true,
+  "rejection_gate": null,
+  "rejection_reason": null,
+  "mutation_score": 0.875,
+  "mutation_killed": 14,
+  "mutation_total": 16,
+  "name_audit_passed": true,
+  "repairs_count": 0,
+  "repairs": [],
+  "spec_flagged": false,
+  "solver_reward": 1.0,
+  "solver_classification": "passed",
+  "harness_retry_count": 0,
+  "validated_at": "2026-12-17T15:31:48.861945+00:00",
+  "gates": [
+    {
+      "gate": "nop_oracle",
+      "passed": true,
+      "reason": "nop=0.0, oracle=1.0",
+      "flagged": false,
+      "details": {
+        "nop_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatter-help-text-styler -a nop -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatter-help-text-styler__nop --no-delete -y",
+        "oracle_command": "harbor run -p /Users/darshilmodi/Desktop/Innodata/tasks/click-formatter-help-text-styler -a oracle -k 1 -o /Users/darshilmodi/Desktop/Innodata/jobs/click-formatter-help-text-styler__oracle --no-delete -y",
+        "nop_rewards": [
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0
+        ],
+        "nop_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatter-help-text-styler__nop",
+        "oracle_out_dir": "/Users/darshilmodi/Desktop/Innodata/jobs/click-formatter-help-text-styler__oracle",
+        "nop_grade": {
+          "reward": 0.0,
+          "fail_to_pass": {
+            "total": 8,
+            "passed": 0,
+            "failed": [
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_styles",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_text",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_indented_styled_text",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_text",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_with_indentation",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_no_styles",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_unknown_style_fallback",
+              "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_with_styles"
+            ]
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "oracle_grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 8,
+            "passed": 8,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "exceptions": []
+      }
+    },
+    {
+      "gate": "flake",
+      "passed": true,
+      "reason": "3/3 identical (nop=0.0, oracle=1.0)",
+      "flagged": false,
+      "details": {
+        "runs": 3,
+        "nop_rewards": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "gate": "mutation",
+      "passed": true,
+      "reason": "mutation_score=0.88 (14/16 killed; min_score=0.70, min_mutants=8)",
+      "flagged": false,
+      "details": {
+        "total_mutants": 16,
+        "killed": 14,
+        "survived": 2,
+        "mutation_score": 0.875,
+        "min_mutants": 8,
+        "min_score": 0.7,
+        "touched_lines": {
+          "src/click/formatting.py": [
+            4,
+            133,
+            147,
+            304,
+            305,
+            306,
+            307,
+            308,
+            309,
+            310,
+            311,
+            312,
+            313,
+            314,
+            315,
+            316,
+            317,
+            318,
+            319,
+            320,
+            321,
+            322,
+            323,
+            324,
+            325,
+            326,
+            327,
+            328,
+            329,
+            330,
+            331,
+            332,
+            333,
+            334,
+            335,
+            336,
+            337,
+            338,
+            339,
+            340
+          ]
+        },
+        "results": [
+          {
+            "id": 1,
+            "file": "src/click/formatting.py",
+            "line": 147,
+            "kind": "flip_boolop",
+            "description": "flip `or` -> `and`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 2,
+            "file": "src/click/formatting.py",
+            "line": 310,
+            "kind": "invert_if",
+            "description": "invert `if not text`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 3,
+            "file": "src/click/formatting.py",
+            "line": 314,
+            "kind": "flip_compare",
+            "description": "flip `in` -> `not in`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 4,
+            "file": "src/click/formatting.py",
+            "line": 314,
+            "kind": "invert_if",
+            "description": "invert `if style in self.styles`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 5,
+            "file": "src/click/formatting.py",
+            "line": 315,
+            "kind": "drop_stmt",
+            "description": "drop `style_func = self.styles[style]`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 6,
+            "file": "src/click/formatting.py",
+            "line": 317,
+            "kind": "drop_stmt",
+            "description": "drop `lines = text.splitlines()`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 7,
+            "file": "src/click/formatting.py",
+            "line": 318,
+            "kind": "drop_stmt",
+            "description": "drop `styled_lines = [style_func(line) for line in `",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 8,
+            "file": "src/click/formatting.py",
+            "line": 319,
+            "kind": "mutate_str",
+            "description": "mutate str '\\n' -> ''",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 9,
+            "file": "src/click/formatting.py",
+            "line": 322,
+            "kind": "drop_stmt",
+            "description": "drop `styled_text = text`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 10,
+            "file": "src/click/formatting.py",
+            "line": 325,
+            "kind": "flip_arith",
+            "description": "flip `*` -> `//`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 11,
+            "file": "src/click/formatting.py",
+            "line": 326,
+            "kind": "flip_compare",
+            "description": "flip `not in` -> `in`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 12,
+            "file": "src/click/formatting.py",
+            "line": 326,
+            "kind": "invert_if",
+            "description": "invert `if \"\\n\" not in styled_text`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 13,
+            "file": "src/click/formatting.py",
+            "line": 328,
+            "kind": "flip_arith",
+            "description": "flip `+` -> `-`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 14,
+            "file": "src/click/formatting.py",
+            "line": 331,
+            "kind": "drop_stmt",
+            "description": "drop `lines = styled_text.splitlines()`",
+            "killed": true,
+            "status": "killed"
+          },
+          {
+            "id": 15,
+            "file": "src/click/formatting.py",
+            "line": 332,
+            "kind": "mutate_str",
+            "description": "mutate str '\\n' -> ''",
+            "killed": false,
+            "status": "survived"
+          },
+          {
+            "id": 16,
+            "file": "src/click/formatting.py",
+            "line": 333,
+            "kind": "mutate_str",
+            "description": "mutate str '' -> '__MUTATED__'",
+            "killed": false,
+            "status": "survived"
+          }
+        ]
+      }
+    },
+    {
+      "gate": "novelty",
+      "passed": true,
+      "reason": "0/8 fail_to_pass pass on upstream 08b803cf32; no semantic API overlap",
+      "flagged": false,
+      "details": {
+        "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+        "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+        "upstream_ahead_of_base": true,
+        "fail_to_pass_total": 8,
+        "passed_on_upstream": 0,
+        "passed_tests": [],
+        "semantic_check": {
+          "passed": true,
+          "reason": "no semantic overlap with existing Click public API",
+          "semantic_overlaps": [],
+          "symbol_collisions": []
+        }
+      }
+    },
+    {
+      "gate": "name_audit",
+      "passed": true,
+      "reason": "all 2 new fail_to_pass identifiers appear in instruction.md",
+      "flagged": false,
+      "details": {
+        "passed": true,
+        "reason": "all 2 new fail_to_pass identifiers appear in instruction.md",
+        "new_public_identifiers": [
+          "style",
+          "styles",
+          "write_styled_text"
+        ],
+        "checked_identifiers": [
+          "styles",
+          "write_styled_text"
+        ],
+        "missing_identifiers": []
+      }
+    },
+    {
+      "gate": "spec_check",
+      "passed": true,
+      "reason": "PASS: independent solver (gemini-3-flash-preview) scored 1.0",
+      "flagged": false,
+      "details": {
+        "solver_provider": "gemini",
+        "solver_model": "gemini-3-flash-preview",
+        "files_shown": [
+          "src/click/formatting.py"
+        ],
+        "solver_reward": 1.0,
+        "flagged": false,
+        "failure_classification": "passed",
+        "harness_retry_count": 0,
+        "harness_retries": [],
+        "grade": {
+          "reward": 1.0,
+          "fail_to_pass": {
+            "total": 8,
+            "passed": 8,
+            "failed": []
+          },
+          "pass_to_pass": {
+            "total": 2434,
+            "failed": []
+          }
+        },
+        "solver_notes": "Implemented custom text styling in `HelpFormatter` by updating the constructor to accept a `styles` dictionary and adding a new `write_styled_text` method. The implementation ensures that styling is applied line-by-line while preserving the current indentation level and multi-line structures, adheri"
+      }
+    }
+  ]
+}

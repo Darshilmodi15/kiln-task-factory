@@ -1,0 +1,17 @@
+{
+  "task_id": "click-decorators-pre-post-command-hooks",
+  "title": "Pre/Post Command Execution Hooks",
+  "module": "decorators",
+  "behavior_type": "decorator-composition",
+  "target_files": [
+    "src/click/decorators.py"
+  ],
+  "difficulty": "medium",
+  "summary": "Provide decorators for registering pre-execution and post-execution hooks that run before/after command functions. Enables cross-cutting concerns like logging, metrics collection, or resource setup/teardown.",
+  "api_signature": "def before_command(callback): ...; def after_command(callback): ...",
+  "edge_cases": [
+    "Hook execution order with multiple decorators",
+    "Exception handling in hook callbacks",
+    "Hooks with return values that need processing"
+  ]
+}

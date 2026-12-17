@@ -51,13 +51,14 @@ def parse_synthesis_blocks(text: str) -> tuple[str, list[dict], str]:
         flags=re.S,
     )
     tests_m = re.search(
-        r"===TESTS===\s*\n(.*?)(?=\n===END===|\Z)",
+        r"===TESTS===\s*\n(.*?)(?=\n===END===|\n>{3,}\s*(?:END_EDIT|END_TESTS|END)\b|\Z)",
         cleaned,
         flags=re.S,
     )
     instruction = inst_m.group(1).strip() if inst_m else ""
     edits = parse_edits(cleaned)
     tests = _strip_code_fence(tests_m.group(1)) if tests_m else ""
+    tests = re.sub(r"\n?`{0,3}\s*>{3,}\s*(?:END_EDIT|END_TESTS|END)[^\n]*$", "", tests).strip()
     return instruction, edits, tests
 
 

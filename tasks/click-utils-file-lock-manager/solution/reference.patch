@@ -1,0 +1,161 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..e41c3ef 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -654,6 +654,156 @@ def _expand_args(
+     return out
+ 
+ 
++class FileLock:
++    """A file‑based lock for cross‑process synchronization.
++
++    Uses atomic file creation with ``os.O_EXCL`` to guarantee only one
++    process can hold the lock at a time. Can be used as a context manager.
++
++    :param lockfile_path: Path to the lock file.
++    :param timeout: Maximum seconds to wait for the lock. If zero, wait
++                    forever. If negative, attempt exactly once.
++    :param poll_interval: Seconds between retries when waiting.
++    """
++
++    def __init__(
++        self,
++        lockfile_path: str | os.PathLike[str],
++        timeout: float = 30.0,
++        poll_interval: float = 0.1,
++    ) -> None:
++        self.lockfile_path = os.fspath(lockfile_path)
++        self.timeout = timeout
++        self.poll_interval = poll_interval
++        self._held = False
++        self._fd: int | None = None
++
++    def __enter__(self) -> FileLock:
++        self.acquire()
++        return self
++
++    def __exit__(
++        self,
++        exc_type: type[BaseException] | None,
++        exc_value: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> None:
++        self.release()
++
++    @property
++    def is_locked(self) -> bool:
++        """Return True if this instance currently holds the lock."""
++        return self._held
++
++    def acquire(self) -> None:
++        """Acquire the lock, waiting up to `timeout` seconds.
++
++        :raises click.exceptions.ClickException: if the lock cannot be
++            acquired within the timeout, on permission errors, or on
++            other system errors.
++        """
++        import errno
++        import os
++        import time
++        from click.exceptions import ClickException
++
++        if self._held:
++            raise ClickException(
++                f"Lock file {self.lockfile_path} is already held by this instance."
++            )
++
++        start = time.monotonic()
++        attempt = 0
++
++        while True:
++            attempt += 1
++            try:
++                # Atomic exclusive creation.
++                fd = os.open(
++                    self.lockfile_path,
++                    os.O_CREAT | os.O_EXCL | os.O_WRONLY,
++                    0o644,
++                )
++                # Write PID for debugging and stale detection.
++                os.write(fd, f"{os.getpid()}\n".encode())
++                os.close(fd)
++                self._fd = fd  # store the fd before close? Actually we closed it.
++                self._held = True
++                self._fd = None
++                return
++            except OSError as e:
++                if e.errno == errno.EEXIST:
++                    # Lock file exists. Check if it's stale (POSIX only).
++                    if os.name == "posix":
++                        try:
++                            with open(self.lockfile_path, "r") as f:
++                                content = f.readline().strip()
++                                if content.isdigit():
++                                    pid = int(content)
++                                    # Signal 0 just checks if process exists.
++                                    try:
++                                        os.kill(pid, 0)
++                                    except OSError:
++                                        # Process does not exist -> stale.
++                                        try:
++                                            os.unlink(self.lockfile_path)
++                                        except OSError:
++                                            pass  # Race condition, ignore.
++                                        continue  # Retry immediately.
++                        except OSError:
++                            pass  # Can't read, treat as live lock.
++
++                    # Not stale (or Windows). Decide whether to wait.
++                    if self.timeout < 0:
++                        raise ClickException(
++                            f"Lock file {self.lockfile_path} is already held."
++                        )
++                    if self.timeout == 0:
++                        # Wait forever.
++                        elapsed = 0.0
++                    else:
++                        elapsed = time.monotonic() - start
++                        if elapsed >= self.timeout:
++                            raise ClickException(
++                                f"Timeout waiting for lock file {self.lockfile_path} "
++                                f"after {self.timeout} seconds."
++                            )
++                    # Wait before retrying.
++                    time.sleep(self.poll_interval)
++                else:
++                    # Permission denied or other error.
++                    if e.errno == errno.EACCES:
++                        raise ClickException(
++                            f"Could not create lock file {self.lockfile_path}: "
++                            "permission denied."
++                        ) from e
++                    raise ClickException(
++                        f"Could not create lock file {self.lockfile_path}: {e.strerror}"
++                    ) from e
++
++    def release(self) -> None:
++        """Release the lock.
++
++        :raises click.exceptions.ClickException: if the lock is not held
++            by this instance.
++        """
++        import os
++        from click.exceptions import ClickException
++
++        if not self._held:
++            raise ClickException(
++                f"Lock file {self.lockfile_path} is not held by this instance."
++            )
++
++        try:
++            os.unlink(self.lockfile_path)
++        except OSError:
++            pass  # Already removed, that's fine.
++        finally:
++            self._held = False
++            self._fd = None
++
++
+ def __getattr__(name: str) -> object:
+     import warnings
+ 

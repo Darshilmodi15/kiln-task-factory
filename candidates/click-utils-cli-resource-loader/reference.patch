@@ -1,0 +1,70 @@
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..32635a1 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -654,6 +654,65 @@ def _expand_args(
+     return out
+ 
+ 
++def load_cli_resource(
++    resource_path: str, package_root: str | None = None
++) -> str:
++    """Load a resource file relative to a CLI application's package root.
++
++    This is useful for distributing CLIs with embedded assets like
++    configuration files or templates.
++
++    :param resource_path: Path to the resource file, relative to the
++        package root. Must not contain path traversal sequences.
++    :param package_root: Absolute path to the package root directory.
++        If not provided, it's determined automatically from the calling
++        module.
++    :return: Contents of the resource file as a string.
++    :raises ValueError: If the resource path is invalid or the package
++        root cannot be determined.
++    :raises FileNotFoundError: If the resource file does not exist.
++
++    .. versionadded:: 8.5.1
++    """
++    # Check for path traversal attempts
++    normalized_path = resource_path.replace(os.sep, "/")
++    if ".." in normalized_path.split("/"):
++        raise ValueError("Invalid resource path: ../ is not allowed")
++
++    # Determine package root if not provided
++    if package_root is None:
++        try:
++            # Get the frame of the calling function (2 levels up)
++            # Frame 0: this function, Frame 1: caller of this function, Frame 2: caller of caller
++            import inspect
++            frame = inspect.currentframe()
++            if frame is None:
++                raise ValueError("Could not determine package root automatically")
++            
++            caller_frame = frame.f_back
++            if caller_frame is None:
++                raise ValueError("Could not determine package root automatically")
++                
++            caller_filename = caller_frame.f_code.co_filename
++            if caller_filename == "<string>" or not os.path.isabs(caller_filename):
++                raise ValueError("Could not determine package root automatically")
++                
++            package_root = os.path.dirname(caller_filename)
++        except (OSError, AttributeError):
++            raise ValueError("Could not determine package root automatically")
++
++    # Construct absolute path
++    abs_path = os.path.join(package_root, resource_path)
++    
++    # Check if file exists
++    if not os.path.exists(abs_path):
++        raise FileNotFoundError(f"Resource file not found at {abs_path}")
++        
++    # Read and return file contents
++    with open(abs_path, "r") as f:
++        return f.read()
++
++
+ def __getattr__(name: str) -> object:
+     import warnings
+ 

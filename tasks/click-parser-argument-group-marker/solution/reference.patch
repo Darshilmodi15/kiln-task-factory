@@ -1,0 +1,29 @@
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..56ec5e8 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -261,6 +261,13 @@ class _OptionParser:
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
++        self._argument_markers: set[str] = set()
++
++    def add_argument_marker(self, marker: str = "---") -> None:
++        """Adds a positional argument marker token that segregates options
++        from positional arguments and flushes remaining arguments.
++        """
++        self._argument_markers.add(marker)
+ 
+     def add_option(
+         self,
+@@ -332,6 +339,10 @@ class _OptionParser:
+             # prefixes are valid.
+             if arg == "--":
+                 return
++            elif arg in self._argument_markers:
++                state.largs.extend(state.rargs)
++                state.rargs = []
++                return
+             elif arg[:1] in self._opt_prefixes and arglen > 1:
+                 self._process_opts(arg, state)
+             elif self.allow_interspersed_args:
