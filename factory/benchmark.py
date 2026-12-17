@@ -21,6 +21,12 @@ from .spec_check import run_spec_check
 
 DEFAULT_BENCHMARK_ROLES: list[dict[str, str]] = [
     {
+        "role": "eval_claude",
+        "vendor": "Anthropic",
+        "family": "Claude Sonnet 4.6",
+        "license_type": "Closed-weight Frontier API",
+    },
+    {
         "role": "solver",
         "vendor": "Google",
         "family": "Gemini 3 Flash",

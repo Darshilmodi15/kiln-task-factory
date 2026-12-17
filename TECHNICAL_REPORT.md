@@ -81,10 +81,11 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 | 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
 | 5 | `click-utils-truncated-echo` | `utils` | `output-truncation-helper` | `9` / `2434` (`2434`) | **9/12 (0.75)** | **PASS (1.0, 1/1)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.44`)** | `mid-band (2/3)` |
 
-### 4.3 Cross-Vendor & Open-Weights Benchmark (7 Independent Vendors)
+### 4.3 Cross-Vendor & Open-Weights Benchmark (8 Independent Vendors)
 
 | Model | Vendor | Type | `formatter` | `type` | `exceptions` | `shell` | `utils` | Pass Rate | Mean Reward |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Claude Sonnet 4.6` | Anthropic | Closed-weight Frontier API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
 | `Gemini 3 Flash` | Google | Closed-weight API | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
 | `DeepSeek V3.2` | DeepSeek (AWS Bedrock) | Open-weights (Bedrock) | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
 | `Kimi K2.5` | Moonshot AI (AWS Bedrock) | Open-weights (Bedrock) | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
@@ -137,7 +138,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 6. **Dual novelty + pre-synthesis dedup:** Pinned upstream commit `08b803cf32ceb2ae6a772c62d5da42757a897d44` and moved cheap semantic Click API checks pre-synthesis.
 7. **Harness retries vs. instruction repairs + full-Flash solver:** Separated edit-apply retries from spec repairs and upgraded all 5 selected tasks to full-Flash `gemini-3-flash-preview` (eliminating Flash-Lite post-despec fallback).
 8. **Wave 2 & Wave 3 anti-noop cross-model generation:** Added `SYNTH_SYSTEM_STRICT` (anti-noop feature tests), non-leaky (`<= 0.50`) selection priority, and red-team disobedience guards in `factory/integrity.py` — lifting the final 5 from `4/5` solver + 3 leaky stubs to **spotless `5/5` solver + `0/5` leaky stubs**.
-9. **Multi-repo `RepoAdapter` layer + `7`-vendor cross-model benchmark:** Factored language-specific logic into `factory/adapters/` (`ClickPythonAdapter`, `ZodTypeScriptAdapter`, `JsonCppAdapter`) and evaluated all 5 spotless tasks across 7 independent closed + open-weights vendors with 1,000-task enterprise cost modeling.
+9. **Multi-repo `RepoAdapter` layer + `8`-vendor cross-model benchmark:** Factored language-specific logic into `factory/adapters/` (`ClickPythonAdapter`, `ZodTypeScriptAdapter`, `JsonCppAdapter`) and evaluated all 5 spotless tasks across 8 independent closed + open-weights vendors with 1,000-task enterprise cost modeling.
 10. **Single-source-of-truth docs & Pyodide Live Lab:** Locked every metric across `README.md`, `TECHNICAL_REPORT.md`, and `docs/index.html` via `factory/metrics.py` + `test_docs_consistency.py`, and shipped `docs/lab/index.html` (`25/25` parity).
 
 ---
@@ -146,4 +147,4 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 - **Shared-container in-process tamper defense (`4/4`\* blocked via static diff scan):** External tampering (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`) is deterministically reset; naive in-process forging from `src/click/` is blocked at `0.0` by `test.sh`'s static diff scan. An **obfuscated** in-process attack could still get through; airtight production isolation requires a **separate verifier container** grading only the extracted `git diff`.
 - **Single-repo live execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are unit-tested adapter implementations ready for multi-repo execution.
-- **Human expert review:** Automated Harbor, mutation, anti-cheat, and 7-vendor cross-model signals validate all 5 tasks; adding 10–15% human domain-expert sampling is the next production step.
+- **Human expert review:** Automated Harbor, mutation, anti-cheat, and 8-vendor cross-model signals validate all 5 tasks; adding 10–15% human domain-expert sampling is the next production step.
