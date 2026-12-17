@@ -165,7 +165,9 @@ def render_readme(metrics: dict[str, Any]) -> str:
     ds = metrics["difficulty_summary"]
     mut_tot = metrics["mutation_totals"]
     bench = metrics.get("model_benchmark") or {}
-    n_vendors = len(bench.get("models") or [])
+    bench_models = bench.get("models") or []
+    n_models = len(bench_models)
+    n_vendors = len({str(x.get("vendor", "")).split(" (")[0] for x in bench_models if x.get("vendor")})
 
     max_patch = (sim.get("patch_similarity") or {}).get("max_off_diagonal", 0.0)
     mean_patch = (sim.get("patch_similarity") or {}).get("mean_off_diagonal", 0.0)
@@ -212,7 +214,7 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 > ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
-> I put the entire submission — all **{c['selected']} spotless verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **{n_vendors}-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire submission — all **{c['selected']} spotless verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **{n_models}-model / {n_vendors}-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -300,9 +302,9 @@ docker run --rm \\
 
 {selected_table}
 
-### Cross-Vendor & Open-Weights Model Benchmark ({n_vendors} Independent Vendors, 0-Key Cached Replay)
+### Cross-Vendor & Open-Weights Model Benchmark ({n_models} Models · {n_vendors} Independent Vendors, 0-Key Cached Replay)
 
-Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **{n_vendors} independent closed-weight and open-weights model families** (Google Gemini API + Amazon Bedrock):
+Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **{n_models} closed-weight and open-weights models spanning {n_vendors} independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
 
 {multi_model_table}
 
@@ -413,7 +415,9 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
     ds = metrics["difficulty_summary"]
     mut_tot = metrics["mutation_totals"]
     bench = metrics.get("model_benchmark") or {}
-    n_vendors = len(bench.get("models") or [])
+    bench_models = bench.get("models") or []
+    n_models = len(bench_models)
+    n_vendors = len({str(x.get("vendor", "")).split(" (")[0] for x in bench_models if x.get("vendor")})
 
     max_patch = (sim.get("patch_similarity") or {}).get("max_off_diagonal", 0.0)
     mean_patch = (sim.get("patch_similarity") or {}).get("mean_off_diagonal", 0.0)
@@ -510,7 +514,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 {selected_table}
 
-### 4.3 Cross-Vendor & Open-Weights Benchmark ({n_vendors} Independent Vendors)
+### 4.3 Cross-Vendor & Open-Weights Benchmark ({n_models} Models · {n_vendors} Independent Vendors)
 
 {multi_model_table}
 

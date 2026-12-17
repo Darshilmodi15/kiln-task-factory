@@ -55,10 +55,26 @@ max_output_tokens = 12000
 reasoning_effort = "low"
 
 # Cross-vendor frontier & open-weights evaluation roles (Anthropic API + LLMsRelay + Amazon Bedrock Mantle).
+[llm.roles.eval_claude_opus]
+provider = "anthropic"
+base_url = "https://api.llmsrelay.com/v1"
+model = "claude-opus-4.6"
+api_key_env = "LLMSRELAY_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
 [llm.roles.eval_claude]
 provider = "anthropic"
 base_url = "https://api.llmsrelay.com/v1"
 model = "claude-sonnet-4.6"
+api_key_env = "LLMSRELAY_API_KEY"
+temperature = 0.0
+max_output_tokens = 8192
+
+[llm.roles.eval_claude_haiku]
+provider = "anthropic"
+base_url = "https://api.llmsrelay.com/v1"
+model = "claude-haiku-4.5"
 api_key_env = "LLMSRELAY_API_KEY"
 temperature = 0.0
 max_output_tokens = 8192

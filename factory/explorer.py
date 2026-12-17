@@ -2847,8 +2847,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<td class="mono"><strong>$' + Number(st.total_per_1000_usd).toFixed(2) + '</strong></td>' +
           '<td class="mono"><strong>$' + Number(st.total_per_task_usd).toFixed(3) + '</strong></td></tr>';
       }}).join("");
+      const vendorCount = new Set(mb.models.map(function(x) {{ return String(x.vendor || "").split(" (")[0]; }})).size;
       benchHtml = '<div class="card">' +
-        '<h2><span>' + mb.models.length + '-Vendor Cross-Model Benchmark (Closed + Open-Weights)</span><span class="muted">All 2,434 Click regressions enforced &middot; 0-key cached</span></h2>' +
+        '<h2><span>' + mb.models.length + '-Model / ' + vendorCount + '-Vendor Cross-Model Benchmark (Closed + Open-Weights)</span><span class="muted">All 2,434 Click regressions enforced &middot; 0-key cached</span></h2>' +
         '<p class="muted" style="margin-bottom:10px">Evaluated cold from <code>instruction.md</code> only across independent vendors (Google Gemini + Amazon Bedrock open &amp; closed models). Proves 100% cross-vendor solvability alongside genuine difficulty separation across model tiers.</p>' +
         '<div class="table-wrap"><table><thead><tr><th>Model &amp; Vendor</th>' + thTasks + '<th>Pass Rate</th></tr></thead><tbody>' + bRows + '</tbody></table></div>' +
       '</div>' +

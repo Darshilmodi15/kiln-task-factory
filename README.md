@@ -4,7 +4,7 @@
 
 > ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
-> I put the entire submission — all **5 spotless verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire submission — all **5 spotless verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **10-model / 8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -98,13 +98,15 @@ docker run --rm \
 | 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
 | 5 | `click-utils-truncated-echo` | `utils` | `output-truncation-helper` | `9` / `2434` (`2434`) | **9/12 (0.75)** | **PASS (1.0, 1/1)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.44`)** | `mid-band (2/3)` |
 
-### Cross-Vendor & Open-Weights Model Benchmark (8 Independent Vendors, 0-Key Cached Replay)
+### Cross-Vendor & Open-Weights Model Benchmark (10 Models · 8 Independent Vendors, 0-Key Cached Replay)
 
-Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **8 independent closed-weight and open-weights model families** (Google Gemini API + Amazon Bedrock):
+Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **10 closed-weight and open-weights models spanning 8 independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
 
 | Model | Vendor | Type | `formatter` | `type` | `exceptions` | `shell` | `utils` | Pass Rate | Mean Reward |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Claude Opus 4.6` | Anthropic | Closed-weight Flagship API | `0.62` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.93` |
 | `Claude Sonnet 4.6` | Anthropic | Closed-weight Frontier API | `0.75` | **1.00** | **1.00** | **1.00** | **1.00** | **4/5 (80%)** | `0.95` |
+| `Claude Haiku 4.5` | Anthropic | Closed-weight Fast API | `0.50` | **1.00** | `0.00` | `0.00` | `0.00` | **1/5 (20%)** | `0.30` |
 | `Gemini 3 Flash` | Google | Closed-weight API | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
 | `DeepSeek V3.2` | DeepSeek (AWS Bedrock) | Open-weights (Bedrock) | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |
 | `Kimi K2.5` | Moonshot AI (AWS Bedrock) | Open-weights (Bedrock) | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **5/5 (100%)** | `1.00` |

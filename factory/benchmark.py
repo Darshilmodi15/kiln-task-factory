@@ -21,10 +21,22 @@ from .spec_check import run_spec_check
 
 DEFAULT_BENCHMARK_ROLES: list[dict[str, str]] = [
     {
+        "role": "eval_claude_opus",
+        "vendor": "Anthropic",
+        "family": "Claude Opus 4.6",
+        "license_type": "Closed-weight Flagship API",
+    },
+    {
         "role": "eval_claude",
         "vendor": "Anthropic",
         "family": "Claude Sonnet 4.6",
         "license_type": "Closed-weight Frontier API",
+    },
+    {
+        "role": "eval_claude_haiku",
+        "vendor": "Anthropic",
+        "family": "Claude Haiku 4.5",
+        "license_type": "Closed-weight Fast API",
     },
     {
         "role": "solver",
