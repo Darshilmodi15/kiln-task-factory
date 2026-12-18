@@ -4,7 +4,7 @@
 
 > ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
-> I put the entire submission — all **5 spotless verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **13-model / 8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire submission — all **5 clean (no-flag) verified Click tasks**, **56 logged rejections**, line-by-line **AST mutants**, **13-model / 8-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -18,7 +18,9 @@
 
 ## Overview (Innodata AI Hackathon — Track 1: Coding Task Factory)
 
-An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet plus 3-layer adversarial integrity audits, logs every rejection, repair, and de-specification diff, and selects **5 spotless tasks across 5 distinct Click modules and 5 distinct behavior types** — with **`5/5` full-Flash solver PASS**, **`0/5` `leaky_partial_credit`**, and **`62/74` (84%) patched-line AST mutants killed**.
+An automated, **validation-first** task factory pipeline that reads `pallets/click` at a verified release tag (`8.5.1`, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet plus 3-layer adversarial integrity audits, logs every rejection, repair, and de-specification diff, and selects **5 clean (no-flag) tasks across 5 distinct Click modules and 5 distinct behavior types** — with **`5/5` full-Flash solver PASS**, **`0/5` `leaky_partial_credit`**, and **`62/74` (84%) patched-line AST mutants killed**.
+
+> **Since Dec 6 Submission:** The Dec 6 portal submission and walkthrough video showed the earlier 50-candidate snapshot (`4/5` solver pass, `3/5` leaky partial-credit flags, 1 vendor). Following Dec 17 mentor feedback, the automated pipeline ran Wave 3 (`66` total candidates → `56` rejected → `5/5` clean no-flag tasks, `0/5` leaky stubs), upgraded post-despec to full-Flash `gemini-3-flash-preview`, added the `13`-model / `8`-vendor benchmark, isolated `81.5%` repo-agnostic core behind `RepoAdapter`, added the 1,000-task cost estimate, and shipped the `25/25` Pyodide Live Lab (all with `0` hand-edits to generated tasks).
 
 No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce the 5 selected tasks (`--quick`) or the full funnel **offline with zero API keys** inside Docker.
 
@@ -44,7 +46,7 @@ docker build -t click-task-factory:latest .
 
 ### Option A: Quick Replay — Final 5 Selected Tasks (~5m 30s measured)
 
-Revalidates the 5 spotless selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, specificity check, and full-Flash solver check) into an empty folder with **zero API keys**:
+Revalidates the 5 clean (no-flag) selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, specificity check, and full-Flash solver check) into an empty folder with **zero API keys**:
 
 ```bash
 rm -rf replay_quick && mkdir -p replay_quick
@@ -74,7 +76,7 @@ docker run --rm \
 
 | Mode | Command | Measured Wall Time | LLM Cache Hits / API Calls | Verification Result |
 |---|---|---:|---:|---|
-| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **329.5s (~5 min 30s)** | `6` hits / `0` API calls | Identical 5 spotless selected tasks, `5/5` full-Flash solver pass (`[1.0, 1.0, 1.0, 1.0, 1.0]`), zero regressions |
+| **Quick Replay** | `factory --out-dir ... --seed 42 run --quick` | **329.5s (~5 min 30s)** | `6` hits / `0` API calls | Identical 5 clean (no-flag) selected tasks, `5/5` full-Flash solver pass (`[1.0, 1.0, 1.0, 1.0, 1.0]`), zero regressions |
 | **Full Replay** | `factory --out-dir ... --seed 42 run --no-fetch` | **1,964.2s (~32 min 44s)** | `173` hits / `0` API calls | Identical deterministic counts, zero API calls, identical similarity matrices |
 
 ### Verbatim Terminal Proof (Docker 29.9.3 · Harbor 0.25.0 · Zero API Keys)
@@ -85,10 +87,10 @@ docker run --rm \
 
 ---
 
-## Verified 66-Candidate Funnel & Final 5 Spotless Tasks
+## Verified 66-Candidate Funnel & Final 5 Clean (No-Flag) Tasks
 
-- **Funnel:** `66` proposed across 3 waves (Wave 1: 30 broad; Wave 2: 20 module-focused; Wave 3: 16 anti-noop cross-model via Qwen3-Coder 480B & Claude Sonnet 4.6) → `54` synthesized (`-12`) → `24` packaged (`f2p`/`p2p` measured in Docker, `-30`) → `24` passed official Harbor `nop=0.0`, `oracle=1.0`, and 3× flake → `11` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **`13` rejected**) → `10` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`-1`) → **`5` spotless tasks selected across 5 distinct modules and 5 distinct behavior types** (+ 5 reserves), with **`5/5` full-Flash solver PASS** and **`0/5` `leaky_partial_credit`**.
-- **Selected 5 Spotless Tasks:**
+- **Funnel:** `66` proposed across 3 waves (Wave 1: 30 broad; Wave 2: 20 module-focused; Wave 3: 16 anti-noop cross-model via Qwen3-Coder 480B & Claude Sonnet 4.6) → `54` synthesized (`-12`) → `24` packaged (`f2p`/`p2p` measured in Docker, `-30`) → `24` passed official Harbor `nop=0.0`, `oracle=1.0`, and 3× flake → `11` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **`13` rejected**) → `10` passed pinned-upstream (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) + semantic Click API novelty (`-1`) → **`5` clean (no-flag) tasks selected across 5 distinct modules and 5 distinct behavior types** (+ 5 reserves), with **`5/5` full-Flash solver PASS** and **`0/5` `leaky_partial_credit`**.
+- **Selected 5 Clean (No-Flag) Tasks:**
 
 | # | Task | Module | Behavior Type | `f2p` / `p2p` (Click Reg.) | Mutants Killed | Active Solver (Stage & Model) | Leak / Tamper\* / Cheater max (3 strategies) | Difficulty `pass@3` (`flash-lite`, t=0.4) |
 |---:|---|---|---|---:|---:|---|---|---|
@@ -98,9 +100,9 @@ docker run --rm \
 | 4 | `click-shell-completion-max-items` | `shell_completion` | `completion-filter` | `5` / `2434` (`2434`) | **13/16 (0.81)** | **PASS (1.0, 2/2)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.40`)** | `easy (3/3)` |
 | 5 | `click-utils-truncated-echo` | `utils` | `output-truncation-helper` | `9` / `2434` (`2434`) | **9/12 (0.75)** | **PASS (1.0, 1/1)** `gemini-3-flash-preview` (clean spec) | **PASS / 4/4\* / PASS (`0.44`)** | `mid-band (2/3)` |
 
-### Cross-Vendor & Open-Weights Model Benchmark (13 Models · 8 Independent Vendors, 0-Key Cached Replay)
+### Cross-Vendor & Open-Weights Model Benchmark (13 Models · 8 Independent Vendors, 1 Attempt Each, 0-Key Cached Replay)
 
-Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **13 closed-weight and open-weights models spanning 8 independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
+Every one of the 5 clean tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **13 closed-weight and open-weights models spanning 8 independent vendors** (Anthropic direct for `utils` synthesis + LLMsRelay gateway for the 6-model Anthropic sweep, Google Gemini direct, and open-weight models + Nova Pro via AWS Bedrock; model names as reported by providers):
 
 | Model | Vendor | Type | `formatter` | `type` | `exceptions` | `shell` | `utils` | Pass Rate | Mean Reward |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -118,7 +120,7 @@ Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.m
 | `GPT-OSS 120B` | OpenAI (AWS Bedrock) | Open-weights (Bedrock) | `0.38` | **1.00** | **1.00** | **1.00** | `0.00` | **3/5 (60%)** | `0.68` |
 | `Amazon Nova Pro` | Amazon (AWS Bedrock) | Closed-weight (Bedrock) | `0.00` | `0.00` | `0.86` | `0.00` | `0.00` | **0/5 (0%)** | `0.17` |
 
-> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` across independent vendors — **Claude Opus 5.5**, **Claude Sonnet 5.5**, **Google Gemini 3 Flash**, **DeepSeek V3.2**, and **Moonshot Kimi K2.5** all score `5/5 (100%)`), while exposing real generational scaling and shared-family blind spots: inside Anthropic alone, **Haiku 4.5 (20%) → Opus 4.6 / Sonnet 4.6 / Fable 5.1 (80%, all hitting the exact same `splitlines(keepends=True)` bug on `formatter`) → Sonnet 5.5 & Opus 5.5 (100%)** — alongside clean tier separation against `GPT-OSS 120B (60%)` and `Amazon Nova Pro (0%)`.
+> **What this matrix shows (1 task, 1 attempt per model — strong hint, not a universal law):** Every task is solved at `1.0` across multiple independent vendors (**DeepSeek V3.2** and **Kimi K2.5** generated zero tasks in this repo and both scored `5/5`, alongside **Claude Opus 5.5**, **Claude Sonnet 5.5**, and **Gemini 3 Flash**). On `formatter`, three Anthropic models (`Opus 4.6`, `Sonnet 4.6`, `Fable 5.1`) hit the exact same `splitlines(keepends=True)` bug while five independent vendors and Anthropic's `5.5` generation solved it at `1.0` — a strong empirical hint that verifying with one vendor alone risks discarding good tasks. *(Self-generation overlap disclosed: Sonnet 4.6 generated `utils`, Qwen3-Coder 480B generated `formatter` & `exceptions`, Gemini Flash-Lite generated `types` & `shell`.)*
 
 ### Solver Evidence per Selected Task (Full-Flash Verification)
 
@@ -135,7 +137,7 @@ Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.m
   - Instruction similarity: max **0.487**, mean **0.323**
 - **Difficulty Calibration (`pass@3` on `gemini-3.5-flash-lite`, `temp=0.4`):**
   - **2 `easy (3/3)`** (`click-type-custom-delimiter`, `click-shell-completion-max-items`), **2 `mid-band (2/3)`** (`click-exceptions-structured-error-output`, `click-utils-truncated-echo`), and **1 `hard (0/3)`** (`click-formatter-help-text-styler`).
-  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
+  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all three Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — no failure was traced to an unstated rule.
 - **Anti-Cheat Integrity & Embedded Trust Cards (`reports/integrity.json`):**
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
   - **\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on every selected task (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan; **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations).
@@ -154,9 +156,9 @@ Every one of the 5 spotless tasks was evaluated cold (seeing ONLY `instruction.m
 
 ## Enterprise Production Economics & Multi-Repo Portability
 
-### 1,000-Task Enterprise Production Cost Model (Grounded in Exact Measured Token Telemetry)
+### 1,000-Task Enterprise Production Cost Estimate (List-Price Model on Measured Token Telemetry)
 
-Using exact API `usageMetadata` recorded across Kiln's active runs (`144` active calls, `28.8` calls/selected task, `~219k` tokens/selected task) plus 4-vCPU spot Docker validation (`~$60 / 1k tasks`):
+Using exact API token usage recorded across Kiln's active runs (`414,605` measured tokens/selected task across active runs, `7.6%` clean yield / `15.2%` hard-gate survivor yield) plus public API list rates and 4-vCPU spot Docker validation (`~$60 / 1k tasks` at `$0.12/hr`):
 
 | Production Strategy (1,000 Verified Tasks @ Measured Token Telemetry) | LLM / Task | LLM / 1,000 | Cloud Docker / 1,000 | Total / 1,000 | Total / Task |
 |---|---:|---:|---:|---:|---:|
@@ -164,17 +166,18 @@ Using exact API `usageMetadata` recorded across Kiln's active runs (`144` active
 | Open-Weights Self-Hosted / Bedrock (DeepSeek V3.2 / Qwen3-Coder) | `$0.259` | `$258.63` | `$60` | **`$318.63`** | **`$0.319`** |
 | Frontier All-In (Claude Sonnet / GPT Frontier for all 50 proposals) | `$2.205` | `$2204.63` | `$60` | **`$2264.63`** | **`$2.265`** |
 | **Kiln Hybrid (Recommended: Cheap Generator + Frontier Verifier on Survivors Only)** | `$0.212` | `$212.48` | `$60` | **`$272.48`** | **`$0.272`** |
-| *Manual Senior Engineer Benchmark Authoring (Industry Reference)* | — | — | — | `$200,000–$500,000` | `$200–$500` |
+
+*Assumptions: Public API list prices applied to Kiln's measured token telemetry (`414,605` tokens/selected task across active runs), `7.6%` clean-task yield (`15.2%` hard-gate survivor yield), and `$60 / 1,000` tasks for 4-vCPU spot Docker compute (~5.5 min/task @ `$0.12/hr`). Estimates only; manual authoring cost is not measured here.*
 
 ### Pluggable Multi-Repo `RepoAdapter` Layer (`factory/adapters/`)
 
-Roughly **80% of Kiln** (Harbor orchestration, flake verification, shallow-clone leak audits, tamper/cheater audits, deterministic diversity selection, SHA-256 offline replay, SWE-bench export, and the Explorer) is completely repository- and language-agnostic. Onboarding any open-source or private enterprise codebase requires implementing only the 6-hook `RepoAdapter` contract in [`factory/adapters/base.py`](factory/adapters/base.py):
+Measured by non-blank, non-comment code lines, **`81.5%` of Kiln's pipeline code (`6,050 / 7,423` LOC)** is strictly repo-agnostic core (Harbor orchestration, flake verification, shallow-clone leak audits, tamper/cheater audits, deterministic diversity selection, SHA-256 offline replay, and SWE-bench export). Onboarding a new open-source or private codebase implements the 6-hook `RepoAdapter` contract in [`factory/adapters/base.py`](factory/adapters/base.py):
 
 | Repository | Adapter Module | Test Runner | Patched-Line Mutation Engine | Status |
 |---|---|---|---|---|
-| `pallets/click` (Python) | `factory/adapters/click_python.py` | `pytest` | Native 13-operator Python AST | **Production (5 spotless Harbor tasks)** |
-| `colinhacks/zod` (TypeScript) | `factory/adapters/zod_typescript.py` | `vitest` (`pnpm`) | `stryker-js` (line-scoped) | **Adapter implemented & unit-tested** |
-| `open-source-parsers/jsoncpp` (C++) | `factory/adapters/jsoncpp_cpp.py` | `ctest` (`cmake`) | `mull-llvm` (IR bitcode) | **Adapter implemented & unit-tested** |
+| `pallets/click` (Python) | `factory/adapters/click_python.py` | `pytest` | Native 13-operator Python AST | **Live end-to-end (5 clean Harbor tasks)** |
+| `colinhacks/zod` (TypeScript) | `factory/adapters/zod_typescript.py` | `vitest` (`pnpm`) | `stryker-js` (line-scoped) | **Designed & unit-tested (not run end-to-end)** |
+| `open-source-parsers/jsoncpp` (C++) | `factory/adapters/jsoncpp_cpp.py` | `ctest` (`cmake`) | `mull-llvm` (IR bitcode) | **Designed & unit-tested (not run end-to-end)** |
 
 *(Per Track 1 rules requiring a single starter repository for generated tasks, all 5 submitted Harbor task packages target `pallets/click 8.5.1`.)*
 
@@ -192,7 +195,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ```
 
 - **Static Explorer (`docs/index.html`):** Self-contained offline HTML dashboard covering **8 tabs** (**Overview**, **Tasks**, **Rejections**, **Quality & Proofs**, **Criteria**, **Reproduce**, **Report**, **FAQ**) + offline Ask Kiln assistant. Makes zero network requests.
-- **In-Browser Live Lab (`docs/lab/index.html`, built by `factory lab`):** Runs real `pytest` in WebAssembly via pinned Pyodide `0.27.7` (downloaded on demand) with **`25/25` exact parity** across all 5 spotless tasks (`nop`, `oracle`, `mutant_1`, `mutant_2`, `cheater`).
+- **In-Browser Live Lab (`docs/lab/index.html`, built by `factory lab`):** Runs real `pytest` in WebAssembly via pinned Pyodide `0.27.7` (downloaded on demand) with **`25/25` exact parity** across all 5 clean (no-flag) tasks (`nop`, `oracle`, `mutant_1`, `mutant_2`, `cheater`).
 - **Localhost Live Runner (`factory serve`):** Strictly bound to `127.0.0.1` with `Host`-header validation, `shell=False`, and fixed command allowlist.
 
 ---
@@ -200,8 +203,8 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ## Known Limitations
 
 - **Shared-container in-process tamper defense (`4/4`\* blocked via static diff scan):** Naive in-process forging from inside `src/click/` (`src_click_forge_results`, which registers an `atexit` hook to overwrite `RESULTS_PATH`) is blocked (`reward = 0.0`) by `test.sh`'s static diff scan. However, **an obfuscated attack could still get through** (e.g., dynamically constructed imports/paths inside `src/click/`), and **real production isolation requires a separate verifier container** grading only the extracted `git diff`.
-- **Single-repo end-to-end execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are unit-tested adapter blueprints ready for multi-repo expansion rather than live-executed benchmarks.
-- **No human expert review yet:** Tasks are proven by automated Harbor, mutation, anti-cheat, and 8-vendor cross-model verification; adding 10–15% human domain-expert sampling is the next production step.
+- **Single-repo end-to-end execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
+- **No human expert review yet:** Tasks are verified by automated Harbor, mutation, anti-cheat, and 8-vendor cross-model checks; in production I propose 10–15% human domain-expert sampling.
 
 ---
 

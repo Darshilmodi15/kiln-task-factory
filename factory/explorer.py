@@ -2008,7 +2008,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       <div class="poster-play" aria-hidden="true">&#9654;</div>
       <div class="poster-bottom">
         <div class="poster-title">Kiln Walkthrough Demo</div>
-        <div class="poster-sub" id="demo-float-sub">66 candidates &rarr; 5 spotless Click tasks</div>
+        <div class="poster-sub" id="demo-float-sub">66 candidates &rarr; 5 clean (no-flag) Click tasks</div>
       </div>
     </div>
     <div class="demo-bar">
@@ -2502,7 +2502,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }},
     funnel: {{
       title: "Three-Wave Quality Funnel",
-      body: "Kiln over-generates <strong>66 candidates</strong> (30 Wave 1 across all 13 Click areas + 20 Wave 2 focused on uncovered modules + 16 Wave 3 anti-noop cross-model candidates), filters them through 6 deterministic gates + anti-cheat audits, and selects <strong>5 spotless tasks</strong> enforcing 5 distinct modules and 0 leaky stubs."
+      body: "Kiln over-generates <strong>66 candidates</strong> (30 Wave 1 across all 13 Click areas + 20 Wave 2 focused on uncovered modules + 16 Wave 3 anti-noop cross-model candidates), filters them through 6 deterministic gates + anti-cheat audits, and selects <strong>5 clean (no-flag) tasks</strong> enforcing 5 distinct modules and 0 leaky stubs."
     }},
     rejections_donut: {{
       title: "Rejections by Gate",
@@ -2534,7 +2534,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     }},
     funnel_yield: {{
       title: "Funnel Yield",
-      body: "Percentage of proposed candidates that survived all hard quality gates and entered the final spotless 5-module set (plus held reserves)."
+      body: "Percentage of proposed candidates that survived all hard quality gates and entered the final clean (no-flag) 5-module set (plus held reserves)."
     }},
     llm_calls: {{
       title: "Pipeline LLM Calls / Selected Task",
@@ -2922,7 +2922,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       const tip = esc(
         "<strong>" + it.family + "</strong> (<code>" + it.model + "</code>)<br>" +
         "Pass rate: <strong>" + it.passed + "/" + it.total + " (" + it.pct + "%)</strong> &middot; Mean reward: <strong>" + it.mean.toFixed(2) + "</strong>" +
-        (fails.length ? "<br>Missed: " + fails.join(", ") : "<br>All 5 spotless tasks solved at 1.00")
+        (fails.length ? "<br>Missed: " + fails.join(", ") : "<br>All 5 clean (no-flag) tasks solved at 1.00")
       );
       const stroke = it.highlight ? ' stroke="#7c2d12" stroke-width="1.2"' : '';
       return '<g class="chart-hover-row" data-tip="' + tip + '">' +
@@ -2945,7 +2945,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           grid + bars +
         '</svg>' +
       '</div>' +
-      '<div class="swe-callout"><strong>Shared-family blind spot &rarr; 5.5 breakthrough:</strong> Opus 4.6, Sonnet 4.6 &amp; Fable 5.1 all plateau at <strong>80% (4/5)</strong> with the exact same <code>splitlines(keepends=True)</code> bug on <code>formatter</code>. Both <strong>Sonnet 5.5 &amp; Opus 5.5</strong> break through to <strong>100% (5/5)</strong>.</div>' +
+      '<div class="swe-callout"><strong>Same vendor, same mistake (strong hint &mdash; 1 task, 1 attempt each):</strong> Opus 4.6, Sonnet 4.6 &amp; Fable 5.1 all plateau at <strong>80% (4/5)</strong> with the exact same <code>splitlines(keepends=True)</code> bug on <code>formatter</code>. Five independent vendors plus <strong>Sonnet 5.5 &amp; Opus 5.5</strong> solve it at <strong>100% (5/5)</strong>.</div>' +
     '</div>';
   }}
 
@@ -3080,16 +3080,18 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }}).join("");
       const vendorCount = new Set(mb.models.map(function(x) {{ return String(x.vendor || "").split(" (")[0]; }})).size;
       benchHtml = '<div class="card">' +
-        '<h2><span>' + mb.models.length + '-Model / ' + vendorCount + '-Vendor Cross-Model Benchmark (Closed + Open-Weights)</span><span class="muted">All 2,434 Click regressions enforced &middot; 0-key cached</span></h2>' +
-        '<p class="muted" style="margin-bottom:10px">Evaluated cold from <code>instruction.md</code> only across <strong>' + vendorCount + ' independent vendors</strong> (Anthropic Claude 4.5&ndash;5.5, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon Bedrock). Proves 100% cross-vendor solvability alongside generational scaling and genuine difficulty separation.</p>' +
+        '<h2><span>' + mb.models.length + '-Model / ' + vendorCount + '-Vendor Cross-Model Benchmark (Closed + Open-Weights)</span><span class="muted">All 2,434 Click regressions enforced &middot; 1 attempt each &middot; 0-key cached</span></h2>' +
+        '<p class="muted" style="margin-bottom:10px">Evaluated cold from <code>instruction.md</code> only across <strong>' + vendorCount + ' independent vendors</strong> (Anthropic Claude 4.5&ndash;5.5, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon Bedrock). No failure on the selected 5 was traced to an unstated rule.</p>' +
         '<div class="swe-bench-grid">' +
           renderAnthropicSweBenchSvg(mb) +
           renderAllModelsLeaderboardSvg(mb) +
         '</div>' +
         '<div class="table-wrap"><table class="bench-table"><thead><tr><th>Model &amp; Vendor</th>' + thTasks + '<th>Pass Rate</th></tr></thead><tbody>' + bRows + '</tbody></table></div>' +
+        '<p class="muted" style="margin-top:8px;font-size:11.5px"><strong>Provenance &amp; Independence:</strong> Access: Anthropic direct (<code>claude-sonnet-4-6</code> utils synthesis) and via the LLMsRelay gateway (6-model Anthropic sweep); open-weight models &amp; Nova Pro via AWS Bedrock; Gemini direct. Model names as reported by providers. Self-generation overlap disclosed: Sonnet 4.6 generated <code>utils</code>, Qwen3-Coder 480B generated <code>formatter</code> &amp; <code>exceptions</code>, Gemini Flash-Lite generated <code>types</code> &amp; <code>shell</code>; DeepSeek V3.2 &amp; Kimi K2.5 generated zero tasks and solved 5/5.</p>' +
       '</div>' +
-      (cRows ? '<div class="card"><h2><span>Enterprise 1,000-Task Production Cost Model</span><span class="muted">Grounded in measured token telemetry vs. $200&ndash;$500/task manual authoring</span></h2>' +
-        '<div class="table-wrap"><table class="bench-table"><thead><tr><th>Strategy (1,000 Verified Tasks)</th><th>LLM / 1k</th><th>Docker / 1k</th><th>Total / 1k</th><th>Total / Task</th></tr></thead><tbody>' + cRows + '</tbody></table></div></div>' : '');
+      (cRows ? '<div class="card"><h2><span>Enterprise 1,000-Task Production Cost Estimate</span><span class="muted">List-price model grounded in measured token telemetry</span></h2>' +
+        '<div class="table-wrap"><table class="bench-table"><thead><tr><th>Strategy (1,000 Verified Tasks)</th><th>LLM / 1k</th><th>Docker / 1k</th><th>Total / 1k</th><th>Total / Task</th></tr></thead><tbody>' + cRows + '</tbody></table></div>' +
+        '<p class="muted" style="margin-top:8px;font-size:11.5px"><strong>Assumptions:</strong> Public API list rates applied to Kiln&rsquo;s measured token telemetry (414,605 tokens/selected task across active runs), 7.6% clean-task yield (15.2% hard-gate survivor yield), and $60 / 1,000 tasks for 4-vCPU spot Docker compute (~5.5 min/task @ $0.12/hr). Estimates only; manual authoring cost is not measured here.</p></div>' : '');
     }}
     return '<div class="card">' +
       '<h2><span>Solver Evidence per Selected Task</span><span class="muted">Model, stage &amp; rewards from reports/*.json</span></h2>' +
@@ -3190,13 +3192,25 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const rp = DATA.replay || {{}};
     const qr = rp.quick_replay || {{}};
     const fr = rp.full_replay || {{}};
+    const sinceSubCard =
+      '<div class="card" id="since-submission">' +
+        '<h2><span>Since Dec 6 Submission</span><span class="pill pill-amber">Post-Submission Finale Upgrades (0 Hand-Edits)</span></h2>' +
+        '<p class="muted" style="margin-bottom:10px">The Dec 6 portal submission and walkthrough video showed the initial 50-candidate run (<code>4/5</code> solver pass, <code>3/5</code> leaky partial-credit flags, 1 vendor). Following Dec 17 mentor feedback, I upgraded the automated pipeline and froze these additions:</p>' +
+        '<div class="meta-grid">' +
+          '<div class="meta-item"><span class="k">Clean (No-Flag) Set</span><span class="v">66 proposed &rarr; 56 rejected &rarr; 5/5 clean tasks (0/5 leaky stubs; 0.125&ndash;0.444)</span></div>' +
+          '<div class="meta-item"><span class="k">Solver Upgrade</span><span class="v">4/5 (Flash-Lite post-despec) &rarr; 5/5 full-Flash gemini-3-flash-preview</span></div>' +
+          '<div class="meta-item"><span class="k">Cross-Vendor Benchmark</span><span class="v">1 vendor &rarr; 13 models across 8 independent vendors (0-key cached)</span></div>' +
+          '<div class="meta-item"><span class="k">Multi-Repo &amp; Live Lab</span><span class="v">6-hook RepoAdapter (81.5% measured core; Zod/JsonCpp designed &amp; unit-tested) + 25/25 Pyodide Live Lab</span></div>' +
+        '</div>' +
+      '</div>';
+
     el.innerHTML =
       '<div class="proto-banner" id="proto-banner" role="note">' +
         '<span>Prototype: the Kiln pipeline, which runs in Docker with no API keys (quick replay takes about 5 minutes). This page is its recorded evidence. <a class="proto-jump" id="btn-proto-jump" href="#run-it-yourself">Run it yourself in two commands &darr;</a></span>' +
       '</div>' +
       '<div class="intro-hero">' +
         '<p>Kiln generates coding tasks for AI agents, then tries to break each one.<br>' +
-        '<span>' + esc(c.total_candidates) + ' candidates in, ' + esc(c.selected) + ' survive. Here&rsquo;s the proof.</span></p>' +
+        '<span>' + esc(c.total_candidates) + ' candidates in, ' + esc(c.selected) + ' clean (no-flag) tasks survive. Here&rsquo;s the proof.</span></p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-amber" id="btn-preview-manifest">Preview &amp; Download SWE-bench Manifest</button>' +
           '<button class="btn btn-soft" id="btn-jump-criteria">Criteria &rarr; Evidence</button>' +
@@ -3204,12 +3218,13 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '</div>' +
       '<div class="kpi-grid">' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.total_candidates) + '</div><div class="kpi-lbl">Proposed Candidates</div></div>' +
-        '<div class="kpi accent"><div class="kpi-val">' + esc(c.selected) + '</div><div class="kpi-lbl">Selected Tasks (+' + esc(c.reserve) + ' reserves)</div></div>' +
+        '<div class="kpi accent"><div class="kpi-val">' + esc(c.selected) + '</div><div class="kpi-lbl">Clean (No-Flag) Tasks (+' + esc(c.reserve) + ' reserves)</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.distinct_modules_selected) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Distinct Modules</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(c.selected_spec_passed) + '/' + esc(c.selected) + '</div><div class="kpi-lbl">Active solver pass' + infoBtn("solver_pass") + '</div></div>' +
         '<div class="kpi accent"><div class="kpi-val">' + esc(mutPct) + '</div><div class="kpi-lbl">Selected Mutant Kill (' + killedMut + '/' + totalMut + ')' + infoBtn("mutant_kill") + '</div></div>' +
         '<div class="kpi"><div class="kpi-val">' + esc(maxPatch) + '</div><div class="kpi-lbl">Max Pairwise Patch Sim' + infoBtn("patch_sim") + '</div></div>' +
       '</div>' +
+      sinceSubCard +
       '<div class="charts-grid">' +
         '<div class="card" style="margin-bottom:0"><h2><span>Validation Funnel' + infoBtn("funnel") + '</span><span class="muted">Hover for step retention</span></h2>' + renderFunnelSvg() + '</div>' +
         '<div class="card" style="margin-bottom:0"><h2><span>Rejections by Gate' + infoBtn("rejections_donut") + '</span><span class="muted">Click any slice to filter</span></h2>' + renderRejectionDonut() + '</div>' +
@@ -3754,7 +3769,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
     const cards = [
       {{
         title: "1. Task Quality & Requirement Clarity",
-        summary: c.selected_spec_passed + "/" + c.selected + " spotless selected tasks pass full-Flash " + (DATA.meta.solver_model || "gemini-3-flash-preview") + " + cross-vendor solvers across 8 vendors; 0 hand-edits; 0 test/assert leaks; 0 hedging/marker violations; specificity gate removes pseudo-code.",
+        summary: c.selected_spec_passed + "/" + c.selected + " clean (no-flag) selected tasks pass full-Flash " + (DATA.meta.solver_model || "gemini-3-flash-preview") + " + cross-vendor solvers across 8 vendors; 0 hand-edits; 0 test/assert leaks; 0 hedging/marker violations; no failure traced to an unstated rule.",
         links: [
           {{ label: "Inspect Tasks \u2192", tab: "tasks" }},
           {{ label: "Repairs & Polish Diffs \u2192", tab: "quality", qtab: "repairs" }}
@@ -3897,15 +3912,15 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "6. What does one accepted task cost, and how would this scale?",
-        a: "Grounded in exact measured token telemetry across the <strong>" + esc(c.total_candidates) + "-candidate funnel</strong> (" + esc(econ.selected_yield_pct) + "% selected yield, " + esc(econ.survivor_yield_pct) + "% hard-gate survivor yield), the recommended <strong>Kiln Hybrid</strong> strategy (budget/open generator for bulk candidates + frontier cross-vendor verifier on hard-gate survivors only) costs <strong>$0.272 per verified task</strong> ($272.48 per 1,000 tasks including 4-vCPU spot Docker compute) vs. $200&ndash;$500 per hand-authored task."
+        a: "Grounded in measured token telemetry across the <strong>" + esc(c.total_candidates) + "-candidate funnel</strong> (414,605 tokens/task, " + esc(econ.selected_yield_pct) + "% clean yield, " + esc(econ.survivor_yield_pct) + "% hard-gate survivor yield), public list prices + $60/1k spot Docker estimate <strong>Kiln Hybrid</strong> (cheap/open generator + frontier cross-vendor verifier on survivors only) at <strong>$0.272 per verified task</strong> ($272.48 / 1,000) &mdash; about 8.3&times; less than Frontier All-In ($2.265/task). Estimates depend on list rates and yield."
       }},
       {{
         q: "7. Would this work on zod (TypeScript) or jsoncpp (C++)?",
-        a: "Yes &mdash; language-specific hooks are isolated behind a 6-method <code>RepoAdapter</code> plugin contract in <code>factory/adapters/</code>, with <code>ClickPythonAdapter</code> (production), <code>ZodTypeScriptAdapter</code> (<code>pnpm</code>/<code>vitest</code>/Stryker), and <code>JsonCppAdapter</code> (<code>cmake</code>/<code>ctest</code>/Mull) already wired and unit-tested. The Harbor harness, empirical f2p/p2p split, flake gate, novelty guard, leak/tamper/cheater audits, and diversity selector are 100% repo-agnostic."
+        a: "<strong>81.5%</strong> of pipeline code (6,050 / 7,423 measured LOC) is repo-agnostic core; the remaining language hooks sit behind a 6-method <code>RepoAdapter</code> in <code>factory/adapters/</code>. <code>ClickPythonAdapter</code> is live end-to-end; <code>ZodTypeScriptAdapter</code> (<code>pnpm</code>/<code>vitest</code>/Stryker) and <code>JsonCppAdapter</code> (<code>cmake</code>/<code>ctest</code>/Mull) are <strong>designed and unit-tested</strong> (not yet run end-to-end)."
       }},
       {{
         q: "8. How long does it take to verify this?",
-        a: "<strong>Explorer + Pyodide Live Lab:</strong> ~2 minutes right here in the browser (25/25 exact parity on feature tests). <strong>Quick offline Docker replay (final 5 spotless tasks):</strong> ~" + esc(qr.duration_short || "5m") + " (" + esc(qr.elapsed_str || "n/a") + " measured, " + esc(qr.cache_hits) + " cache hits, " + esc(qr.api_calls || 0) + " API calls, 5/5 = 1.0). <strong>Full offline replay:</strong> ~" + esc(fr.duration_short || "32m") + " (" + esc(fr.elapsed_str || "n/a") + " measured, 0 API calls)."
+        a: "<strong>Explorer + Pyodide Live Lab:</strong> ~2 minutes right here in the browser (25/25 exact parity on feature tests). <strong>Quick offline Docker replay (final 5 clean tasks):</strong> ~" + esc(qr.duration_short || "5m") + " (" + esc(qr.elapsed_str || "n/a") + " measured, " + esc(qr.cache_hits) + " cache hits, " + esc(qr.api_calls || 0) + " API calls, 5/5 = 1.0). <strong>Full offline replay:</strong> ~" + esc(fr.duration_short || "32m") + " (" + esc(fr.elapsed_str || "n/a") + " measured, 0 API calls)."
       }},
       {{
         q: "9. What went wrong along the way?",
@@ -3913,7 +3928,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "10. What are the known limits, and what's next?",
-        a: "(1) <strong>Shared-container tamper boundary:</strong> static diff scanning blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>), but an obfuscated attack could bypass it; real isolation needs a separate verifier container / microVM. (2) <strong>Python AST mutator live; TS/C++ adapters scaffolded:</strong> <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> implement the <code>RepoAdapter</code> contract and unit tests, ready to wire live Stryker/Mull runs next. (3) <strong>No human domain-expert review yet:</strong> tasks are verified by Harbor, mutation, anti-cheat, and 8-vendor cross-model checks; adding 10&ndash;15% senior-engineer QA sampling is the next production step."
+        a: "(1) <strong>Shared-container tamper boundary:</strong> static diff scanning blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>), but an obfuscated attack could bypass it; real isolation needs a separate verifier container / microVM. (2) <strong>Only Click proven end-to-end:</strong> <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> are designed and unit-tested, not yet run end-to-end in Docker. (3) <strong>No human domain-expert review yet:</strong> tasks are verified by automated gates and 8-vendor evaluation; in production I propose 10&ndash;15% senior-engineer QA sampling."
       }}
     ];
   }}
@@ -3936,7 +3951,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       {{ num: "Step 3", title: "Harbor nop/oracle & 3x Flake Gate", text: "Verifies every candidate via official Harbor 0.25.0 commands requiring nop=0.0, oracle=1.0, and 3/3 identical consecutive runs." }},
       {{ num: "Step 4", title: "AST Mutation Gate (>=8 Mutants, >=70%)", text: "Mutates AST nodes strictly on lines added/modified by reference.patch across 13 operators (skipping docstrings/annotations). Rejects trivial patches and weak test suites." }},
       {{ num: "Step 5", title: "Novelty, Name, Lint & Specificity Gates", text: "Runs pre-synthesis semantic Click API overlap + pinned upstream commit (" + String(m.pinned_upstream_commit || "").slice(0, 10) + "), verifies all new symbols appear in instruction.md, strips hedging/markers, and removes pseudo-code (max 2 attempts)." }},
-      {{ num: "Step 6", title: "Trust Cards, 8-Vendor Eval & Export", text: "Runs leak audit, 4-exploit tamper audit, 3-strategy cheater audit (0/5 leaky), pass@3 probe, and 13-model / 8-vendor cross-model evaluation; selects 5 spotless tasks across 5 distinct modules and exports reports/manifest.jsonl." }}
+      {{ num: "Step 6", title: "Trust Cards, 8-Vendor Eval & Export", text: "Runs leak audit, 4-exploit tamper audit, 3-strategy cheater audit (0/5 leaky), pass@3 probe, and 13-model / 8-vendor cross-model evaluation; selects 5 clean (no-flag) tasks across 5 distinct modules and exports reports/manifest.jsonl." }}
     ];
 
     const iterations = [
@@ -3997,7 +4012,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           '<thead><tr><th>Replay Mode</th><th>Measured Wall Time</th><th>Cache Hits / API Calls</th><th>Verified Outcome</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>Quick Replay (<code>--quick</code>)</strong></td><td class="mono">' + esc(qr.elapsed_str || "n/a") + ' (~' + esc(qr.duration_short || "n/a") + ')</td><td class="mono">' + esc(qr.cache_hits) + ' hits / ' + esc(qr.api_calls || 0) + ' API calls</td><td>Identical ' + esc(qr.selected_count || c.selected) + ' selected tasks, ' + esc(qr.selected_spec_passed != null ? qr.selected_spec_passed : c.selected_spec_passed) + '/' + esc(qr.selected_count || c.selected) + ' active solver pass (<code>' + esc(JSON.stringify(qr.solver_rewards || [])) + '</code>)</td></tr>' +
-            '<tr><td><strong>Full Pipeline Replay (<code>--no-fetch</code>)</strong></td><td class="mono">' + esc(fr.elapsed_str || "n/a") + ' (~' + esc(fr.duration_short || "n/a") + ')</td><td class="mono">' + esc(fr.cache_hits) + ' hits / ' + esc(fr.api_calls || 0) + ' API calls</td><td>Full historical baseline replay (<code>50 &rarr; 7 &rarr; 5</code>) verified identical with 0 API calls; latest spotless 5 verified via Quick Replay above</td></tr>' +
+            '<tr><td><strong>Full Pipeline Replay (<code>--no-fetch</code>)</strong></td><td class="mono">' + esc(fr.elapsed_str || "n/a") + ' (~' + esc(fr.duration_short || "n/a") + ')</td><td class="mono">' + esc(fr.cache_hits) + ' hits / ' + esc(fr.api_calls || 0) + ' API calls</td><td>Full historical baseline replay (<code>50 &rarr; 7 &rarr; 5</code>) verified identical with 0 API calls; latest clean (no-flag) 5 verified via Quick Replay above</td></tr>' +
             '<tr><td><strong>Unit Economics</strong></td><td class="mono">' + esc(econ.calls_per_selected_task || 28.8) + ' calls/task</td><td class="mono">' + esc(econ.active_pipeline_llm_calls || 144) + ' active calls</td><td>' + esc(econ.selected_yield_pct || 10.0) + '% selected yield (' + esc(c.selected) + '/' + esc(c.total_candidates) + '), ' + esc(econ.survivor_yield_pct || 14.0) + '% hard-gate survivor yield</td></tr>' +
           '</tbody>' +
         '</table></div>' +
@@ -4011,7 +4026,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         '<ul class="iter-list">' +
           '<li><strong>Shared-container tamper boundary:</strong> Static diff scanning of <code>src/click/</code> blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>, 4/4* blocked), but an obfuscated attack could bypass static scanning; real isolation requires a separate verifier container / microVM.</li>' +
           '<li><strong>Anti-cheat cheater margin:</strong> <strong>' + leakyCount + '/5</strong> selected tasks trigger <code>leaky_partial_credit</code> (&gt;0.50); all 5 selected tasks keep worst-case stub scores in <code>0.125&ndash;0.444</code> (0/5 pass).</li>' +
-          '<li><strong>Multi-repo adapters &amp; human QA:</strong> <code>ClickPythonAdapter</code> is live end-to-end while <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> implement the <code>RepoAdapter</code> contract + unit tests for immediate TypeScript/C++ onboarding. Adding 10&ndash;15% human domain-expert sampling is the next production step.</li>' +
+          '<li><strong>Only Click proven end-to-end &amp; proposed human QA:</strong> <code>ClickPythonAdapter</code> is live end-to-end while <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> are designed and unit-tested (not yet run end-to-end). No human expert has reviewed these tasks yet; in production I propose 10&ndash;15% senior-engineer sampling.</li>' +
           '<li><strong>SWE-bench manifest caution:</strong> <code>reports/manifest.jsonl</code> is a dataset deliverable that includes gold <code>patch</code> and <code>test_patch</code>; strip those fields before evaluating an agent.</li>' +
         '</ul>' +
       '</div>' +
@@ -4448,7 +4463,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
 
     appendMsg(
       "bot",
-      "Ask about any of the 5 spotless selected tasks, " + (DATA.rejections || []).length + " rejections, 13-model / 8-vendor benchmark, surviving mutants, Trust Cards, or offline Docker replay.",
+      "Ask about any of the 5 clean (no-flag) selected tasks, " + (DATA.rejections || []).length + " rejections, 13-model / 8-vendor benchmark, surviving mutants, Trust Cards, or offline Docker replay.",
       [],
       ""
     );

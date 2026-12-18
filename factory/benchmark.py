@@ -118,7 +118,7 @@ def compute_enterprise_cost_model(
 
     # Pricing per 1M tokens (input, output) — representative public API rates (USD)
     # Kept explicitly labeled as published-rate estimates applied to Kiln's exact measured tokens.
-    tiers = [
+    tiers: list[dict[str, Any]] = [
         {
             "strategy": "Budget Generator Only (Gemini Flash-Lite)",
             "input_per_1m_usd": 0.10,
@@ -141,9 +141,9 @@ def compute_enterprise_cost_model(
 
     rows: list[dict[str, Any]] = []
     for t in tiers:
-        llm_per_task = (in_per_task / 1_000_000.0) * t["input_per_1m_usd"] + (
+        llm_per_task = (in_per_task / 1_000_000.0) * float(t["input_per_1m_usd"]) + (
             out_per_task / 1_000_000.0
-        ) * t["output_per_1m_usd"]
+        ) * float(t["output_per_1m_usd"])
         llm_1k = llm_per_task * 1000.0
         total_1k = llm_1k + docker_compute_per_1k
         rows.append(

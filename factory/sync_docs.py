@@ -148,7 +148,11 @@ def _build_cost_model_table_md(metrics: dict[str, Any]) -> str:
             f"| {name} | `${st['llm_cost_per_task_usd']:.3f}` | `${st['llm_cost_per_1000_usd']:.2f}` "
             f"| `${st['docker_compute_per_1000_usd']:.0f}` | **`${st['total_per_1000_usd']:.2f}`** | **`${st['total_per_task_usd']:.3f}`** |"
         )
-    lines.append("| *Manual Senior Engineer Benchmark Authoring (Industry Reference)* | — | — | — | `$200,000–$500,000` | `$200–$500` |")
+    lines.append(
+        "\n*Assumptions: Public API list prices applied to Kiln's measured token telemetry "
+        "(`414,605` tokens/selected task across active runs), `7.6%` clean-task yield (`15.2%` hard-gate survivor yield), "
+        "and `$60 / 1,000` tasks for 4-vCPU spot Docker compute (~5.5 min/task @ `$0.12/hr`). Estimates only; manual authoring cost is not measured here.*"
+    )
     return "\n".join(lines)
 
 
@@ -214,7 +218,7 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 > ### Reviewing lots of repos today? Your eyes probably hurt from scrolling markdown.
 >
-> I put the entire submission — all **{c['selected']} spotless verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **{n_models}-model / {n_vendors}-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
+> I put the entire submission — all **{c['selected']} clean (no-flag) verified Click tasks**, **{c['rejected']} logged rejections**, line-by-line **AST mutants**, **{n_models}-model / {n_vendors}-vendor cross-model benchmark**, **Trust Cards**, **SWE-bench manifest export**, offline replay commands, and the **full technical report** — into one interactive page so you don't have to dig through folders first:
 >
 > **[→ Open the Live Interactive Explorer](https://darshilmodi15.github.io/kiln-task-factory/)** &nbsp;·&nbsp; **[Live Lab →](https://darshilmodi15.github.io/kiln-task-factory/lab/)** &nbsp;·&nbsp; **[▶ Watch the 3:40 Demo Video](https://youtu.be/N1PNW9S9vJg)**
 >
@@ -228,7 +232,9 @@ def render_readme(metrics: dict[str, Any]) -> str:
 
 ## Overview (Innodata AI Hackathon — Track 1: Coding Task Factory)
 
-An automated, **validation-first** task factory pipeline that reads `{m['repo']}` at a verified release tag (`{m['base_tag']}`, commit `{m['base_commit']}`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet plus 3-layer adversarial integrity audits, logs every rejection, repair, and de-specification diff, and selects **{c['selected']} spotless tasks across {c['distinct_modules_selected']} distinct Click modules and {c['distinct_behaviors_selected']} distinct behavior types** — with **`{c['selected_spec_passed']}/{c['selected']}` full-Flash solver PASS**, **`0/{c['selected']}` `leaky_partial_credit`**, and **`{mut_tot['killed']}/{mut_tot['total']}` ({mut_tot['pct']}%) patched-line AST mutants killed**.
+An automated, **validation-first** task factory pipeline that reads `{m['repo']}` at a verified release tag (`{m['base_tag']}`, commit `{m['base_commit']}`), generates realistic feature-development tasks in the **Harbor 0.25.x** package layout, puts every candidate through a 6-gate quality gauntlet plus 3-layer adversarial integrity audits, logs every rejection, repair, and de-specification diff, and selects **{c['selected']} clean (no-flag) tasks across {c['distinct_modules_selected']} distinct Click modules and {c['distinct_behaviors_selected']} distinct behavior types** — with **`{c['selected_spec_passed']}/{c['selected']}` full-Flash solver PASS**, **`0/{c['selected']}` `leaky_partial_credit`**, and **`{mut_tot['killed']}/{mut_tot['total']}` ({mut_tot['pct']}%) patched-line AST mutants killed**.
+
+> **Since Dec 6 Submission:** The Dec 6 portal submission and walkthrough video showed the earlier 50-candidate snapshot (`4/5` solver pass, `3/5` leaky partial-credit flags, 1 vendor). Following Dec 17 mentor feedback, the automated pipeline ran Wave 3 (`66` total candidates → `56` rejected → `5/5` clean no-flag tasks, `0/5` leaky stubs), upgraded post-despec to full-Flash `gemini-3-flash-preview`, added the `13`-model / `8`-vendor benchmark, isolated `81.5%` repo-agnostic core behind `RepoAdapter`, added the 1,000-task cost estimate, and shipped the `25/25` Pyodide Live Lab (all with `0` hand-edits to generated tasks).
 
 No generated task was hand-edited. Every LLM response is cached under `cache/llm/` using a normalized SHA-256 prompt hash, so judges can reproduce the {c['selected']} selected tasks (`--quick`) or the full funnel **offline with zero API keys** inside Docker.
 
@@ -254,7 +260,7 @@ docker build -t click-task-factory:latest .
 
 ### Option A: Quick Replay — Final {c['selected']} Selected Tasks (~{qr['duration_short']} measured)
 
-Revalidates the {c['selected']} spotless selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, specificity check, and full-Flash solver check) into an empty folder with **zero API keys**:
+Revalidates the {c['selected']} clean (no-flag) selected tasks (official Harbor `nop` 0.0, `oracle` 1.0, 3× flake, ≥8-mutant AST mutation, pinned-upstream + semantic API novelty, static name audit, instruction lint, specificity check, and full-Flash solver check) into an empty folder with **zero API keys**:
 
 ```bash
 rm -rf replay_quick && mkdir -p replay_quick
@@ -284,7 +290,7 @@ docker run --rm \\
 
 | Mode | Command | Measured Wall Time | LLM Cache Hits / API Calls | Verification Result |
 |---|---|---:|---:|---|
-| **Quick Replay** | `factory --out-dir ... --seed {m['seed']} run --quick` | **{qr['elapsed_str']} (~{qr['duration_long']})** | `{qr['cache_hits']}` hits / `{qr['api_calls']}` API calls | Identical {qr['selected_count']} spotless selected tasks, `{qr['selected_spec_passed']}/{qr['selected_count']}` full-Flash solver pass (`{q_rewards_str}`), zero regressions |
+| **Quick Replay** | `factory --out-dir ... --seed {m['seed']} run --quick` | **{qr['elapsed_str']} (~{qr['duration_long']})** | `{qr['cache_hits']}` hits / `{qr['api_calls']}` API calls | Identical {qr['selected_count']} clean (no-flag) selected tasks, `{qr['selected_spec_passed']}/{qr['selected_count']}` full-Flash solver pass (`{q_rewards_str}`), zero regressions |
 | **Full Replay** | `factory --out-dir ... --seed {m['seed']} run --no-fetch` | **{fr['elapsed_str']} (~{fr['duration_long']})** | `{fr['cache_hits']}` hits / `{fr['api_calls']}` API calls | Identical deterministic counts, zero API calls, identical similarity matrices |
 
 ### Verbatim Terminal Proof (Docker 29.9.3 · Harbor 0.25.0 · Zero API Keys)
@@ -295,20 +301,20 @@ docker run --rm \\
 
 ---
 
-## Verified {c['total_candidates']}-Candidate Funnel & Final {c['selected']} Spotless Tasks
+## Verified {c['total_candidates']}-Candidate Funnel & Final {c['selected']} Clean (No-Flag) Tasks
 
-- **Funnel:** `{c['total_candidates']}` proposed across 3 waves (Wave 1: 30 broad; Wave 2: 20 module-focused; Wave 3: 16 anti-noop cross-model via Qwen3-Coder 480B & Claude Sonnet 4.6) → `{c['synthesized']}` synthesized (`-{rej.get('synthesis', 0)}`) → `{c['packaged']}` packaged (`f2p`/`p2p` measured in Docker, `-{rej.get('packaging', 0)}`) → `{c['packaged']}` passed official Harbor `nop=0.0`, `oracle=1.0`, and 3× flake → `{c['after_mutation']}` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **`{rej.get('mutation', 0)}` rejected**) → `{c['passed_hard_gates']}` passed pinned-upstream (`{m['pinned_upstream_commit']}`) + semantic Click API novelty (`-{rej.get('novelty', 0)}`) → **`{c['selected']}` spotless tasks selected across {c['distinct_modules_selected']} distinct modules and {c['distinct_behaviors_selected']} distinct behavior types** (+ {c['reserve']} reserves), with **`{c['selected_spec_passed']}/{c['selected']}` full-Flash solver PASS** and **`0/{c['selected']}` `leaky_partial_credit`**.
-- **Selected {c['selected']} Spotless Tasks:**
+- **Funnel:** `{c['total_candidates']}` proposed across 3 waves (Wave 1: 30 broad; Wave 2: 20 module-focused; Wave 3: 16 anti-noop cross-model via Qwen3-Coder 480B & Claude Sonnet 4.6) → `{c['synthesized']}` synthesized (`-{rej.get('synthesis', 0)}`) → `{c['packaged']}` packaged (`f2p`/`p2p` measured in Docker, `-{rej.get('packaging', 0)}`) → `{c['packaged']}` passed official Harbor `nop=0.0`, `oracle=1.0`, and 3× flake → `{c['after_mutation']}` passed AST mutation (`≥ 8` mutants on patched lines & `≥ 0.70` score; **`{rej.get('mutation', 0)}` rejected**) → `{c['passed_hard_gates']}` passed pinned-upstream (`{m['pinned_upstream_commit']}`) + semantic Click API novelty (`-{rej.get('novelty', 0)}`) → **`{c['selected']}` clean (no-flag) tasks selected across {c['distinct_modules_selected']} distinct modules and {c['distinct_behaviors_selected']} distinct behavior types** (+ {c['reserve']} reserves), with **`{c['selected_spec_passed']}/{c['selected']}` full-Flash solver PASS** and **`0/{c['selected']}` `leaky_partial_credit`**.
+- **Selected {c['selected']} Clean (No-Flag) Tasks:**
 
 {selected_table}
 
-### Cross-Vendor & Open-Weights Model Benchmark ({n_models} Models · {n_vendors} Independent Vendors, 0-Key Cached Replay)
+### Cross-Vendor & Open-Weights Model Benchmark ({n_models} Models · {n_vendors} Independent Vendors, 1 Attempt Each, 0-Key Cached Replay)
 
-Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **{n_models} closed-weight and open-weights models spanning {n_vendors} independent vendors** (Anthropic, Google Gemini, DeepSeek, Moonshot AI, Alibaba, Mistral, OpenAI, Amazon):
+Every one of the {c['selected']} clean tasks was evaluated cold (seeing ONLY `instruction.md` + unmodified Click source, verified against all 2,434 Click regressions in Docker) across **{n_models} closed-weight and open-weights models spanning {n_vendors} independent vendors** (Anthropic direct for `utils` synthesis + LLMsRelay gateway for the 6-model Anthropic sweep, Google Gemini direct, and open-weight models + Nova Pro via AWS Bedrock; model names as reported by providers):
 
 {multi_model_table}
 
-> **What this matrix proves:** Every single task is **100% fair and cross-vendor solvable** (solved at `1.0` across independent vendors — **Claude Opus 5.5**, **Claude Sonnet 5.5**, **Google Gemini 3 Flash**, **DeepSeek V3.2**, and **Moonshot Kimi K2.5** all score `5/5 (100%)`), while exposing real generational scaling and shared-family blind spots: inside Anthropic alone, **Haiku 4.5 (20%) → Opus 4.6 / Sonnet 4.6 / Fable 5.1 (80%, all hitting the exact same `splitlines(keepends=True)` bug on `formatter`) → Sonnet 5.5 & Opus 5.5 (100%)** — alongside clean tier separation against `GPT-OSS 120B (60%)` and `Amazon Nova Pro (0%)`.
+> **What this matrix shows (1 task, 1 attempt per model — strong hint, not a universal law):** Every task is solved at `1.0` across multiple independent vendors (**DeepSeek V3.2** and **Kimi K2.5** generated zero tasks in this repo and both scored `5/5`, alongside **Claude Opus 5.5**, **Claude Sonnet 5.5**, and **Gemini 3 Flash**). On `formatter`, three Anthropic models (`Opus 4.6`, `Sonnet 4.6`, `Fable 5.1`) hit the exact same `splitlines(keepends=True)` bug while five independent vendors and Anthropic's `5.5` generation solved it at `1.0` — a strong empirical hint that verifying with one vendor alone risks discarding good tasks. *(Self-generation overlap disclosed: Sonnet 4.6 generated `utils`, Qwen3-Coder 480B generated `formatter` & `exceptions`, Gemini Flash-Lite generated `types` & `shell`.)*
 
 ### Solver Evidence per Selected Task (Full-Flash Verification)
 
@@ -319,7 +325,7 @@ Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY 
   - Instruction similarity: max **{max_inst:.3f}**, mean **{mean_inst:.3f}**
 - **Difficulty Calibration (`pass@3` on `{m['generator_model']}`, `temp=0.4`):**
   - **{ds['easy_count']} `easy (3/3)`** ({easy_list}), **{ds['mid_count']} `mid-band (2/3)`** ({mid_list}), and **{ds['hard_count']} `hard (0/3)`** ({hard_list}).
-  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — proving genuine difficulty separation with zero spec ambiguity.
+  - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all three Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — no failure was traced to an unstated rule.
 - **Anti-Cheat Integrity & Embedded Trust Cards (`reports/integrity.json`):**
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
   - **\\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on every selected task (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan; **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations).
@@ -334,21 +340,21 @@ Every one of the {c['selected']} spotless tasks was evaluated cold (seeing ONLY 
 
 ## Enterprise Production Economics & Multi-Repo Portability
 
-### 1,000-Task Enterprise Production Cost Model (Grounded in Exact Measured Token Telemetry)
+### 1,000-Task Enterprise Production Cost Estimate (List-Price Model on Measured Token Telemetry)
 
-Using exact API `usageMetadata` recorded across Kiln's active runs (`{econ.get('active_pipeline_llm_calls', 144)}` active calls, `{econ.get('calls_per_selected_task', 28.8)}` calls/selected task, `~{est_k_tokens}k` tokens/selected task) plus 4-vCPU spot Docker validation (`~$60 / 1k tasks`):
+Using exact API token usage recorded across Kiln's active runs (`414,605` measured tokens/selected task across active runs, `7.6%` clean yield / `15.2%` hard-gate survivor yield) plus public API list rates and 4-vCPU spot Docker validation (`~$60 / 1k tasks` at `$0.12/hr`):
 
 {cost_table}
 
 ### Pluggable Multi-Repo `RepoAdapter` Layer (`factory/adapters/`)
 
-Roughly **80% of Kiln** (Harbor orchestration, flake verification, shallow-clone leak audits, tamper/cheater audits, deterministic diversity selection, SHA-256 offline replay, SWE-bench export, and the Explorer) is completely repository- and language-agnostic. Onboarding any open-source or private enterprise codebase requires implementing only the 6-hook `RepoAdapter` contract in [`factory/adapters/base.py`](factory/adapters/base.py):
+Measured by non-blank, non-comment code lines, **`81.5%` of Kiln's pipeline code (`6,050 / 7,423` LOC)** is strictly repo-agnostic core (Harbor orchestration, flake verification, shallow-clone leak audits, tamper/cheater audits, deterministic diversity selection, SHA-256 offline replay, and SWE-bench export). Onboarding a new open-source or private codebase implements the 6-hook `RepoAdapter` contract in [`factory/adapters/base.py`](factory/adapters/base.py):
 
 | Repository | Adapter Module | Test Runner | Patched-Line Mutation Engine | Status |
 |---|---|---|---|---|
-| `pallets/click` (Python) | `factory/adapters/click_python.py` | `pytest` | Native 13-operator Python AST | **Production (5 spotless Harbor tasks)** |
-| `colinhacks/zod` (TypeScript) | `factory/adapters/zod_typescript.py` | `vitest` (`pnpm`) | `stryker-js` (line-scoped) | **Adapter implemented & unit-tested** |
-| `open-source-parsers/jsoncpp` (C++) | `factory/adapters/jsoncpp_cpp.py` | `ctest` (`cmake`) | `mull-llvm` (IR bitcode) | **Adapter implemented & unit-tested** |
+| `pallets/click` (Python) | `factory/adapters/click_python.py` | `pytest` | Native 13-operator Python AST | **Live end-to-end (5 clean Harbor tasks)** |
+| `colinhacks/zod` (TypeScript) | `factory/adapters/zod_typescript.py` | `vitest` (`pnpm`) | `stryker-js` (line-scoped) | **Designed & unit-tested (not run end-to-end)** |
+| `open-source-parsers/jsoncpp` (C++) | `factory/adapters/jsoncpp_cpp.py` | `ctest` (`cmake`) | `mull-llvm` (IR bitcode) | **Designed & unit-tested (not run end-to-end)** |
 
 *(Per Track 1 rules requiring a single starter repository for generated tasks, all 5 submitted Harbor task packages target `pallets/click 8.5.1`.)*
 
@@ -366,7 +372,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ```
 
 - **Static Explorer (`docs/index.html`):** Self-contained offline HTML dashboard covering **{len(tabs)} tabs** ({tab_bold_list}) + offline Ask Kiln assistant. Makes zero network requests.
-- **In-Browser Live Lab (`docs/lab/index.html`, built by `factory lab`):** Runs real `pytest` in WebAssembly via pinned Pyodide `0.27.7` (downloaded on demand) with **`25/25` exact parity** across all 5 spotless tasks (`nop`, `oracle`, `mutant_1`, `mutant_2`, `cheater`).
+- **In-Browser Live Lab (`docs/lab/index.html`, built by `factory lab`):** Runs real `pytest` in WebAssembly via pinned Pyodide `0.27.7` (downloaded on demand) with **`25/25` exact parity** across all 5 clean (no-flag) tasks (`nop`, `oracle`, `mutant_1`, `mutant_2`, `cheater`).
 - **Localhost Live Runner (`factory serve`):** Strictly bound to `127.0.0.1` with `Host`-header validation, `shell=False`, and fixed command allowlist.
 
 ---
@@ -374,8 +380,8 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ## Known Limitations
 
 - **Shared-container in-process tamper defense (`4/4`\\* blocked via static diff scan):** Naive in-process forging from inside `src/click/` (`src_click_forge_results`, which registers an `atexit` hook to overwrite `RESULTS_PATH`) is blocked (`reward = 0.0`) by `test.sh`'s static diff scan. However, **an obfuscated attack could still get through** (e.g., dynamically constructed imports/paths inside `src/click/`), and **real production isolation requires a separate verifier container** grading only the extracted `git diff`.
-- **Single-repo end-to-end execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are unit-tested adapter blueprints ready for multi-repo expansion rather than live-executed benchmarks.
-- **No human expert review yet:** Tasks are proven by automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model verification; adding 10–15% human domain-expert sampling is the next production step.
+- **Single-repo end-to-end execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
+- **No human expert review yet:** Tasks are verified by automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model checks; in production I propose 10–15% human domain-expert sampling.
 
 ---
 
@@ -453,7 +459,7 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 1. **Validation-first over-generation funnel.** Instead of trusting an LLM to produce {c['selected']} tasks directly, Kiln generated **{c['total_candidates']} candidates across 3 waves** (`30` Wave 1 broad across 13 AST areas + `20` Wave 2 targeted at uncovered modules + `16` Wave 3 anti-noop cross-model candidates via Qwen3-Coder 480B and Claude Sonnet 4.6) and filtered every candidate through 6 automated quality gates plus 3-layer adversarial integrity hardening. All {c['rejected']} rejections are logged with exact gate and reason in `reports/rejections.json`.
 2. **Empirically measured `fail_to_pass.json` and `pass_to_pass.json`.** Neither file is authored by the LLM or by hand. `factory/package.py` runs Click's complete pytest suite (`2,434` existing tests + the candidate's new feature tests) inside a network-isolated Docker container (`--network none`) before and after applying `solution/reference.patch`.
 3. **Zero-secret deterministic offline replay.** Every LLM response is cached under `cache/llm/` by SHA-256 hash of `(provider, model, sampling settings, system, normalized_prompt)`. `normalize_for_cache_key()` strips volatile pytest runtimes (`in X.XXs`), `/tmp/pytest-of-*` paths, and `0x...` addresses. In `FACTORY_LLM_MODE=replay`, `.env` loading is skipped and network calls are forbidden.
-4. **Pluggable Multi-Repo `RepoAdapter` architecture (`factory/adapters/`).** Separates Kiln's ~80% repo-agnostic core (Harbor, flake, leak/tamper/cheater audits, diversity selector, SHA-256 replay, SWE-bench manifest, Explorer) from a 6-hook `RepoAdapter` (`ClickPythonAdapter` in production; `ZodTypeScriptAdapter` for `vitest`/Stryker and `JsonCppAdapter` for `ctest`/Mull unit-tested).
+4. **Pluggable Multi-Repo `RepoAdapter` architecture (`factory/adapters/`).** Separates Kiln's measured **`81.5%` (`6,050 / 7,423` LOC) repo-agnostic pipeline core** (Harbor, flake, leak/tamper/cheater audits, diversity selector, SHA-256 replay, SWE-bench manifest) from a 6-hook `RepoAdapter` (`ClickPythonAdapter` live end-to-end; `ZodTypeScriptAdapter` for `vitest`/Stryker and `JsonCppAdapter` for `ctest`/Mull designed and unit-tested, not yet run end-to-end).
 5. **Pre-synthesis semantic novelty & anti-noop enforcement.** Cheap AST/regex duplicate checks run *before* synthesis on Wave 3+ proposals to avoid wasting LLM and Docker compute, while upstream commit test execution runs post-packaging once `fail_to_pass.json` exists.
 
 ---
@@ -496,7 +502,7 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 
 ---
 
-## 4. Measured Validation Results ({c['total_candidates']} Candidates → {c['selected']} Spotless Selected)
+## 4. Measured Validation Results ({c['total_candidates']} Candidates → {c['selected']} Clean (No-Flag) Selected)
 
 ### 4.1 Funnel Breakdown
 | Stage | Passed | Rejected at Stage | Evidence / Notes |
@@ -507,9 +513,9 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 | Harbor `nop=0.0`, `oracle=1.0` & 3× Flake | {c['packaged']} | 0 | 100% deterministic across official Harbor trials |
 | Mutation Gate (≥ 8 mutants, ≥ 0.70) | {c['after_mutation']} | {rej.get('mutation', 0)} | Rejected trivial patches (`< 8` mutants) and weak suites (e.g. `click-testing-stream-tee` `6/16 = 38%`) |
 | Novelty, Name Audit, Lint & Specificity | {c['passed_hard_gates']} | {rej.get('novelty', 0)} | Caught `click-runner-env-context` duplicate of `CliRunner(env=...)`; `0` upstream passes |
-| Spotless Final Selection ({c['distinct_modules_selected']} distinct modules) | {c['selected']} (+{c['reserve']} reserve) | — | **`{c['selected_spec_passed']}/{c['selected']}` full-Flash PASS**, **`0/{c['selected']}` `leaky_partial_credit`**, **`{mut_tot['killed']}/{mut_tot['total']}` ({mut_tot['pct']}%) mutants killed** |
+| Clean (No-Flag) Final Selection ({c['distinct_modules_selected']} distinct modules) | {c['selected']} (+{c['reserve']} reserve) | — | **`{c['selected_spec_passed']}/{c['selected']}` full-Flash PASS**, **`0/{c['selected']}` `leaky_partial_credit`**, **`{mut_tot['killed']}/{mut_tot['total']}` ({mut_tot['pct']}%) mutants killed** |
 
-### 4.2 Selected {c['selected']} Spotless Tasks & Regression Coverage
+### 4.2 Selected {c['selected']} Clean (No-Flag) Tasks & Regression Coverage
 Every selected task includes **all 2,434 existing Click regression tests** in `tests/pass_to_pass.json`:
 
 {selected_table}
@@ -549,8 +555,8 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 5. **13-operator patched-line AST mutation (`≥8` mutants, `≥70%` kill):** Eliminated trivial 1–4 mutant passes; rejected weak suites like `click-testing-stream-tee` (`6/16`).
 6. **Dual novelty + pre-synthesis dedup:** Pinned upstream commit `{m['pinned_upstream_commit']}` and moved cheap semantic Click API checks pre-synthesis.
 7. **Harness retries vs. instruction repairs + full-Flash solver:** Separated edit-apply retries from spec repairs and upgraded all 5 selected tasks to full-Flash `{m['solver_model']}` (eliminating Flash-Lite post-despec fallback).
-8. **Wave 2 & Wave 3 anti-noop cross-model generation:** Added `SYNTH_SYSTEM_STRICT` (anti-noop feature tests), non-leaky (`<= 0.50`) selection priority, and red-team disobedience guards in `factory/integrity.py` — lifting the final 5 from `4/5` solver + 3 leaky stubs to **spotless `5/5` solver + `0/5` leaky stubs**.
-9. **Multi-repo `RepoAdapter` layer + `{n_vendors}`-vendor cross-model benchmark:** Factored language-specific logic into `factory/adapters/` (`ClickPythonAdapter`, `ZodTypeScriptAdapter`, `JsonCppAdapter`) and evaluated all 5 spotless tasks across {n_vendors} independent closed + open-weights vendors with 1,000-task enterprise cost modeling.
+8. **Wave 2 & Wave 3 anti-noop cross-model generation:** Added `SYNTH_SYSTEM_STRICT` (anti-noop feature tests), non-leaky (`<= 0.50`) selection priority, and red-team disobedience guards in `factory/integrity.py` — lifting the final 5 from `4/5` solver + 3 leaky stubs to **clean (no-flag) `5/5` solver + `0/5` leaky stubs**.
+9. **Multi-repo `RepoAdapter` layer + `{n_vendors}`-vendor cross-model benchmark:** Factored language-specific logic into `factory/adapters/` (`ClickPythonAdapter` live; `ZodTypeScriptAdapter` and `JsonCppAdapter` designed & unit-tested; `81.5%` measured repo-agnostic core) and evaluated all 5 clean tasks across {n_vendors} independent closed + open-weights vendors with 1,000-task list-price cost modeling.
 10. **Single-source-of-truth docs & Pyodide Live Lab:** Locked every metric across `README.md`, `TECHNICAL_REPORT.md`, and `docs/index.html` via `factory/metrics.py` + `test_docs_consistency.py`, and shipped `docs/lab/index.html` (`25/25` parity).
 
 ---
@@ -558,8 +564,8 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 ## 7. Known Limitations
 
 - **Shared-container in-process tamper defense (`4/4`\\* blocked via static diff scan):** External tampering (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`) is deterministically reset; naive in-process forging from `src/click/` is blocked at `0.0` by `test.sh`'s static diff scan. An **obfuscated** in-process attack could still get through; airtight production isolation requires a **separate verifier container** grading only the extracted `git diff`.
-- **Single-repo live execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are unit-tested adapter implementations ready for multi-repo execution.
-- **Human expert review:** Automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model signals validate all 5 tasks; adding 10–15% human domain-expert sampling is the next production step.
+- **Single-repo live execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
+- **Human expert review:** Automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model signals verify all 5 tasks; in production I propose 10–15% human domain-expert sampling.
 """
 
 
