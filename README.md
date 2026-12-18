@@ -81,7 +81,7 @@ docker run --rm \
 
 ### Verbatim Terminal Proof (Docker 29.9.3 · Harbor 0.25.0 · Zero API Keys)
 
-| Official Harbor `nop` (`0.0`) & `oracle` (`1.0`) Live Check | Automated Test Suite (`39/39`) & Clean-Clone Zero-Key Replay |
+| Official Harbor `nop` (`0.0`) & `oracle` (`1.0`) Live Check | Automated Test Suite (`43/43`) & Clean-Clone Zero-Key Replay |
 |---|---|
 | ![Verbatim Harbor nop 0.0 and oracle 1.0 terminal output](assets/proof-terminal-harbor.png) | ![Verbatim pytest and clean-clone replay terminal output](assets/proof-terminal-tests-replay.png) |
 
@@ -186,7 +186,7 @@ Measured by non-blank, non-comment code lines, **`81.5%` of Kiln's pipeline code
 ## Local Setup & Interactive Explorer / Live Lab
 
 ```bash
-# Run all 39 offline unit tests (38 inside Docker + 1 Node.js Ask Kiln test on host)
+# Run all 43 offline unit tests (42 inside Docker + 1 Node.js Ask Kiln test on host)
 uv run --no-project --with pytest python -m pytest -q tests_factory
 
 # Inspect any task directly with official Harbor commands (~11s each)
@@ -224,7 +224,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 ├── cache/llm/                  # Content-addressed normalized LLM response cache for 0-key offline replay
 ├── reports/                    # selection.json, rejections.json, model_benchmark.json, integrity.json,
 │                               # repairs.json, polish.json, specificity.json, replay_metrics.json, manifest.jsonl, gates/
-├── tests_factory/              # 39 automated unit tests (38 Docker + 1 Node.js host)
+├── tests_factory/              # 43 automated unit tests (42 Docker + 1 Node.js host)
 ├── TECHNICAL_REPORT.md         # Full architecture, model/tool declarations, development iterations & analysis
 └── README.md                   # This file (generated from reports/*.json via `factory sync-docs`)
 ```

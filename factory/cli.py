@@ -30,6 +30,7 @@ from .integrity import (
     run_tamper_audit,
     write_trust_card_to_task_toml,
 )
+from .isolated_verifier import run_isolated_verification_suite, verify_task_isolated
 from .llm import LLMClient
 from .package import Candidate, measure_test_lists, write_task
 from .repo_map import verify_base_commit_tag
@@ -849,6 +850,57 @@ def cmd_harden(args, cfg) -> int:
     return 0 if all_ok else 1
 
 
+def cmd_verify_isolated(args, cfg) -> int:
+    """Run two-container isolated verification (Container A diff -> Container B clean run -> Host score)."""
+    if args.patch and not args.task:
+        print("[verify-isolated] --patch requires --task <task_dir>", file=sys.stderr)
+        return 2
+
+    if args.task:
+        task_dir = Path(args.task).resolve()
+        if not task_dir.is_dir():
+            print(f"[verify-isolated] task directory not found: {task_dir}", file=sys.stderr)
+            return 2
+        if args.patch:
+            res = verify_task_isolated(
+                task_dir,
+                cfg,
+                include_tamper=False,
+                patch_file=Path(args.patch).resolve(),
+            )
+            print(json.dumps(res, indent=2))
+            return 0 if res["result"].get("reward") is not None else 1
+        report = run_isolated_verification_suite(
+            [task_dir],
+            cfg,
+            include_tamper=not args.skip_tamper,
+            save_report=not args.no_save,
+        )
+        return 0 if report["all_passed"] else 1
+
+    if args.all_selected:
+        sel_path = cfg.reports_dir / "selection.json"
+        if not sel_path.exists():
+            sel_path = cfg.root / "reports" / "selection.json"
+        selection = json.loads(sel_path.read_text(encoding="utf-8"))
+        task_dirs = []
+        for rec in selection.get("selected", []):
+            td = cfg.tasks_dir / rec["task_id"]
+            if not td.is_dir():
+                td = cfg.root / "tasks" / rec["task_id"]
+            task_dirs.append(td)
+        report = run_isolated_verification_suite(
+            task_dirs,
+            cfg,
+            include_tamper=not args.skip_tamper,
+            save_report=not args.no_save,
+        )
+        return 0 if report["all_passed"] else 1
+
+    print("[verify-isolated] specify --task <task_dir> or --all-selected", file=sys.stderr)
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="factory", description="Click Task Factory")
     parser.add_argument("--config", type=Path, default=None)
@@ -944,6 +996,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rebuild-images", action="store_true", help="force docker build even if task image exists")
     p.add_argument("--difficulty-runs", type=int, default=3)
     p.set_defaults(func=cmd_harden)
+
+    p = sub.add_parser(
+        "verify-isolated",
+        help="run two-container isolated verification (Container A diff -> Container B clean run -> Host scorer)",
+    )
+    p.add_argument("--task", default=None, help="path to a single task directory")
+    p.add_argument("--all-selected", action="store_true", help="verify all 5 selected tasks")
+    p.add_argument("--patch", default=None, help="verify a specific unified diff patch file against --task")
+    p.add_argument("--skip-tamper", action="store_true", help="skip the 5 tamper exploit checks")
+    p.add_argument("--no-save", action="store_true", help="do not overwrite reports/isolated_verification.json")
+    p.set_defaults(func=cmd_verify_isolated)
 
     args = parser.parse_args(argv)
     cfg = load_config(args.config, out_dir=args.out_dir)

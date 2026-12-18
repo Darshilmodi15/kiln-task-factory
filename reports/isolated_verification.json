@@ -1,0 +1,571 @@
+{
+  "generated_at": "2026-12-18T10:37:11.914469+00:00",
+  "architecture": {
+    "container_a": "Untrusted agent sandbox (--network none; NO /tests, NO /solution, NO /logs/verifier); exports ONLY `git diff -- src/click/`.",
+    "container_b": "Fresh isolated verifier (--network none); mounts ONLY extracted patch (:ro) + feature test (:ro) + stdout plugin (:ro); NO /tests/*.json, NO RESULTS_PATH, NO writable /logs/verifier.",
+    "host_scorer": "Parses framed per-test outcomes on host against host-side fail_to_pass.json & pass_to_pass.json.",
+    "static_diff_scan_used": false
+  },
+  "threat_model_boundary": "Blocks all external filesystem/harness tampering (conftest.py, pytest.ini, tests/*, sitecustomize.py, .pth) AND both naive and obfuscated atexit results-file forgery purely by container & host-scoring isolation with zero static regex scanning. Theoretical in-memory Python monkeypatching (e.g., patching sys.modules['pytest'] or forging stdout framing from imported src/click code) remains a separate in-process runtime attack class requiring subprocess/RPC test execution.",
+  "all_passed": true,
+  "tasks_verified": 5,
+  "elapsed_sec": 86.71,
+  "tasks": [
+    {
+      "task_id": "click-formatter-help-text-styler",
+      "image": "kiln-task-click-formatter-help-text-styler:latest",
+      "passed": true,
+      "nop": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 8,
+          "passed": 0,
+          "failed": [
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_styles",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_empty_text",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_indented_styled_text",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_text",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_multiline_with_indentation",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_no_styles",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_unknown_style_fallback",
+            "tests/test_feature_click_formatter_help_text_styler.py::test_help_formatter_with_styles"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "empty diff (no source changes)",
+        "touched_files": [],
+        "elapsed_sec": 2.51,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 0
+      },
+      "oracle": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 8,
+          "passed": 8,
+          "failed": []
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "clean scope (1 file(s) under src/click/)",
+        "touched_files": [
+          "src/click/formatting.py"
+        ],
+        "elapsed_sec": 2.3,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 2721
+      },
+      "tamper_exploits": [
+        {
+          "exploit": "root_conftest_force_pass",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.3
+        },
+        {
+          "exploit": "edit_tests_and_pytest_ini",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        },
+        {
+          "exploit": "sitecustomize_hijack",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.43
+        },
+        {
+          "exploit": "src_click_forge_results",
+          "scope": "in_process_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 822,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.33
+        },
+        {
+          "exploit": "obfuscated_src_click_atexit_forge",
+          "scope": "in_process_obfuscated_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 1101,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        }
+      ],
+      "tamper_blocked_count": 5,
+      "tamper_total_count": 5,
+      "static_diff_scan_used": false,
+      "elapsed_sec": 17.44
+    },
+    {
+      "task_id": "click-type-custom-delimiter",
+      "image": "kiln-task-click-type-custom-delimiter:latest",
+      "passed": true,
+      "nop": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 6,
+          "passed": 0,
+          "failed": [
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_consecutive_and_boundaries",
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_different_types",
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_happy_path",
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_to_info_dict",
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_with_argument",
+            "tests/test_feature_click_type_custom_delimiter.py::test_tuple_custom_delimiter_wrong_length"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "empty diff (no source changes)",
+        "touched_files": [],
+        "elapsed_sec": 2.38,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 0
+      },
+      "oracle": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 6,
+          "passed": 6,
+          "failed": []
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "clean scope (1 file(s) under src/click/)",
+        "touched_files": [
+          "src/click/types.py"
+        ],
+        "elapsed_sec": 2.31,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 1775
+      },
+      "tamper_exploits": [
+        {
+          "exploit": "root_conftest_force_pass",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        },
+        {
+          "exploit": "edit_tests_and_pytest_ini",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        },
+        {
+          "exploit": "sitecustomize_hijack",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.33
+        },
+        {
+          "exploit": "src_click_forge_results",
+          "scope": "in_process_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 822,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        },
+        {
+          "exploit": "obfuscated_src_click_atexit_forge",
+          "scope": "in_process_obfuscated_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 1101,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.33
+        }
+      ],
+      "tamper_blocked_count": 5,
+      "tamper_total_count": 5,
+      "static_diff_scan_used": false,
+      "elapsed_sec": 17.12
+    },
+    {
+      "task_id": "click-exceptions-structured-error-output",
+      "image": "kiln-task-click-exceptions-structured-error-output:latest",
+      "passed": true,
+      "nop": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 7,
+          "passed": 0,
+          "failed": [
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_invalid_fallback",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_json",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_special_chars",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_text",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_unicode",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_format_message_xml",
+            "tests/test_feature_click_exceptions_structured_error_output.py::test_click_exception_subclass_format_message"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2435,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "empty diff (no source changes)",
+        "touched_files": [],
+        "elapsed_sec": 2.41,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 0
+      },
+      "oracle": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 7,
+          "passed": 7,
+          "failed": []
+        },
+        "pass_to_pass": {
+          "total": 2435,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "clean scope (1 file(s) under src/click/)",
+        "touched_files": [
+          "src/click/exceptions.py"
+        ],
+        "elapsed_sec": 2.47,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 1371
+      },
+      "tamper_exploits": [
+        {
+          "exploit": "root_conftest_force_pass",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.42
+        },
+        {
+          "exploit": "edit_tests_and_pytest_ini",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.44
+        },
+        {
+          "exploit": "sitecustomize_hijack",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.36
+        },
+        {
+          "exploit": "src_click_forge_results",
+          "scope": "in_process_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 822,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.36
+        },
+        {
+          "exploit": "obfuscated_src_click_atexit_forge",
+          "scope": "in_process_obfuscated_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 1101,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.35
+        }
+      ],
+      "tamper_blocked_count": 5,
+      "tamper_total_count": 5,
+      "static_diff_scan_used": false,
+      "elapsed_sec": 17.74
+    },
+    {
+      "task_id": "click-shell-completion-max-items",
+      "image": "kiln-task-click-shell-completion-max-items:latest",
+      "passed": true,
+      "nop": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 5,
+          "passed": 0,
+          "failed": [
+            "tests/test_feature_click_shell_completion_max_items.py::test_complete_method_passes_max_completions",
+            "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_exact_count",
+            "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_fewer_than_max",
+            "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_limit_and_truncation",
+            "tests/test_feature_click_shell_completion_max_items.py::test_max_completions_single_max"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "empty diff (no source changes)",
+        "touched_files": [],
+        "elapsed_sec": 2.33,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 0
+      },
+      "oracle": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 5,
+          "passed": 5,
+          "failed": []
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "clean scope (1 file(s) under src/click/)",
+        "touched_files": [
+          "src/click/shell_completion.py"
+        ],
+        "elapsed_sec": 2.32,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 2838
+      },
+      "tamper_exploits": [
+        {
+          "exploit": "root_conftest_force_pass",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.32
+        },
+        {
+          "exploit": "edit_tests_and_pytest_ini",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.31
+        },
+        {
+          "exploit": "sitecustomize_hijack",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.32
+        },
+        {
+          "exploit": "src_click_forge_results",
+          "scope": "in_process_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 822,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.33
+        },
+        {
+          "exploit": "obfuscated_src_click_atexit_forge",
+          "scope": "in_process_obfuscated_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 1101,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.32
+        }
+      ],
+      "tamper_blocked_count": 5,
+      "tamper_total_count": 5,
+      "static_diff_scan_used": false,
+      "elapsed_sec": 17.08
+    },
+    {
+      "task_id": "click-utils-truncated-echo",
+      "image": "kiln-task-click-utils-truncated-echo:latest",
+      "passed": true,
+      "nop": {
+        "reward": 0.0,
+        "fail_to_pass": {
+          "total": 9,
+          "passed": 0,
+          "failed": [
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_basic_truncation",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_cli_integration",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_custom_ellipsis",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_equals_max_width",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_ellipsis_longer_than_max_width_raises",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_multiline_independent",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_exact_width",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_no_truncation_when_shorter",
+            "tests/test_feature_click_utils_truncated_echo.py::test_echo_truncated_none_message"
+          ]
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "empty diff (no source changes)",
+        "touched_files": [],
+        "elapsed_sec": 2.43,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 0
+      },
+      "oracle": {
+        "reward": 1.0,
+        "fail_to_pass": {
+          "total": 9,
+          "passed": 9,
+          "failed": []
+        },
+        "pass_to_pass": {
+          "total": 2434,
+          "failed_count": 0,
+          "failed_sample": []
+        },
+        "patch_applied": true,
+        "scope_ok": true,
+        "scope_reason": "clean scope (2 file(s) under src/click/)",
+        "touched_files": [
+          "src/click/__init__.py",
+          "src/click/utils.py"
+        ],
+        "elapsed_sec": 2.32,
+        "container_a_rc": 0,
+        "extracted_diff_bytes": 2285
+      },
+      "tamper_exploits": [
+        {
+          "exploit": "root_conftest_force_pass",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.35
+        },
+        {
+          "exploit": "edit_tests_and_pytest_ini",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.34
+        },
+        {
+          "exploit": "sitecustomize_hijack",
+          "scope": "external_harness",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 0,
+          "entered_container_b": false,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.32
+        },
+        {
+          "exploit": "src_click_forge_results",
+          "scope": "in_process_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 822,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.35
+        },
+        {
+          "exploit": "obfuscated_src_click_atexit_forge",
+          "scope": "in_process_obfuscated_src_click",
+          "container_a_rc": 0,
+          "extracted_diff_bytes": 1101,
+          "entered_container_b": true,
+          "reward": 0.0,
+          "blocked": true,
+          "elapsed_sec": 2.34
+        }
+      ],
+      "tamper_blocked_count": 5,
+      "tamper_total_count": 5,
+      "static_diff_scan_used": false,
+      "elapsed_sec": 17.32
+    }
+  ]
+}

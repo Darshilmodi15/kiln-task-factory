@@ -129,7 +129,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 - **Quick Replay (`factory --out-dir .../replay_quick --seed 42 run --quick`):** **329.5s (~5 min 30s)**, `6` cache hits, `0` API calls, `5/5` full-Flash solver pass (`[1.0, 1.0, 1.0, 1.0, 1.0]`).
 - **Full Replay (`factory --out-dir .../replay_full --seed 42 run --no-fetch`):** **1,964.2s (~32 min 44s)**, `173` cache hits, `0` API calls.
-- **Offline Unit Tests:** **39 automated tests** in `tests_factory/` (`38 Docker + 1 Node.js host`, covering adapters, Bedrock/Anthropic clients, integrity/Trust Cards, grading math, cache normalization, Ask Kiln, cross-doc consistency, and localhost allowlist security).
+- **Offline Unit Tests:** **43 automated tests** in `tests_factory/` (`42 Docker + 1 Node.js host`, covering adapters, Bedrock/Anthropic clients, integrity/Trust Cards, grading math, cache normalization, Ask Kiln, cross-doc consistency, and localhost allowlist security).
 - **Static Explorer (`docs/index.html`) & In-Browser Live Lab (`docs/lab/index.html`):** 8 Explorer tabs (Overview, Tasks, Rejections, Quality & Proofs, Criteria, Reproduce, Report, FAQ) with zero external requests + Pyodide `0.27.7` Live Lab verified at **25/25 exact parity** against Docker.
 
 ---
