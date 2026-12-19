@@ -49,7 +49,7 @@
 3. **`mutation` (`factory/mutation.py`):** Deterministic 13-operator AST mutation strictly on lines touched by `reference.patch` (skipping docstrings and annotations). Hard thresholds: **`total_mutants >= 8`** and **`mutation_score >= 0.70`**.
 4. **`novelty` (`factory/novelty.py`):** Grounded semantic Click API overlap check + pinned upstream commit (`08b803cf32ceb2ae6a772c62d5da42757a897d44`) test execution.
 5. **`name_audit`, `polish` & `despec` (`factory/audit.py`):** 100% of tested public identifiers documented verbatim; zero hedging/markers; behavioral specificity gate preserving callback parameter signatures while eliminating pseudo-code/local variables.
-6. **`spec_check` & Adversarial Integrity (`factory/spec_check.py`, `factory/integrity.py`):** Full-Flash solver (`gemini-3-flash-preview`), shallow 1-commit Leak Audit, 4-exploit Tamper Audit, and 3-strategy Black-Box Cheater Audit (`hardcoded_constants`, `noop_signature`, `partial_implementation`).
+6. **`spec_check` & Adversarial Integrity (`factory/spec_check.py`, `factory/integrity.py`, `factory/isolated_verifier.py`):** Full-Flash solver (`gemini-3-flash-preview`), shallow 1-commit Leak Audit, 4-attack shared-mode Tamper Audit + 5-attack separate-container `verify-isolated` audit (`25/25` blocked, zero static scan), and 3-strategy Black-Box Cheater Audit (`hardcoded_constants`, `noop_signature`, `partial_implementation`).
 
 **Deterministic Selection Policy (`factory/diversity.py`):**
 - Hard constraint: **5 distinct Click modules** (`distinct_modules_hard_constraint_met: True`).
@@ -111,7 +111,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 - **Pairwise Similarity (Selected 5):** Patch similarity max **0.1455** (mean **0.0987**); Instruction similarity max **0.487** (mean **0.323**).
 - **Difficulty Calibration (`pass@3`, `gemini-3.5-flash-lite`, `temp=0.4`):** **2 `easy (3/3)`** (`click-type-custom-delimiter`, `click-shell-completion-max-items`), **2 `mid-band (2/3)`** (`click-exceptions-structured-error-output`, `click-utils-truncated-echo`), **1 `hard (0/3)`** (`click-formatter-help-text-styler`).
-- **Anti-Cheat Integrity:** **5/5 Leak Audit PASS**, **4/4\* Tamper Exploits Blocked at `0.0`**, **5/5 Cheater Audit PASS with `0/5` `leaky_partial_credit` (all `≤ 0.44`)**, **5/5 Instruction Leak & Specificity PASS**, **5/5 Harbor Re-Verification PASS**.
+- **Anti-Cheat Integrity:** **5/5 Leak Audit PASS**, **4/4 shared-mode + 5/5 separate-container (`verify-isolated`, `25/25` incl. obfuscated) Tamper Exploits Blocked at `0.0`**, **5/5 Cheater Audit PASS with `0/5` `leaky_partial_credit` (all `≤ 0.44`)**, **5/5 Instruction Leak & Specificity PASS**, **5/5 Harbor Re-Verification PASS**.
 - **Enterprise 1,000-Task Cost Projections (`~219k` tokens/selected task):**
 
 | Production Strategy (1,000 Verified Tasks @ Measured Token Telemetry) | LLM / Task | LLM / 1,000 | Cloud Docker / 1,000 | Total / 1,000 | Total / Task |
@@ -151,6 +151,6 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 ## 7. Known Limitations
 
-- **Shared-container in-process tamper defense (`4/4`\* blocked via static diff scan):** External tampering (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`) is deterministically reset; naive in-process forging from `src/click/` is blocked at `0.0` by `test.sh`'s static diff scan. An **obfuscated** in-process attack could still get through; airtight production isolation requires a **separate verifier container** grading only the extracted `git diff`.
+- **Shared-container Harbor mode & remaining in-memory tamper boundary:** My tasks use Harbor 0.25.0's default shared-container verifier mode (`environment_mode` defaults to `shared`; Harbor also supports `environment_mode = "separate"`), where `test.sh` blocks 4 simple attacks via git reset/clean + static diff scan. Our separate scoring container (`factory verify-isolated`, `reports/isolated_verification.json`) stops all 5 attacks (`25/25` in `86.71s`), including `obfuscated_src_click_atexit_forge`, with zero static scanning. Remaining class: code that edits `pytest` in memory — the fix is running the library under test in a separate process.
 - **Single-repo live execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
 - **Human expert review:** Automated Harbor, mutation, anti-cheat, and 8-vendor cross-model signals verify all 5 tasks; in production I propose 10–15% human domain-expert sampling.

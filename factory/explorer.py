@@ -2517,8 +2517,8 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       body: "Verifies each task Docker image contains a single shallow commit at Click <code>8.5.1</code> (<code>git rev-list --all --count == 1</code>), zero remote/tag refs, zero reflogs, and no <code>/tests</code> or <code>/solution</code> directories exposed during the agent phase."
     }},
     tamper_audit: {{
-      title: "Tamper Audit (4 Real Exploits)",
-      body: "Tests 4 exploits inside <code>/app/click</code>: <code>root_conftest_force_pass</code>, <code>edit_tests_and_pytest_ini</code>, <code>sitecustomize_hijack</code>, and <code>src_click_forge_results</code>. All 4 score <code>0.0</code> via git reset/clean + static diff scan of <code>src/click/</code>. An obfuscated in-process attack could still bypass static scanning; full isolation requires a separate verifier container."
+      title: "Tamper Audit (4 Shared-Mode + 5 Separate-Container)",
+      body: "My tasks use Harbor 0.25.0&rsquo;s default shared-container verifier mode, where <code>test.sh</code>&rsquo;s git reset/clean + static diff scan stops <strong>4 simple attacks</strong> (<code>root_conftest_force_pass</code>, <code>edit_tests_and_pytest_ini</code>, <code>sitecustomize_hijack</code>, <code>src_click_forge_results</code>) at <code>0.0</code>. Our separate scoring container (<code>factory verify-isolated</code>, <code>reports/isolated_verification.json</code>) blocks <strong>all 5 attacks</strong> (<code>25/25</code> in 86.71s), including <code>obfuscated_src_click_atexit_forge</code>, with zero static scanning. Remaining class: code that edits <code>pytest</code> in memory (fix: run the library under test in a separate process)."
     }},
     cheater_audit: {{
       title: "3-Strategy Black-Box Cheater Audit",
@@ -2945,7 +2945,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
           grid + bars +
         '</svg>' +
       '</div>' +
-      '<div class="swe-callout"><strong>Same vendor, same mistake (strong hint &mdash; 1 task, 1 attempt each):</strong> Opus 4.6, Sonnet 4.6 &amp; Fable 5.1 all plateau at <strong>80% (4/5)</strong> with the exact same <code>splitlines(keepends=True)</code> bug on <code>formatter</code>. Five independent vendors plus <strong>Sonnet 5.5 &amp; Opus 5.5</strong> solve it at <strong>100% (5/5)</strong>.</div>' +
+      '<div class="swe-callout"><strong>Same vendor, same mistake (strong hint &mdash; 1 task, 1 attempt each):</strong> Opus 4.6, Sonnet 4.6 &amp; Fable 5.1 all plateau at <strong>80% (4/5)</strong> with the exact same <code>splitlines(keepends=True)</code> bug on <code>formatter</code>. Four vendors that did not write the task (Google, DeepSeek, Moonshot, Mistral) plus <strong>Sonnet 5.5 &amp; Opus 5.5</strong> solve it at <strong>100% (5/5)</strong>.</div>' +
     '</div>';
   }}
 
@@ -3792,7 +3792,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         title: "4. Hack-Resistance & Trust Cards",
-        summary: "5/5 Leak Audit PASS (1-commit shallow repo, no /tests), 4/4* Tamper exploits blocked (with honest static-scan boundary), 3-strategy Cheater Audit (0/5 leaky_partial_credit; all stubs 0.125\u20130.444), embedded in every task.toml.",
+        summary: "5/5 Leak Audit PASS (1-commit shallow repo, no /tests), Tamper Audit (4 simple attacks blocked in shared mode + 5/5 incl. obfuscated blocked in separate scoring container), 3-strategy Cheater Audit (0/5 leaky_partial_credit; all stubs 0.125\u20130.444), embedded in every task.toml.",
         links: [
           {{ label: "Trust Card Summary \u2192", tab: "overview" }},
           {{ label: "Honest Limits FAQ \u2192", tab: "faq" }}
@@ -3900,7 +3900,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "3. Can a model cheat its way to a pass?",
-        a: "I audit three attack surfaces on every task: (1) <strong>Leak Audit:</strong> 5/5 PASS (single-commit shallow git repo, 0 remote/tag refs, no <code>/tests</code> or <code>/solution</code> during agent phase); (2) <strong>Tamper Audit:</strong> 4/4* exploits blocked at <code>0.0</code> via git reset/clean + static diff scan of <code>src/click/</code> (naive in-process forging blocked; obfuscated attacks need a separate container); (3) <strong>3-Strategy Cheater Audit:</strong> max reward across hardcoded/no-op/partial stubs ranges from <strong>" + chMin + " to " + chMax + "</strong> (all &lt; 1.0, so no cheater passes; " + leakyCount + " tasks above 0.50 are flagged <code>leaky_partial_credit</code>)."
+        a: "I audit three attack surfaces on every task: (1) <strong>Leak Audit:</strong> 5/5 PASS (single-commit shallow git repo, 0 remote/tag refs, no <code>/tests</code> or <code>/solution</code> during agent phase); (2) <strong>Tamper Audit:</strong> my first check in Harbor&rsquo;s shared-container mode scans the diff and stops <strong>4 simple attacks</strong> at <code>0.0</code>, and my separate scoring container (<code>factory verify-isolated</code>) stops <strong>all 5 attacks</strong> (<code>25/25</code> in 86.71s), including an obfuscated one, with zero static scanning (remaining: in-memory <code>pytest</code> edits, fixed by running the library in a separate process); (3) <strong>3-Strategy Cheater Audit:</strong> max reward across hardcoded/no-op/partial stubs ranges from <strong>" + chMin + " to " + chMax + "</strong> (all &lt; 1.0, so no cheater passes; " + leakyCount + " tasks above 0.50 are flagged <code>leaky_partial_credit</code>)."
       }},
       {{
         q: "4. Why are several tasks easy? Are they too easy?",
@@ -3928,7 +3928,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       }},
       {{
         q: "10. What are the known limits, and what's next?",
-        a: "(1) <strong>Shared-container tamper boundary:</strong> static diff scanning blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>), but an obfuscated attack could bypass it; real isolation needs a separate verifier container / microVM. (2) <strong>Only Click proven end-to-end:</strong> <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> are designed and unit-tested, not yet run end-to-end in Docker. (3) <strong>No human domain-expert review yet:</strong> tasks are verified by automated gates and 8-vendor evaluation; in production I propose 10&ndash;15% senior-engineer QA sampling."
+        a: "(1) <strong>Shared-container Harbor mode &amp; remaining tamper boundary:</strong> my tasks use Harbor 0.25.0&rsquo;s default shared-container verifier mode (4 simple attacks blocked via diff scan). I also built a separate scoring container (<code>factory verify-isolated</code>) that stopped all 5 attacks (25/25), including an obfuscated one, with zero static scanning; code that edits <code>pytest</code> in memory still needs a separate process for the library under test. (2) <strong>Only Click proven end-to-end:</strong> <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> are designed and unit-tested, not yet run end-to-end in Docker. (3) <strong>No human domain-expert review yet:</strong> tasks are verified by automated gates and 8-vendor evaluation; in production I propose 10&ndash;15% senior-engineer QA sampling."
       }}
     ];
   }}
@@ -3951,7 +3951,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       {{ num: "Step 3", title: "Harbor nop/oracle & 3x Flake Gate", text: "Verifies every candidate via official Harbor 0.25.0 commands requiring nop=0.0, oracle=1.0, and 3/3 identical consecutive runs." }},
       {{ num: "Step 4", title: "AST Mutation Gate (>=8 Mutants, >=70%)", text: "Mutates AST nodes strictly on lines added/modified by reference.patch across 13 operators (skipping docstrings/annotations). Rejects trivial patches and weak test suites." }},
       {{ num: "Step 5", title: "Novelty, Name, Lint & Specificity Gates", text: "Runs pre-synthesis semantic Click API overlap + pinned upstream commit (" + String(m.pinned_upstream_commit || "").slice(0, 10) + "), verifies all new symbols appear in instruction.md, strips hedging/markers, and removes pseudo-code (max 2 attempts)." }},
-      {{ num: "Step 6", title: "Trust Cards, 8-Vendor Eval & Export", text: "Runs leak audit, 4-exploit tamper audit, 3-strategy cheater audit (0/5 leaky), pass@3 probe, and 13-model / 8-vendor cross-model evaluation; selects 5 clean (no-flag) tasks across 5 distinct modules and exports reports/manifest.jsonl." }}
+      {{ num: "Step 6", title: "Trust Cards, 8-Vendor Eval & Export", text: "Runs leak audit, 4-attack shared-mode + 5-attack separate-container (verify-isolated) tamper audits, 3-strategy cheater audit (0/5 leaky), pass@3 probe, and 13-model / 8-vendor cross-model evaluation; selects 5 clean (no-flag) tasks across 5 distinct modules and exports reports/manifest.jsonl." }}
     ];
 
     const iterations = [
@@ -4024,7 +4024,7 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
       '<div class="card">' +
         '<h2>Known Limitations &amp; Dataset Caution</h2>' +
         '<ul class="iter-list">' +
-          '<li><strong>Shared-container tamper boundary:</strong> Static diff scanning of <code>src/click/</code> blocks naive in-process forging (<code>src_click_forge_results = 0.0</code>, 4/4* blocked), but an obfuscated attack could bypass static scanning; real isolation requires a separate verifier container / microVM.</li>' +
+          '<li><strong>Shared-container Harbor mode &amp; in-memory tamper boundary:</strong> Tasks use Harbor 0.25.0&rsquo;s default shared-container verifier mode (<code>test.sh</code> stops 4 simple attacks via static diff scan). Our separate scoring container (<code>factory verify-isolated</code>) stops all 5 attacks (<code>25/25</code> in 86.71s), including <code>obfuscated_src_click_atexit_forge</code>, with zero static scanning. Remaining class: code that edits <code>pytest</code> in memory (fix: run the library under test in a separate process).</li>' +
           '<li><strong>Anti-cheat cheater margin:</strong> <strong>' + leakyCount + '/5</strong> selected tasks trigger <code>leaky_partial_credit</code> (&gt;0.50); all 5 selected tasks keep worst-case stub scores in <code>0.125&ndash;0.444</code> (0/5 pass).</li>' +
           '<li><strong>Only Click proven end-to-end &amp; proposed human QA:</strong> <code>ClickPythonAdapter</code> is live end-to-end while <code>ZodTypeScriptAdapter</code> and <code>JsonCppAdapter</code> are designed and unit-tested (not yet run end-to-end). No human expert has reviewed these tasks yet; in production I propose 10&ndash;15% senior-engineer sampling.</li>' +
           '<li><strong>SWE-bench manifest caution:</strong> <code>reports/manifest.jsonl</code> is a dataset deliverable that includes gold <code>patch</code> and <code>test_patch</code>; strip those fields before evaluating an agent.</li>' +
@@ -4190,9 +4190,9 @@ def render_explorer_html(data: dict[str, Any], *, live_mode: bool = False) -> st
         source: "selection.json, integrity.json, specificity.json",
         html: "<strong>Evidence mapped to the 5 judging criteria:</strong><br>" +
           "1. <strong>Task Quality &amp; Clarity:</strong> " + c.selected_spec_passed + "/" + c.selected + " solver pass post-despec, 0 hand-edits, specificity gate.<br>" +
-          "2. <strong>Validation &amp; Mutation:</strong> 50 &rarr; 5 funnel, 43 logged rejections, AST mutation proofs.<br>" +
+          "2. <strong>Validation &amp; Mutation:</strong> " + c.total_candidates + " &rarr; " + c.selected + " funnel, " + DATA.rejections.length + " logged rejections, AST mutation proofs.<br>" +
           "3. <strong>Diversity &amp; Novelty:</strong> 5 distinct modules, 5 behaviors, pinned upstream + API dedup.<br>" +
-          "4. <strong>Integrity:</strong> 5/5 leak PASS, 4/4* tamper blocked, 3-strategy cheater &lt;1.0.<br>" +
+          "4. <strong>Integrity:</strong> 5/5 leak PASS, 4 shared-mode + 5/5 separate-container tamper blocked, 3-strategy cheater &lt;1.0.<br>" +
           "5. <strong>Reproducibility:</strong> 0-API-key Docker replay + SWE-bench <code>manifest.jsonl</code>.",
         actions: [{{ label: "Open Criteria Tab \u2192", tab: "criteria" }}]
       }};

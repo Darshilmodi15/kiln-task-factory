@@ -314,7 +314,7 @@ Every one of the {c['selected']} clean tasks was evaluated cold (seeing ONLY `in
 
 {multi_model_table}
 
-> **What this matrix shows (1 task, 1 attempt per model — strong hint, not a universal law):** Every task is solved at `1.0` across multiple independent vendors (**DeepSeek V3.2** and **Kimi K2.5** generated zero tasks in this repo and both scored `5/5`, alongside **Claude Opus 5.5**, **Claude Sonnet 5.5**, and **Gemini 3 Flash**). On `formatter`, three Anthropic models (`Opus 4.6`, `Sonnet 4.6`, `Fable 5.1`) hit the exact same `splitlines(keepends=True)` bug while five independent vendors and Anthropic's `5.5` generation solved it at `1.0` — a strong empirical hint that verifying with one vendor alone risks discarding good tasks. *(Self-generation overlap disclosed: Sonnet 4.6 generated `utils`, Qwen3-Coder 480B generated `formatter` & `exceptions`, Gemini Flash-Lite generated `types` & `shell`.)*
+> **What this matrix shows (1 task, 1 attempt per model — strong hint, not a universal law):** Every task is solved at `1.0` by at least four vendors that did not write it (**DeepSeek V3.2** and **Kimi K2.5** generated zero tasks in this repo and both scored `5/5`, alongside **Claude Opus 5.5**, **Claude Sonnet 5.5**, and **Gemini 3 Flash**). On `formatter`, three Anthropic models (`Opus 4.6`, `Sonnet 4.6`, `Fable 5.1`) hit the exact same `splitlines(keepends=True)` bug while four vendors that did not write the task (`Google`, `DeepSeek`, `Moonshot`, `Mistral`) and Anthropic's `5.5` generation solved it at `1.0` — a strong hint that verifying with one vendor alone risks discarding good tasks. *(Self-generation overlap disclosed: Sonnet 4.6 generated `utils`, Qwen3-Coder 480B generated `formatter` & `exceptions`, Gemini Flash-Lite generated `types` & `shell`.)*
 
 ### Solver Evidence per Selected Task (Full-Flash Verification)
 
@@ -328,7 +328,7 @@ Every one of the {c['selected']} clean tasks was evaluated cold (seeing ONLY `in
   - Notably, `click-formatter-help-text-styler` scores **`0/3` (`hard`)** on budget Flash-Lite and trips all three Anthropic 4.6 / 5.1 models (`splitlines(keepends=True)`), yet hits **`1.0`** on Claude Opus 5.5, Claude Sonnet 5.5, Gemini 3 Flash, DeepSeek V3.2, Qwen3-Coder 480B, Devstral-2 123B, and Kimi K2.5 — no failure was traced to an unstated rule.
 - **Anti-Cheat Integrity & Embedded Trust Cards (`reports/integrity.json`):**
   - **5/5 Leak Audit PASS:** Single-commit shallow `Dockerfile` (`git rev-list --all --count == 1`), zero remote/tag refs, zero reflogs, `/solution` and `/tests` absent during agent phase.
-  - **\\*Tamper Audit (4 real `/app/click` exploits):** **4/4 exploits blocked at `0.0`** on every selected task (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, and `src_click_forge_results`). Naive in-process forging from `src/click` is blocked by `test.sh`'s static diff scan; **an obfuscated attack could still get through, and real isolation requires a separate verifier container** (see Known Limitations).
+  - **\\*Tamper Audit (4 shared-mode + 5 separate-container exploits):** Under Harbor's default shared-container verifier mode, `test.sh`'s git reset/clean + static diff scan stops **4 simple attacks** (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, `src_click_forge_results`) at `0.0`. Our separate scoring container (`factory verify-isolated`, `reports/isolated_verification.json`) blocks **all 5 attacks** (`25/25` across all 5 tasks in `86.71s`), including `obfuscated_src_click_atexit_forge`, with zero static scanning. Remaining class: code that edits `pytest` in memory (fix: run the library under test in a separate process).
   - **5/5 Black-Box 3-Strategy Cheater Audit PASS:** {leaky_summary}
   - **5/5 Instruction Leak & Specificity Audit PASS:** `0` test function names, `0` test file paths, `0` `assert` lines, `0` lint violations, `0` leaked local variables.
 - **SWE-bench-Style Manifest Export (`reports/manifest.jsonl`, `factory manifest`):**
@@ -379,7 +379,7 @@ harbor run -p tasks/click-formatter-help-text-styler -a oracle -k 1 -o jobs/chec
 
 ## Known Limitations
 
-- **Shared-container in-process tamper defense (`4/4`\\* blocked via static diff scan):** Naive in-process forging from inside `src/click/` (`src_click_forge_results`, which registers an `atexit` hook to overwrite `RESULTS_PATH`) is blocked (`reward = 0.0`) by `test.sh`'s static diff scan. However, **an obfuscated attack could still get through** (e.g., dynamically constructed imports/paths inside `src/click/`), and **real production isolation requires a separate verifier container** grading only the extracted `git diff`.
+- **Shared-container Harbor mode & remaining in-memory tamper boundary:** My tasks use Harbor 0.25.0's default shared-container verifier mode (`environment_mode` defaults to `shared`; Harbor also supports `environment_mode = "separate"`), where `test.sh`'s static diff scan blocks 4 simple attacks (`root_conftest_force_pass`, `edit_tests_and_pytest_ini`, `sitecustomize_hijack`, `src_click_forge_results`). I also built a separate scoring container (`factory verify-isolated`, `reports/isolated_verification.json`) that exports only `git diff -- src/click/` and scores on the host, stopping all 5 attacks (`25/25` in `86.71s`), including `obfuscated_src_click_atexit_forge`, with zero static scanning. One class remains: code inside `src/click/` that edits `pytest` in memory — the fix is running the library under test in a separate process.
 - **Single-repo end-to-end execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
 - **No human expert review yet:** Tasks are verified by automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model checks; in production I propose 10–15% human domain-expert sampling.
 
@@ -494,7 +494,7 @@ def render_technical_report(metrics: dict[str, Any]) -> str:
 3. **`mutation` (`factory/mutation.py`):** Deterministic 13-operator AST mutation strictly on lines touched by `reference.patch` (skipping docstrings and annotations). Hard thresholds: **`total_mutants >= 8`** and **`mutation_score >= 0.70`**.
 4. **`novelty` (`factory/novelty.py`):** Grounded semantic Click API overlap check + pinned upstream commit (`{m['pinned_upstream_commit']}`) test execution.
 5. **`name_audit`, `polish` & `despec` (`factory/audit.py`):** 100% of tested public identifiers documented verbatim; zero hedging/markers; behavioral specificity gate preserving callback parameter signatures while eliminating pseudo-code/local variables.
-6. **`spec_check` & Adversarial Integrity (`factory/spec_check.py`, `factory/integrity.py`):** Full-Flash solver (`gemini-3-flash-preview`), shallow 1-commit Leak Audit, 4-exploit Tamper Audit, and 3-strategy Black-Box Cheater Audit (`hardcoded_constants`, `noop_signature`, `partial_implementation`).
+6. **`spec_check` & Adversarial Integrity (`factory/spec_check.py`, `factory/integrity.py`, `factory/isolated_verifier.py`):** Full-Flash solver (`gemini-3-flash-preview`), shallow 1-commit Leak Audit, 4-attack shared-mode Tamper Audit + 5-attack separate-container `verify-isolated` audit (`25/25` blocked, zero static scan), and 3-strategy Black-Box Cheater Audit (`hardcoded_constants`, `noop_signature`, `partial_implementation`).
 
 **Deterministic Selection Policy (`factory/diversity.py`):**
 - Hard constraint: **5 distinct Click modules** (`distinct_modules_hard_constraint_met: True`).
@@ -530,7 +530,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 - **Pairwise Similarity (Selected {c['selected']}):** Patch similarity max **{max_patch:.4f}** (mean **{mean_patch:.4f}**); Instruction similarity max **{max_inst:.3f}** (mean **{mean_inst:.3f}**).
 - **Difficulty Calibration (`pass@3`, `{m['generator_model']}`, `temp=0.4`):** **{ds['easy_count']} `easy (3/3)`** ({easy_list}), **{ds['mid_count']} `mid-band (2/3)`** ({mid_list}), **{ds['hard_count']} `hard (0/3)`** ({hard_list}).
-- **Anti-Cheat Integrity:** **5/5 Leak Audit PASS**, **4/4\\* Tamper Exploits Blocked at `0.0`**, **5/5 Cheater Audit PASS with `0/5` `leaky_partial_credit` (all `≤ 0.44`)**, **5/5 Instruction Leak & Specificity PASS**, **5/5 Harbor Re-Verification PASS**.
+- **Anti-Cheat Integrity:** **5/5 Leak Audit PASS**, **4/4 shared-mode + 5/5 separate-container (`verify-isolated`, `25/25` incl. obfuscated) Tamper Exploits Blocked at `0.0`**, **5/5 Cheater Audit PASS with `0/5` `leaky_partial_credit` (all `≤ 0.44`)**, **5/5 Instruction Leak & Specificity PASS**, **5/5 Harbor Re-Verification PASS**.
 - **Enterprise 1,000-Task Cost Projections (`~{est_k_tokens}k` tokens/selected task):**
 
 {cost_table}
@@ -563,7 +563,7 @@ Every selected task includes **all 2,434 existing Click regression tests** in `t
 
 ## 7. Known Limitations
 
-- **Shared-container in-process tamper defense (`4/4`\\* blocked via static diff scan):** External tampering (`conftest.py`, `tests/`, `pytest.ini`, `sitecustomize.py`) is deterministically reset; naive in-process forging from `src/click/` is blocked at `0.0` by `test.sh`'s static diff scan. An **obfuscated** in-process attack could still get through; airtight production isolation requires a **separate verifier container** grading only the extracted `git diff`.
+- **Shared-container Harbor mode & remaining in-memory tamper boundary:** My tasks use Harbor 0.25.0's default shared-container verifier mode (`environment_mode` defaults to `shared`; Harbor also supports `environment_mode = "separate"`), where `test.sh` blocks 4 simple attacks via git reset/clean + static diff scan. Our separate scoring container (`factory verify-isolated`, `reports/isolated_verification.json`) stops all 5 attacks (`25/25` in `86.71s`), including `obfuscated_src_click_atexit_forge`, with zero static scanning. Remaining class: code that edits `pytest` in memory — the fix is running the library under test in a separate process.
 - **Single-repo live execution:** All 5 generated Harbor packages target `pallets/click 8.5.1` per Track 1 rules; `ZodTypeScriptAdapter` and `JsonCppAdapter` are designed and unit-tested, not yet run end-to-end.
 - **Human expert review:** Automated Harbor, mutation, anti-cheat, and {n_vendors}-vendor cross-model signals verify all 5 tasks; in production I propose 10–15% human domain-expert sampling.
 """
